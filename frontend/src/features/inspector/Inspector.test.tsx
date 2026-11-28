@@ -41,11 +41,20 @@ describe('Inspector', () => {
     expect(citedEl?.textContent).toContain('9:52')
   })
 
-  it('renders the nearest keyframe and timestamp for a video without a stream URL', () => {
+  it('labels a keyframe as a still, with its real time, for a video without a stream URL', () => {
     renderInspector('/sites/site-demo?sel=evidence:video-01:t42')
 
     expect(screen.getByText('Walkthrough: basement and meter cabinet')).toBeTruthy()
-    expect(screen.getByText('Seen in video at 0:42')).toBeTruthy()
+    expect(screen.getByText('Still from walkthrough at 0:42')).toBeTruthy()
+    expect(screen.queryByText(/Seen in video/)).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+  })
+
+  it('shows the nearest still and the citation separately when no keyframe matches the cited second', () => {
+    renderInspector('/sites/site-demo?sel=evidence:video-01:t35')
+
+    expect(screen.getByText('Still at 0:42 · cited at 0:35')).toBeTruthy()
+    expect(document.querySelector('video')).toBeNull()
   })
 
   it('renders an entity with confidence percentage, competing values side by side, and checklist titles', () => {

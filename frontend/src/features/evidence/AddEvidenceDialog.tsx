@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, FileText, ImagePlus, Loader2, RefreshCw, StickyNote, Upload, X } from 'lucide-react'
 import { api } from '@/api'
 import { keys } from '@/api/hooks'
+import { ModalDialog } from '@/features/inspector/ModalDialog'
 import { cn } from '@/lib/utils'
 
 const MAX_FILE_BYTES = 200 * 1024 * 1024 // 200 MB (D11)
@@ -87,15 +88,6 @@ export function AddEvidenceDialog({
   const [submitting, setSubmitting] = useState(false)
   const [dragging, setDragging] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !submitting) onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, submitting, onClose])
-
   if (!open) return null
 
   const acceptFiles = async (incoming: FileList | File[]) => {
@@ -171,17 +163,8 @@ export function AddEvidenceDialog({
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="add-evidence-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-xs"
-      onClick={() => !submitting && onClose()}
-    >
-      <div
-        className="w-full max-w-lg overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <ModalDialog onClose={onClose} canClose={!submitting} aria-labelledby="add-evidence-title" className="w-full max-w-lg">
+      <div className="w-full overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <div>
             <h2 id="add-evidence-title" className="text-base font-semibold text-foreground">
@@ -399,6 +382,6 @@ export function AddEvidenceDialog({
           </button>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   )
 }
