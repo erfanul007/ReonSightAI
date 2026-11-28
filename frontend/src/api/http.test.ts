@@ -86,9 +86,9 @@ describe('OpenAPI mappers', () => {
   it('preserves review, applicability, severity, certainty and finding states', () => {
     const snapshot = mapSnapshot(fixture)
     expect(Object.values(snapshot.answers).map((answer) => answer.review)).toEqual([
-      'accepted', 'reopened', 'rejected', 'corrected', 'unreviewed',
+      'accepted', 'reopened', 'rejected', 'corrected',
     ])
-    expect(Object.values(snapshot.answers).map((answer) => answer.applicability)).toEqual(['shown', 'pending', 'hidden', 'shown', 'shown'])
+    expect(Object.values(snapshot.answers).map((answer) => answer.applicability)).toEqual(['shown', 'pending', 'hidden', 'shown'])
     expect(snapshot.findings.map(({ severity, state, certainty }) => [severity, state, certainty])).toEqual([
       ['high', 'open', 'suspected'], ['medium', 'accepted', 'established'], ['info', 'dismissed', 'suspected'],
     ])
@@ -99,6 +99,20 @@ describe('OpenAPI mappers', () => {
     expect(mapRun(fixture.site.latest_run).status).toBe('running')
     expect(mapRun({ ...fixture.site.latest_run!, status: 'interrupted' }).status).toBe('failed')
     expect(mapRun(null).status).toBe('idle')
+  })
+
+  it('treats never-analysed items as not analysed instead of missing', () => {
+    const items = [...fixture.checklist.items, {
+      ...fixture.checklist.items[0], item_id: 'fresh', status: 'missing' as const, value: null, updated_at: null,
+      confidence: null, confidence_label: null,
+    }]
+    const snapshot = mapSnapshot({ ...fixture, checklist: { ...fixture.checklist, items } })
+    expect(snapshot.answers.fresh).toBeUndefined()
+  })
+
+  it('shows the run error without the exception class', () => {
+    expect(mapRun({ ...fixture.site.latest_run!, status: 'failed', error: 'RuntimeError: GEMINI_API_KEY is not set' }).error)
+      .toBe('GEMINI_API_KEY is not set')
   })
 
   it('maps choice labels and explicit unknown clarification responses', () => {
@@ -228,10 +242,13 @@ describe('HTTP Api', () => {
     expect(fetch.mock.calls.filter(([path]) => path === accept)).toHaveLength(1)
   })
 
-  it('keeps a blocked handover from being approved', async () => {
+  it('exports a blocked site as an unapproved draft without creating a handover', async () => {
     const path = sitePath + '/handovers'
     const fetch = mockFetch((url, init) => url === path && !init.method ? json([]) : undefined)
-    await expect(httpApi.exportHandover(siteId)).rejects.toThrow('This site is blocked.')
+    const draft = JSON.parse(await (await httpApi.exportHandover(siteId)).text())
+    expect(draft).toMatchObject({ draft: true, approved: false })
+    expect(draft).toHaveProperty('answers')
+    expect(draft).toHaveProperty('readiness')
     expect(fetch.mock.calls.filter(([, init]) => init.method === 'POST')).toHaveLength(0)
   })
 

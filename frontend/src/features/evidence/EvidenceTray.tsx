@@ -52,8 +52,11 @@ function ProcessingBadge({ processing }: { processing: Evidence['processing'] })
     )
   }
   return (
-    <span className="inline-flex items-center rounded bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-      Uploaded
+    <span
+      title="Not analysed yet"
+      className="inline-flex items-center whitespace-nowrap rounded bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+    >
+      Not analysed
     </span>
   )
 }
@@ -76,7 +79,7 @@ export function EvidenceTray({
 
   const groups = groupEvidence(snapshot.evidence)
   const processingCount = snapshot.evidence.filter(
-    (e) => e.processing === 'uploaded' || e.processing === 'processing',
+    (e) => e.processing === 'processing',
   ).length
 
   return (

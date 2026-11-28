@@ -12,6 +12,9 @@ const SOURCE_KINDS: Record<Wire.Source, UI.SourceKind> = {
 
 type MapId = (id: string) => string
 
+// Only used when the backend sends a label without a number (D16 thresholds: High ≥ 0.8, Medium ≥ 0.5).
+const CONFIDENCE_FROM_LABEL = { high: 0.85, medium: 0.6, low: 0.3 } as const
+
 export function fromAnswer(value: Wire.AnswerValue, evidenceId: MapId): UI.AnswerValue {
   switch (value.type) {
     case 'Radio': return { type: 'radio', partId: value.part_id }
@@ -97,7 +100,7 @@ export function mapRun(run: Wire.Run | null): UI.Run {
     totalSources: 0,
     startedAt: run?.started_at ?? null,
     finishedAt: run?.finished_at ?? null,
-    error: run?.error ?? undefined,
+    error: run?.error ? run.error.replace(/^[A-Za-z]+(Error|Exception):\s*/, '') : undefined,
   }
 }
 
@@ -177,12 +180,14 @@ type SnapshotRows = {
 export function mapSnapshot(rows: SnapshotRows): UI.SiteSnapshot {
   const ids = new Map(rows.evidence.map((e) => [e.id, neutralId(e)]))
   const evidenceId = (id: string) => ids.get(id) ?? id
-  const answers: Record<string, UI.ItemAnswer> = Object.fromEntries(rows.checklist.items.map((row) => {
+  // An item the copilot never published (no update, no value) is "not analysed yet", not "missing".
+  const analysed = (row: Wire.ChecklistView['items'][number]) => row.updated_at !== null || row.value !== null
+  const answers: Record<string, UI.ItemAnswer> = Object.fromEntries(rows.checklist.items.filter(analysed).map((row) => {
     // Keep visibility for display rows without counting them as answerable.
     const answer: UI.ItemAnswer = {
       itemId: row.item_id, value: row.value ? fromAnswer(row.value, evidenceId) : null,
       status: row.status ?? 'needs_human', applicability: row.applicability ?? 'pending', review: row.review_state,
-      confidence: row.confidence ?? 0, reason: row.reason ?? '', nextStep: row.next_action ?? undefined,
+      confidence: row.confidence ?? CONFIDENCE_FROM_LABEL[row.confidence_label ?? 'low'], reason: row.reason ?? '', nextStep: row.next_action ?? undefined,
       evidence: row.evidence.map((ref) => evidenceRef(ref, row.source_kind, evidenceId)), changedInRevision: -1,
     }
     return [row.item_id, answer]

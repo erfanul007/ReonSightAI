@@ -87,7 +87,12 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
     snapshot.readiness.missingRequired.length > 0
 
   const blockReason = isBlocked
-    ? `Blocked: ${snapshot.readiness.blockers.length} open ${snapshot.readiness.blockers.length === 1 ? 'blocker' : 'blockers'} and ${snapshot.readiness.missingRequired.length} missing required ${snapshot.readiness.missingRequired.length === 1 ? 'item' : 'items'} must be resolved first.`
+    ? `Blocked: ${[
+        snapshot.readiness.blockers.length &&
+          `${snapshot.readiness.blockers.length} open ${snapshot.readiness.blockers.length === 1 ? 'blocker' : 'blockers'}`,
+        snapshot.readiness.missingRequired.length &&
+          `${snapshot.readiness.missingRequired.length} missing required ${snapshot.readiness.missingRequired.length === 1 ? 'item' : 'items'}`,
+      ].filter(Boolean).join(' and ') || 'readiness not confirmed'} must be resolved first.`
     : null
 
   const handleExport = async () => {

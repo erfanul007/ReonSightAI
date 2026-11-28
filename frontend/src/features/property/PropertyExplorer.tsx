@@ -58,7 +58,9 @@ function UnplacedPanel({
 
       {unplaced.length === 0 ? (
         <p className="py-6 text-center text-xs text-muted-foreground">
-          All discovered components have a location on the house.
+          {snapshot.entities.length === 0
+            ? 'No components found yet. Run analysis after adding evidence.'
+            : 'All discovered components have a location on the house.'}
         </p>
       ) : (
         <ul className="mt-2.5 space-y-2 overflow-y-auto">

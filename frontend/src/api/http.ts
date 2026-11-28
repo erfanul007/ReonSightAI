@@ -115,6 +115,23 @@ async function respond(siteId: string, clarificationId: string, answer: string |
   await postJson(path, body)
 }
 
+function draftExport(snapshot: SiteSnapshot): Blob {
+  const body = {
+    draft: true,
+    approved: false,
+    note: 'Draft export of an unapproved site visit. Not a planning handover.',
+    exportedAt: new Date().toISOString(),
+    site: { id: snapshot.site.id, name: snapshot.site.name },
+    revision: snapshot.revision,
+    readiness: snapshot.readiness,
+    checklist: snapshot.checklist,
+    answers: snapshot.answers,
+    findings: snapshot.findings,
+    evidence: snapshot.evidence.map(({ id, kind, label, contributor, derivedFrom }) => ({ id, kind, label, contributor, derivedFrom })),
+  }
+  return new Blob([JSON.stringify(body, null, 2)], { type: 'application/json' })
+}
+
 export const httpApi: Api = {
   async listSites() {
     return (await getJson<Wire.Site[]>('/sites')).map(mapSite)
@@ -212,7 +229,9 @@ export const httpApi: Api = {
     )
     if (!handover) {
       const snapshot = await readSnapshot(siteId)
-      if (!snapshot.readiness.ready) throw new Error('This site is blocked. The backend can only export an approved handover.')
+      // shortcut: the backend exports approved handovers only; an unapproved visit is exported client-side as a
+      // clearly marked draft (PRD §6). Upgrade when the backend offers a draft export.
+      if (!snapshot.readiness.ready) return draftExport(snapshot)
       handover = await postJson<Wire.Handover>(path, { expected_revision: snapshot.revision })
     }
     return (await request(path + '/' + encodeURIComponent(handover.id) + '/export')).blob()

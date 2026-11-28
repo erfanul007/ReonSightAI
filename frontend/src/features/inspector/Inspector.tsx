@@ -57,7 +57,7 @@ const ACTOR_LABELS: Record<Finding['actor'], string> = {
 const ROLE_LABELS = {
   consultant: 'Consultant (inferred)',
   homeowner: 'Homeowner (inferred)',
-  unknown: 'Unknown (inferred)',
+  unknown: '',
 } as const
 
 function renderAnswerValue(
@@ -739,8 +739,10 @@ function EvidenceInspector({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-foreground">
-                        {segment.speaker} ·{' '}
-                        <span className="font-normal text-muted-foreground">{ROLE_LABELS[segment.role]}</span>
+                        {segment.speaker || 'Speaker'}
+                        {ROLE_LABELS[segment.role] && (
+                          <span className="font-normal text-muted-foreground"> · {ROLE_LABELS[segment.role]}</span>
+                        )}
                       </span>
                       <span className="font-medium text-muted-foreground tabular">
                         {formatTime(segment.timeSeconds)}
