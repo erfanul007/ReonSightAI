@@ -112,7 +112,7 @@ An incomplete visit is a valid outcome: it can be saved and shared as a clearly 
 | FR-19 | P0 | Reassess affected answers after changes; keep unrelated approved values; surface new conflicts. |
 | FR-20 | P0 | Export the checklist with evidence, findings and readiness; signatures stay human-only. |
 | FR-21 | P0 | Site workspace: evidence, live progress, checklist state, open actions. |
-| FR-22 | P0 | Explore recognized components in a list and a schematic 3D house; follow links to evidence, questions and findings. |
+| FR-22 | P0 | Explore recognized components in a list and a schematic 2.5D house generated per site ([D35](decisions.md)); follow links to evidence, questions and findings. |
 | FR-23 | P0 | Contextual clarification questions; simple invited homeowner contribution page. |
 | FR-24 | P1 | Interactive copilot answering site questions with evidence or saying what is unknown. |
 | FR-25 | P1 | Dynamic clarification controls (choice, measurement, photo, unknown), optionally A2UI. |

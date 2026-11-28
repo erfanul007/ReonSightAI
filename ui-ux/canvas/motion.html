@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight Alive Moments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Board 7: the signature moments between phases, at three motion intensities. Every moment is triggered by a real
+   event (UI_UX §6): run started, evidence.processed, analysis.completed, clarification.required, answer.published.
+   Transform and opacity only; reduced motion shows the end state. Not drift-checked. */
+:root { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF;
+  --coral: #E5533D; --line: #F0E3CC; --sand: #FBF4E6; --mint: #E3F3EA; --sage: #9FB5AA; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EDE7DC; color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+.board > header h1 { font: 800 32px/1.1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.board > header p { color: var(--muted); max-width: 920px; margin-top: 8px; }
+.toc { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; padding: 12px 0; background: #EDE7DC; align-items: center; }
+.toc a, .toc button { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font: 600 13px Inter; border: 1px solid var(--line); cursor: pointer; }
+.toc button { margin-left: auto; background: var(--ink); color: var(--sun); border-color: var(--ink); }
+section.opt { margin-top: 40px; scroll-margin-top: 60px; }
+.opt-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 14px; }
+.opt-head h2 { grid-column: 1 / -1; font: 800 24px/1.1 'Bricolage Grotesque'; letter-spacing: -0.02em; }
+.opt-head h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--sun); margin-right: 10px; font-size: 16px; vertical-align: 3px; }
+.opt-head p { font-size: 13px; } .opt-head p b { display: block; font-size: 12px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.card { min-width: 0; }
+.card .lab { display: flex; gap: 6px; align-items: baseline; font-weight: 600; font-size: 12.5px; margin-bottom: 6px; }
+.card .lab span { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.card .lab button { margin-left: auto; font: 600 11px Inter; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 2px 8px; cursor: pointer; }
+.vp { border-radius: 14px; overflow: hidden; box-shadow: 0 14px 34px -20px rgb(40 30 0 / 40%), 0 0 0 1px rgb(0 0 0 / 6%); }
+.st { width: 480px; height: 360px; position: relative; overflow: hidden; background: var(--bg); }
+.card .ev { font: 500 11px ui-monospace, monospace; color: var(--muted); margin-top: 6px; }
+
+/* intensity presets: k scales durations, ease picks the curve, effects switch on */
+.m1 { --k: .75; --ease: cubic-bezier(.25,.1,.25,1); --spring: cubic-bezier(.25,.1,.25,1); }
+.m2 { --k: 1; --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.2,.9,.3,1.35); }
+.m3 { --k: 1.35; --ease: cubic-bezier(.16,1,.3,1); --spring: cubic-bezier(.2,1.1,.3,1.5); }
+.d { transition-timing-function: var(--ease); }
+
+/* 1 · chat splits into canvas */
+.chat { position: absolute; left: 90px; top: 70px; width: 300px; height: 220px; background: var(--ink); color: #EAF2EE; border-radius: 20px; padding: 16px; transition: all calc(600ms * var(--k)) var(--spring); }
+.chat h4 { font: 800 19px/1.1 'Bricolage Grotesque'; color: #fff; } .chat p { font-size: 12px; color: var(--sage); margin-top: 6px; }
+.chat .drop { margin-top: 14px; border: 2px dashed #3B5A50; border-radius: 12px; height: 70px; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+.canvasP { position: absolute; left: 196px; top: 14px; right: 14px; bottom: 14px; border-radius: 18px; background: linear-gradient(180deg, #DCEBFF, #FFF3DA); opacity: 0; transform: translateX(40px); transition: all calc(600ms * var(--k)) var(--ease) calc(120ms * var(--k)); display: grid; place-items: center; }
+.canvasP i { font-style: normal; font: 700 12px Inter; color: var(--muted); }
+.go .chat { left: 14px; top: 14px; width: 170px; height: 332px; }
+.go .chat .drop { height: 40px; } .go .canvasP { opacity: 1; transform: none; }
+.m3 .go .canvasP { animation: glowIn calc(1200ms * var(--k)) var(--ease); }
+@keyframes glowIn { 0% { box-shadow: 0 0 0 0 rgb(255 176 32 / 0%); } 40% { box-shadow: 0 0 60px 6px rgb(255 176 32 / 55%); } 100% { box-shadow: 0 0 0 0 rgb(255 176 32 / 0%); } }
+
+/* 2 · evidence flow */
+.fl { position: absolute; inset: 0; }
+.fl svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fl .rib { fill: none; stroke-width: 14; opacity: .18; stroke-linecap: round; }
+.nd { position: absolute; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 9px; font-size: 11px; color: var(--muted); min-width: 78px; }
+.nd b { display: block; font: 800 22px/1 'Bricolage Grotesque'; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nd.dk { background: var(--ink); color: var(--sage); } .nd.dk b { color: var(--sun); }
+.pt { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 2px var(--ink); offset-rotate: 0deg; opacity: 0; }
+.m1 .pt { display: none; }
+.go .pt { animation: travel calc(1600ms * var(--k)) linear infinite; }
+@keyframes travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+.m3 .pt { box-shadow: 0 0 0 2px var(--ink), 0 0 12px 3px var(--sun); }
+.bar { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 8px; border-radius: 9px; background: var(--sand); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width calc(2400ms * var(--k)) linear; } .go .bar i { width: 64%; }
+
+/* 3 · house reveal */
+.hwrap { position: absolute; left: 30px; right: 30px; top: 40px; transition: transform calc(900ms * var(--k)) var(--ease); }
+.m3 .hwrap { transform: scale(1.18) translateY(10px); } .m3 .go .hwrap { transform: none; }
+.house { position: relative; aspect-ratio: 600 / 380; width: 100%; }
+.house svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.house path, .house rect, .house polygon, .house line { fill: #FFFDF7; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.house .roofF { fill: #F0A88E; } .house .cut { fill: #EDE4D3; stroke-dasharray: 4 3; } .house .pv { fill: #2D4E8A; }
+.house .cand { fill: rgb(31 138 91 / 12%); stroke: var(--leaf); stroke-dasharray: 5 3; }
+.hs { position: absolute; transform: translate(-50%, -50%) scale(.2); opacity: 0; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); font: 800 12px 'Bricolage Grotesque'; display: grid; place-items: center; box-shadow: 0 3px 0 var(--ink); transition: transform calc(520ms * var(--k)) var(--spring), opacity calc(300ms * var(--k)) var(--ease); }
+.m1 .hs { transform: translate(-50%, -50%); }
+.hs.ok { background: var(--leaf); color: #fff; } .hs.risk { background: var(--coral); color: #fff; } .hs.conf { background: var(--sun); } .hs.cand { border-style: dashed; border-color: var(--leaf); color: var(--leaf); box-shadow: none; }
+.go .hs { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.ring { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid currentColor; opacity: 0; }
+.m2 .go .hs.risk .ring, .m3 .go .hs .ring { animation: ring calc(900ms * var(--k)) var(--ease) calc(var(--dl) + 300ms) 1; }
+.m3 .go .hs .ring { animation-iteration-count: 2; }
+@keyframes ring { from { transform: scale(.8); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
+.sum { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: #fff; border-radius: 14px; padding: 8px 14px; font-weight: 700; font-size: 13px; white-space: nowrap; transition: all calc(500ms * var(--k)) var(--spring) calc(1300ms * var(--k)); }
+.go .sum { opacity: 1; transform: translate(-50%, 0); } .sum b { color: var(--sun); }
+
+/* 4 · question takeover */
+.list { position: absolute; right: 14px; top: 14px; width: 150px; display: grid; gap: 8px; }
+.list div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; display: flex; gap: 8px; align-items: center; font-size: 11px; font-weight: 600; }
+.list img { width: 40px; height: 30px; object-fit: cover; border-radius: 7px; }
+.list div.src { outline: 2px solid var(--coral); }
+.hero { position: absolute; left: 14px; top: 14px; width: 300px; height: 332px; border-radius: 18px; overflow: hidden; transform-origin: 100% 0; }
+.hero img { width: 100%; height: 100%; object-fit: cover; }
+.m2 .hero, .m3 .hero { transform: translate(312px, 0) scale(.14, .1); transition: transform calc(650ms * var(--k)) var(--spring); }
+.m1 .hero { opacity: 0; transition: opacity calc(350ms * var(--k)) var(--ease); }
+.go .hero { transform: none; opacity: 1; }
+.tray { position: absolute; left: 24px; width: 280px; bottom: 24px; background: rgb(255 248 236 / 95%); border-radius: 14px; padding: 10px 12px; transform: translateY(140%); transition: transform calc(500ms * var(--k)) var(--spring) calc(450ms * var(--k)); box-shadow: 0 14px 30px -12px rgb(0 0 0 / 45%); }
+.go .tray { transform: none; } .tray small { font-size: 10px; font-weight: 700; color: var(--coral); } .tray b { display: block; font: 800 16px 'Bricolage Grotesque'; }
+.tray .bt { display: flex; gap: 6px; margin-top: 6px; } .tray .bt span { font-size: 10.5px; font-weight: 700; padding: 5px 8px; border-radius: 8px; background: var(--sun); } .tray .bt span + span { background: #fff; border: 1.5px solid var(--ink); }
+.pin { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--coral); border: 3px solid #fff; opacity: 0; transform: scale(.3); transition: all calc(400ms * var(--k)) var(--spring); }
+.go .pin { opacity: 1; transform: none; } .m1 .pin { display: none; }
+
+/* 5 · ripple: the homeowner's photo lands */
+.phone { position: absolute; left: 14px; top: 40px; width: 110px; height: 220px; border-radius: 20px; border: 5px solid #111; background: var(--bg); padding: 22px 8px 8px; display: grid; gap: 6px; align-content: start; font-size: 9px; font-weight: 700; }
+.phone img { width: 100%; height: 70px; object-fit: cover; border-radius: 8px; } .phone .sb { background: var(--ink); color: #fff; text-align: center; padding: 6px; border-radius: 8px; }
+.fly { position: absolute; left: 22px; top: 70px; width: 84px; height: 62px; border-radius: 8px; overflow: hidden; opacity: 0; z-index: 3; }
+.fly img { width: 100%; height: 100%; object-fit: cover; }
+.m2 .go .fly, .m3 .go .fly { animation: flyto calc(900ms * var(--k)) var(--ease) calc(300ms * var(--k)) forwards; }
+@keyframes flyto { 0% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(168px, 168px) scale(.2); } }
+.rh { position: absolute; left: 140px; right: 14px; top: 60px; }
+.hpm { position: absolute; left: 13%; top: 78%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2.5px dashed var(--leaf); background: #fff; display: grid; place-items: center; font: 800 12px 'Bricolage Grotesque'; color: var(--leaf); transition: all calc(400ms * var(--k)) var(--spring) calc(1100ms * var(--k)); }
+.m1 .hpm { transition-delay: calc(200ms * var(--k)); }
+.go .hpm { background: var(--leaf); color: #fff; border-style: solid; }
+.hpm .ring { color: var(--leaf); }
+.m2 .go .hpm .ring { animation: ring calc(900ms * var(--k)) var(--ease) calc(1200ms * var(--k)) 1; }
+.m3 .go .hpm .ring { animation: ring calc(900ms * var(--k)) var(--ease) calc(1200ms * var(--k)) 3; }
+.cnt { position: absolute; right: 14px; top: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--muted); }
+.cnt b { font: 800 20px/1 'Bricolage Grotesque'; color: var(--ink); font-variant-numeric: tabular-nums; }
+.toast { position: absolute; left: 140px; right: 14px; bottom: 14px; background: var(--ink); color: #fff; border-radius: 14px; padding: 9px 12px; font-size: 11.5px; transform: translateY(130%); opacity: 0; transition: all calc(500ms * var(--k)) var(--spring) calc(1500ms * var(--k)); }
+.toast b { color: var(--sun); display: block; font-size: 12px; } .go .toast { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .pt { display: none; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Board 7: alive moments</h1>
+    <p>The five moments that make the product feel alive, each tied to a real event and never invented (UI_UX §6:
+      events are notifications, the snapshot is the truth). The same five moments at three intensities. They loop
+      every few seconds; <b>Replay</b> restarts one. Routine work stays calm in all three: motion only marks
+      discovery, a question and a resolution.</p>
+  </header>
+  <nav class="toc"><a href="#M1">M1 · Calm</a><a href="#M2">M2 · Lively</a><a href="#M3">M3 · Showtime</a><button id="all">Replay all</button></nav>
+  <div id="mount"></div>
+</div>
+<script>
+const IMG = (f) => `../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_${f}.jpeg`
+const P24 = IMG('j2dsl7j2dsl7j2ds'), P23 = IMG('hsizg1hsizg1hsiz'), P07 = IMG('5cq8xi5cq8xi5cq8'), P05 = IMG('2lwd9u2lwd9u2lwd')
+const SVG = `<svg viewBox="0 0 600 380" aria-hidden="true"><line x1="0" y1="320" x2="600" y2="320"/>
+  <polygon class="roofF" points="130,176 280,64 430,176"/><polygon class="pv" points="184,146 249,98 294,131 230,179"/>
+  <rect x="150" y="176" width="260" height="144"/><rect x="185" y="206" width="44" height="40"/><rect x="330" y="206" width="44" height="40"/>
+  <rect x="258" y="252" width="44" height="68"/><path d="M410 232 L530 208 L530 320 L410 320 Z"/>
+  <rect class="cut" x="150" y="320" width="260" height="50"/><rect class="cand" x="50" y="282" width="56" height="38" rx="4"/></svg>`
+const SP = [[262, 118, 'ok', 1], [470, 222, 'risk', 2], [205, 344, 'conf', 3], [362, 344, 'ok', 4], [78, 298, 'cand', 5]]
+const PATHS = ['M92 62 C 160 62, 170 160, 228 170', 'M92 176 C 160 176, 170 176, 228 180', 'M92 286 C 160 286, 170 196, 228 190', 'M318 170 C 360 170, 360 110, 392 100', 'M318 190 C 360 190, 360 250, 392 262']
+
+const M = [
+  ['Chat splits into the canvas', 'run started', () => `<div class="chat d"><h4>What did you see at Lindenweg 7?</h4><p>Drop the photos, clips and transcript.</p><div class="drop">48 photos · 1 clip · transcript</div></div><div class="canvasP"><i>Canvas: house + evidence flow</i></div>`],
+  ['Evidence flows', 'evidence.processed', () => `<div class="fl"><svg viewBox="0 0 480 360">${PATHS.map((d, i) => `<path class="rib" d="${d}" stroke="${['#FFB020', '#FFB020', '#2D6CDF', '#1F8A5B', '#E5533D'][i]}"/>`).join('')}</svg>
+    <div class="nd" style="left:14px;top:40px"><b data-to="31">0</b>photos</div><div class="nd" style="left:14px;top:154px"><b data-to="4">0</b>clip stills</div><div class="nd" style="left:14px;top:264px"><b data-to="41">0</b>statements</div>
+    <div class="nd dk" style="left:228px;top:150px"><b data-to="126">0</b>noticed</div><div class="nd" style="left:392px;top:78px;min-width:74px"><b data-to="31">0</b>answered</div><div class="nd" style="left:392px;top:240px;min-width:74px"><b data-to="33">0</b>open</div>
+    ${PATHS.flatMap((d, i) => [0, 1, 2].map((j) => `<i class="pt" style="offset-path:path('${d}');animation-delay:${(j * 0.55 + i * 0.17).toFixed(2)}s"></i>`)).join('')}<div class="bar"><i></i></div></div>`],
+  ['The house reveals', 'analysis.completed', () => `<div class="hwrap"><div class="house">${SVG}${SP.map(([x, y, c, n], i) => `<span class="hs ${c}" style="left:${x / 6}%;top:${y / 3.8}%;transition-delay:calc(${i * 110}ms * var(--k));--dl:${i * 110}ms"><span class="ring"></span>${n}</span>`).join('')}</div></div><div class="sum"><b>3 things</b> need you</div>`],
+  ['A question takes the stage', 'clarification.required', () => `<div class="list"><div><img src="${P23}" alt="">Meter cabinet</div><div class="src"><img src="${P24}" alt="">Lower roof</div><div><img src="${P05}" alt="">Oil boiler</div></div>
+    <div class="hero"><img src="${P24}" alt=""><span class="pin" style="left:36%;top:30%;transition-delay:calc(700ms * var(--k))"></span><span class="pin" style="left:60%;top:50%;transition-delay:calc(820ms * var(--k))"></span><div class="tray"><small>1 OF 3 · BLOCKS PLANNING</small><b>Is this fibre cement?</b><div class="bt"><span>Book inspection</span><span>Not fibre cement</span></div></div></div>`],
+  ['The homeowner\'s photo lands', 'answer.published', () => `<div class="phone"><img src="${P07}" alt=""><div class="sb">Sent ✓</div><div style="color:var(--muted)">Homeowner · 9:43</div></div><div class="fly"><img src="${P07}" alt=""></div>
+    <div class="rh"><div class="house">${SVG}<span class="hpm"><span class="ring"></span>5</span></div></div><div class="cnt">answered <b data-from="57" data-to="58">57</b>/64</div>
+    <div class="toast"><b>What changed</b>Heat pump spot photo · from the homeowner · Skeptic checked</div>`],
+]
+const OPTS = [
+  ['M1', 'Calm', 'm1', ['Feel', 'Fades and short slides only (150–450 ms), no particles, no flying photos. Numbers tick and states crossfade. Like Linear or Stripe.'], ['Best at', 'Never distracting during real work, and the safest on a slow laptop. Fits "routine work stays calm" exactly.'], ['Risk', 'On stage the agents\' work can look static, and the "alive" promise mostly rests on numbers.']],
+  ['M2', 'Lively', 'm2', ['Feel', 'Springs and shared elements: particles flow along the ribbons, hotspots pop in sequence with one ring on the risk, the photo expands into the stage, the homeowner\'s photo flies onto the house once.'], ['Best at', 'Alive and modern without the "AI glow" look. Every motion means something: where evidence goes, what changed. It matches UI_UX\'s durations (280–900 ms).'], ['Risk', 'Needs restraint in the build (batching events, cancelling superseded animations).']],
+  ['M3', 'Showtime', 'm3', ['Feel', 'Cinematic: longer springs, a camera settle on the house, glowing particles, rings on every hotspot, a glow when the canvas arrives, a triple ripple on resolution.'], ['Best at', 'Maximum demo wow for the 5-minute pitch and the most "viral". Every moment is a highlight.'], ['Risk', 'Heading toward the "AI vibe" look, and tiring after the third run. Glows and repeats break the "no confetti, calm" rules for daily use.']],
+]
+document.getElementById('mount').innerHTML = OPTS.map(([id, name, cls, a, b, c]) => `<section class="opt ${cls}" id="${id}"><div class="opt-head"><h2><span>${id}</span>${name}</h2>${[a, b, c].map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</div>
+  <div class="grid">${M.map(([t, ev, html], i) => `<div class="card"><div class="lab">${i + 1} · ${t}<button data-r>Replay</button></div><div class="vp"><div class="st">${html()}</div></div><div class="ev">on ${ev}</div></div>`).join('')}</div></section>`).join('')
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+function tick(st) {
+  st.querySelectorAll('[data-to]').forEach((el) => {
+    const from = +(el.dataset.from || 0), to = +el.dataset.to, k = parseFloat(getComputedStyle(st).getPropertyValue('--k')) || 1
+    if (reduce) { el.textContent = to; return }
+    const dur = (el.dataset.from ? 600 : 2400) * k, delay = el.dataset.from ? 1300 * k : 0, t0 = performance.now() + delay
+    const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / dur)); el.textContent = Math.round(from + (to - from) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step) }
+    requestAnimationFrame(step)
+  })
+}
+function play(st) { st.classList.remove('go'); st.querySelectorAll('[data-to]').forEach((el) => { el.textContent = el.dataset.from || 0 }); void st.offsetWidth; st.classList.add('go'); tick(st) }
+const stages = [...document.querySelectorAll('.st')]
+document.addEventListener('click', (e) => { if (e.target.matches('[data-r]')) play(e.target.closest('.card').querySelector('.st')) })
+document.getElementById('all').onclick = () => stages.forEach(play)
+const fit = () => document.querySelectorAll('.vp').forEach((v) => { v.firstElementChild.style.zoom = v.clientWidth / 480 })
+addEventListener('resize', fit); fit()
+if (reduce) stages.forEach((s) => { s.classList.add('go'); tick(s) })
+else {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) play(e.target) }), { threshold: .5 })
+  stages.forEach((s) => io.observe(s))
+  setInterval(() => stages.forEach((s) => { const r = s.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) play(s) }), 6500)
+}
+</script>
+</body>
+</html>
