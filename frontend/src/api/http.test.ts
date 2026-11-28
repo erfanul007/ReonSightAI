@@ -110,6 +110,25 @@ describe('OpenAPI mappers', () => {
     expect(snapshot.answers.fresh).toBeUndefined()
   })
 
+  it('marks location types as candidates and other entities as existing, with no invented confidence', () => {
+    const base = fixture.graph.entities[0]
+    const graph = { ...fixture.graph, entities: [
+      { ...base, id: 'e-meter', type: 'meter_cabinet' },
+      { ...base, id: 'e-hp', type: 'heat_pump_location' },
+    ] }
+    const snapshot = mapSnapshot({ ...fixture, graph })
+    expect(snapshot.entities.map((e) => [e.id, e.existing])).toEqual([['e-meter', true], ['e-hp', false]])
+    expect(Number.isNaN(snapshot.entities[0].assertions[0].confidence)).toBe(true)
+    expect(snapshot.entities[0].assertions[0].label).toBe('Main fuse a')
+  })
+
+  it("drops the backend's own 'I don't know' option because the UI always offers one", () => {
+    const row = { ...fixture.clarifications[0], kind: 'single_choice', options: [
+      { id: 'o1', text: 'Yes' }, { id: 'o2', text: 'No' }, { id: 'unknown', text: "I don't know" },
+    ] } as Wire.Clarification
+    expect(mapClarification(row, id).control).toEqual({ type: 'choice', options: ['Yes', 'No'] })
+  })
+
   it('shows the run error without the exception class', () => {
     expect(mapRun({ ...fixture.site.latest_run!, status: 'failed', error: 'RuntimeError: GEMINI_API_KEY is not set' }).error)
       .toBe('GEMINI_API_KEY is not set')

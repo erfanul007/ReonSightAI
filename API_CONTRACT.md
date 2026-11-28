@@ -49,7 +49,7 @@ refetches the snapshot; the snapshot is the truth.
 `frontend/src/api/mock/` implements `Api` in memory from the challenge dataset (served at `/dataset/*` via the
 `frontend/public/dataset` symlink). `frontend/src/api/index.ts` is the single switch to the real HTTP client.
 
-## Backend gaps seen by the HTTP adapter (2026-11-28, backend `64b6e96`)
+## Backend gaps seen by the HTTP adapter (2026-11-28, updated against backend `d6b4319`)
 
 `frontend/src/api/http.ts` maps the backend OpenAPI to this contract. Live smoke passed (login, site list, workspace,
 checklist with 55 applicable items, SSE 200). Where the backend has no source the adapter uses the closest honest
@@ -57,14 +57,19 @@ value; these are the asks for the backend, highest demo impact first:
 
 | Gap | UI effect today | Ask |
 | --- | --- | --- |
-| `GET /graph`, `/findings`, `/clarifications` return 501 | 3D house, review queue, homeowner page empty | implement (T9+) |
-| Item review, finding review, clarification response, handover routes return 501 | Accept/Correct/Reject and finding actions show an error | implement |
 | No route to create a clarification from a finding | "Request evidence" shows "not supported by backend yet" | `POST /sites/{id}/clarifications` (or via finding) |
-| No export of an unapproved handover | Export only after approval | allow draft export marked `approved: false` |
-| Entity has no installed/candidate flag | every entity drawn as candidate (dashed) | `existing: bool` on graph entities |
+| No export of an unapproved handover | frontend builds a client-side draft (`draft: true, approved: false`) | server-side draft export |
+| Finding review stores no note | an accepted blocker shows "Closed as accepted" without the professional's resolution note | return `review_note`, `reviewed_by`, `reviewed_at` |
+| Attributes have no confidence | inspector shows no confidence for observations | `confidence` on Attribute |
+| Unanalysed items come back as `status: missing` | frontend treats `updated_at == null && value == null` as "not analysed yet" | `status: null` until first published |
+| Backend options include "I don't know" | frontend hides it and sends `unknown: true` instead | none needed, documented |
+| Entity has no installed/candidate flag | frontend guesses: `*_location` types are candidates, others existing | `existing: bool` on graph entities |
 | Answer has no per-item revision or history | no change highlight, no correction attribution | `changed_in_revision`, `history[]` on ItemState |
 | Run REST has no stage/source counters | status line can't show "extracting 4/9" | `stage`, `processed_sources`, `total_sources` on Run |
 | Evidence has no area or quality flags | tray shows everything under "Unassigned" | `area`, `quality_issues` on Evidence |
 | Site list lacks scope, visit label, counters, last update | generic site rows | add to `Site` or a `SiteSummary` |
 | Invite has no inviter name | homeowner page says "your installer" | `asked_by` on invite/me |
 | Transcript speaker role not exposed | role shown as unknown | `role` (inferred) per segment |
+
+Local dev note: the backend's origin check allows only `http://localhost:8000` and `http://localhost:5173`, so run the
+frontend dev server on 5173 (default) in http mode, or add the port to `allowed_origins`.

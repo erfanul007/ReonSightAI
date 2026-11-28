@@ -117,18 +117,24 @@ const ENTITY_AREAS: Record<UI.EntityType, UI.AreaId> = {
   battery_location: 'electrical', inverter_location: 'electrical', other: 'overview',
 }
 
+const CANDIDATE_TYPES = new Set<UI.EntityType>(['heat_pump_location', 'battery_location', 'inverter_location'])
+
+const humanize = (key: string) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
+
 function mapEntity(row: Wire.SiteGraph['entities'][number], evidenceId: MapId): UI.Entity {
   const type = Object.hasOwn(ENTITY_AREAS, row.type) ? row.type as UI.EntityType : 'other'
   return {
     id: row.id, type, label: row.label, area: ENTITY_AREAS[type], zone: row.zone ?? 'unplaced',
-    existing: false,
+    // shortcut: the backend has no installed/candidate flag; location types are installation candidates,
+    // everything else is existing equipment. Upgrade when the graph exposes `existing`.
+    existing: !CANDIDATE_TYPES.has(type),
     itemIds: row.item_ids, findingIds: row.finding_ids,
     assertions: row.attributes.map((attr) => ({
       key: attr.name,
-      label: attr.name,
+      label: humanize(attr.name),
       value: typeof attr.value === 'string' ? attr.value : JSON.stringify(attr.value) ?? '',
       sourceKind: SOURCE_KINDS[attr.source_kind],
-      confidence: 0,
+      confidence: Number.NaN, // attributes carry no confidence in the backend
       evidence: attr.evidence.map((ref) => evidenceRef(ref, attr.source_kind, evidenceId)),
     })),
   }
@@ -149,12 +155,15 @@ function mapFinding(
   }
 }
 
+const isUnknownOption = (option: { id: string; text: string }) =>
+  option.id === 'unknown' || /^(i don.?t know|not sure|unknown)$/i.test(option.text.trim())
+
 export function mapClarification(row: Wire.Clarification, evidenceId: MapId): UI.Clarification {
   let control: UI.ClarificationControl = { type: 'text' }
   if (row.kind === 'request_photo') {
     control = { type: 'upload', accept: 'photo' }
-  } else if (row.options.length) {
-    control = { type: 'choice', options: row.options.map((option) => option.text) }
+  } else if (row.options.some((option) => !isUnknownOption(option))) {
+    control = { type: 'choice', options: row.options.filter((option) => !isUnknownOption(option)).map((option) => option.text) }
   }
 
   const response = row.response
@@ -187,7 +196,7 @@ export function mapSnapshot(rows: SnapshotRows): UI.SiteSnapshot {
     const answer: UI.ItemAnswer = {
       itemId: row.item_id, value: row.value ? fromAnswer(row.value, evidenceId) : null,
       status: row.status ?? 'needs_human', applicability: row.applicability ?? 'pending', review: row.review_state,
-      confidence: row.confidence ?? CONFIDENCE_FROM_LABEL[row.confidence_label ?? 'low'], reason: row.reason ?? '', nextStep: row.next_action ?? undefined,
+      confidence: row.confidence ?? (row.confidence_label ? CONFIDENCE_FROM_LABEL[row.confidence_label] : Number.NaN), reason: row.reason ?? '', nextStep: row.next_action ?? undefined,
       evidence: row.evidence.map((ref) => evidenceRef(ref, row.source_kind, evidenceId)), changedInRevision: -1,
     }
     return [row.item_id, answer]
