@@ -159,7 +159,7 @@ export function WorkspacePage() {
   }
 
   return (
-    <div className="grid h-full grid-rows-[auto_1fr_auto] bg-background text-foreground">
+    <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-background text-foreground">
       {/* Top bar + status line */}
       <header className="border-b border-border bg-surface">
         <div className="flex flex-wrap items-center gap-3 px-4 py-2">
@@ -320,7 +320,7 @@ export function WorkspacePage() {
       </header>
 
       {/* Main 3-zone workspace */}
-      <div className="relative flex min-h-0 flex-col lg:grid lg:grid-cols-[208px_1fr_340px]">
+      <div className="relative flex min-h-0 flex-col lg:grid lg:grid-cols-[208px_minmax(0,1fr)_340px]">
         {/* Area navigation: compact strip on tablet, 208px column on desktop */}
         <aside
           aria-label="Site areas"

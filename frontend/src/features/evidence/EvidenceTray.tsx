@@ -83,7 +83,7 @@ export function EvidenceTray({
     <>
       <section
         aria-label="Evidence tray"
-        className="border-t border-border bg-surface"
+        className="min-w-0 border-t border-border bg-surface"
       >
         <div className="flex items-center justify-between gap-3 px-4 py-2">
           <div className="flex items-center gap-2.5">
