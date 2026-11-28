@@ -1,0 +1,41 @@
+
+# Secrets: commit only the template
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend, if one lands
+node_modules/
+
+# Local runtime state: agent memory databases, logs, run output
+.data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.runs/
+
+# Project memory (graphify): rebuilt per clone by its git hooks
+graphify-out/
+
+# Claude Code: personal settings and worktrees; .claude/settings.json and skills are shared
+.claude/settings.local.json
+.claude/worktrees/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
