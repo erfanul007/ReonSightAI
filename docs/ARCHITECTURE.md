@@ -38,9 +38,9 @@ AI → build speed. Prefer existing libraries; abstractions only at real boundar
 
 | Area | Choice |
 | --- | --- |
-| Backend | Python 3.12, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
+| Backend | Python 3.14, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
 | Pipeline | LangGraph `StateGraph` without a checkpointer ([D2](decisions.md)); `google-genai` SDK |
-| Database | PostgreSQL in Docker Compose; SQLAlchemy 2, psycopg 3, Alembic |
+| Database | PostgreSQL 18 in Docker Compose; SQLAlchemy 2, psycopg 3, Alembic |
 | Graph traversal | NetworkX `MultiDiGraph`, built per request from PostgreSQL |
 | Background work | FastAPI background task / `asyncio` task in the app process, per-site `asyncio.Lock` |
 | Auth | pwdlib (Argon2), PyJWT, HttpOnly cookie ([D3](decisions.md)) |
@@ -48,9 +48,10 @@ AI → build speed. Prefer existing libraries; abstractions only at real boundar
 | Video | ffmpeg / ffprobe via subprocess (probe, keyframes at timestamps); Gemini Files API for upload ([D12](decisions.md)) |
 | Frontend | React, TypeScript, Vite, Tailwind, shadcn/ui, Lucide, TanStack Query, React Router |
 | Property view | React Three Fiber + Drei schematic house (P0, [D15](decisions.md)); `react-force-graph` 2D Connections (P1) |
-| Tooling | uv, pnpm, Ruff, ESLint, pytest, Vitest, Playwright, Aikido scan |
+| Tooling | Node 26 LTS, uv, pnpm, Ruff, ESLint, pytest, Vitest, Playwright, Aikido scan |
 
-Install optional packages only when their feature is built. Commit lockfiles.
+Install optional packages only when their feature is built. Commit lockfiles. Versions follow [D20](decisions.md): newest stable that
+the stack supports; `.python-version` and `.node-version` pin the runtimes.
 
 **Not used:** Procrastinate or any queue, LangGraph checkpointer, Redis, separate worker container, Supabase, Neo4j,
 Cognee, vector DB, ClickHouse, LangSmith, Google ADK ([D2](decisions.md)).

@@ -93,3 +93,19 @@ documented fallback. 13:00 feature freeze. Scope stays P0 on paper; the clock de
 2026-11-28. Supersedes D9's doc list. UI_UX owns the visual system, voice, screen map, signature interactions, motion
 and the demo storyboard; frontend stack and layout stay in ARCHITECTURE, UI tests in TESTING, trust rules in
 AGENT_WORKFLOWS. Event names come only from ARCHITECTURE §8 (`site.updated` dropped).
+
+### D20 — Newest stable versions that are compatible and not risky
+2026-11-28. Versions were chosen by resolving the real dependency set, not by the newest number alone:
+
+| Component | Version | Why not newer |
+| --- | --- | --- |
+| Python | 3.14 (3.14.10) | 3.15: `zstandard` has no 3.15 wheel, so LangSmith, and with it LangGraph 1.x, cannot install; the resolver falls back to LangGraph 0.5.4. |
+| Node | 26 LTS (26.13.1) | 25 is not LTS. |
+| PostgreSQL | 18.7 (`postgres:18.7`) | 19.0 was released 2026-11-19 with no patch release yet. |
+| TypeScript | 6.0.3 | 7.0: `typescript-eslint` 8.74 supports `<6.1.0`. |
+| React | 19.3 | `@react-three/fiber` 9.8 supports React `>=19 <19.4`. |
+| Others | newest | Vite 8, Tailwind 4, Motion 14, TanStack Query 5, React Router 8, Zod 4, Vitest 5, Playwright 1.65, ESLint 10, ffmpeg 9.1, pnpm 12, `gemini-4-neon`; peer ranges checked. |
+
+Re-check on each new dependency; lift a pin once its blocker ships (zstandard 3.15 wheel, typescript-eslint TS 7
+support, R3F for React 19.4). Rejected: Python 3.15 (old LangGraph), PostgreSQL 19 (nine days old), TypeScript 7
+(lint breaks).

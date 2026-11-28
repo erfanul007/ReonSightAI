@@ -57,8 +57,13 @@ anything outward-facing (deploys, posts, messages, bulk paid API calls).
 - Scope: the PRD and the approved spec. Anything outside goes to the owner first.
 - Reuse what the repo has, then the simplest code that passes. Comment only the non-obvious why.
   A known shortcut gets `# shortcut: <limit>, <when to upgrade>`.
-- Scaffold and add dependencies through each tool's CLI (`uv add`, `pnpm add`); newest
-  stable release.
+- Latest stable, compatible, not risky: every runtime, tool, library, image and API version is the
+  newest stable release that the rest of the stack supports (Node: newest LTS). Verify, never recall:
+  resolve the real set (`uv pip compile --only-binary :all:`, `pnpm view <pkg> version peerDependencies`)
+  before adding. Not risky means no pre-release, no deprecated package, and no new major younger than a
+  month or still without its first patch release. Add through each tool's CLI; commit lockfiles. A
+  version below the latest needs `# shortcut: pinned <pkg> <ver>, <reason>, <when to upgrade>` and a
+  decisions.md entry.
 - Domain terms (kWp, kWh, yield, self-consumption, tariffs, subsidies) follow the PRD glossary (`docs/PRD.md` §3);
   energy and money math gets a real test with units in names (`_kwh`, `_eur_cents`).
 - Agent behaviour is tested through the real loop with a scripted fake model; the gate never
