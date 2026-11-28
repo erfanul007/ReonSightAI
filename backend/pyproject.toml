@@ -1,0 +1,60 @@
+[project]
+name = "reonsight"
+version = "0.1.0"
+description = "ReonSight AI backend"
+# shortcut: pinned python 3.14, zstandard has no 3.15 wheel (D20), lift when it ships
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.165.0",
+    "google-genai>=3.6.1",
+    "langgraph>=1.2.24",
+    "networkx>=3.7",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.9",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.3",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
+    "pyyaml>=6.0.4",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: pure logic, no IO",
+    "integration: needs the Compose PostgreSQL",
+    "live: calls real providers; needs RUN_LIVE_TESTS=1 and keys",
+]
+addopts = "--strict-markers -m 'not live'"
+filterwarnings = [
+    # langsmith (a langgraph dependency) still calls asyncio.iscoroutinefunction on 3.14
+    "ignore:.asyncio.iscoroutinefunction. is deprecated:DeprecationWarning:langsmith",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "BLE", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S603", "S607", "ASYNC240"]
+"migrations/**" = ["E402"]
+# ffmpeg/ffprobe resolved via shutil.which, fixed argv lists, no shell
+"src/reonsight/evidence/videos.py" = ["S603", "S607"]

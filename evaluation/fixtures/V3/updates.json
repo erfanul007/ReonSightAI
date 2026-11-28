@@ -1,0 +1,19 @@
+[
+  {
+    "step": 1,
+    "action": "correct",
+    "item": "How is hot water supplied?",
+    "segment": null,
+    "value": [
+      "Hot water storage tank",
+      "Instantaneous water heater"
+    ],
+    "expect": "only items in 'HP: Basic planning information' change; the correction stays"
+  },
+  {
+    "step": 2,
+    "action": "add_photo",
+    "photo": "photo-07.jpeg",
+    "expect": "'Photo of the service connection box' gets photo-07 (needs review); unrelated items unchanged"
+  }
+]

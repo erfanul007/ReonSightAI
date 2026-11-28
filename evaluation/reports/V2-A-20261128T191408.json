@@ -1,0 +1,1998 @@
+{
+  "visit": "V2",
+  "variant": "A",
+  "run_status": "completed",
+  "error": null,
+  "model": null,
+  "model_calls": 1,
+  "seconds": 316.1,
+  "commit": "a5848c4",
+  "fixture_version": "4",
+  "keyframes": {},
+  "evidence_sources": {},
+  "reference_integrity": {
+    "resolvable": 0,
+    "total": 0
+  },
+  "clarifications": [],
+  "readiness": {
+    "ready": false
+  },
+  "answers": {
+    "6c27d96c-a094-4a04-a792-66b929c22029": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "7c0e8c64-0a1e-4bd0-8cd9-d630a13a38e8"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#77"
+        },
+        {
+          "source_id": "transcript-01#78"
+        },
+        {
+          "source_id": "transcript-01#267"
+        },
+        {
+          "source_id": "transcript-01#270"
+        }
+      ],
+      "source_kind": null
+    },
+    "b5e75f13-f2fc-4213-8877-e749616d3f8e": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "5658cef7-0066-4811-9465-6be36adc046a"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#271"
+        },
+        {
+          "source_id": "transcript-01#276"
+        }
+      ],
+      "source_kind": null
+    },
+    "9e6950c6-70b7-4121-acb7-f4a348826585": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "eae19f44-81c0-46d8-8bcd-831f99cff499"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#312"
+        },
+        {
+          "source_id": "transcript-01#314"
+        },
+        {
+          "source_id": "transcript-01#315"
+        },
+        {
+          "source_id": "transcript-01#317"
+        },
+        {
+          "source_id": "transcript-01#318"
+        }
+      ],
+      "source_kind": null
+    },
+    "3a610b58-00e9-4a9f-8250-dfde30075803": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Use entire roof (planned 18 kWp, 40 x 455 W glass-glass modules); 30 kWh battery storage (2 x 15 kWh) and inverter in basement tank room (not outdoors); 11 kW wallbox for potential future EV; full backup power including heat pump; dynamic electricity tariff and unified single-app system; remove broken solar thermal collectors and tightly seal capped interior pipes; interested in rear solar balcony railing (deferred due to feed-in tariff registration); wife interested in 2 top-floor AC units (not offered); all trades in one installation window with 2 weeks notice to clear basement; wants full offer and calculations in writing (PDF) for bank."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#39"
+        },
+        {
+          "source_id": "transcript-01#71"
+        },
+        {
+          "source_id": "transcript-01#75"
+        },
+        {
+          "source_id": "transcript-01#77"
+        },
+        {
+          "source_id": "transcript-01#79"
+        },
+        {
+          "source_id": "transcript-01#132"
+        },
+        {
+          "source_id": "transcript-01#182"
+        },
+        {
+          "source_id": "transcript-01#258"
+        },
+        {
+          "source_id": "transcript-01#265"
+        },
+        {
+          "source_id": "transcript-01#267"
+        },
+        {
+          "source_id": "transcript-01#275"
+        },
+        {
+          "source_id": "transcript-01#277"
+        },
+        {
+          "source_id": "transcript-01#280"
+        },
+        {
+          "source_id": "transcript-01#286"
+        },
+        {
+          "source_id": "transcript-01#317"
+        },
+        {
+          "source_id": "transcript-01#325"
+        }
+      ],
+      "source_kind": null
+    },
+    "e38f2040-5ad2-462f-8bc6-6a44b1dc9762": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "5f14b66f-ab89-4d37-acaa-bddc0666d4fd"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#16"
+        },
+        {
+          "source_id": "transcript-01#17"
+        }
+      ],
+      "source_kind": null
+    },
+    "f2e029d6-2700-460b-b79b-1c1789c52e39": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#20"
+        },
+        {
+          "source_id": "transcript-01#29"
+        },
+        {
+          "source_id": "transcript-01#37"
+        },
+        {
+          "source_id": "transcript-01#38"
+        },
+        {
+          "source_id": "transcript-01#152"
+        }
+      ],
+      "source_kind": null
+    },
+    "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#92"
+        },
+        {
+          "source_id": "transcript-01#93"
+        },
+        {
+          "source_id": "transcript-01#94"
+        },
+        {
+          "source_id": "transcript-01#95"
+        },
+        {
+          "source_id": "transcript-01#96"
+        },
+        {
+          "source_id": "transcript-01#231"
+        }
+      ],
+      "source_kind": null
+    },
+    "c492d8da-7a50-4054-b0ee-6a3420847abf": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Oldest part built 1920, extended 1940s, fully gutted/renovated and basement underpinned in 1999-2000. Officially a single-family house (open stairwell, no separate apartment doors) inhabited by 4 people across 3 levels (5 when son's girlfriend visits). Approx. 350-360 m2 living area including fully heated basement; ceiling height ~2.35 m downstairs, ~2.45 m upstairs. Solid brick walls (>30 cm) with 6 cm external insulation + air gap; timber roof with 20 cm inter-rafter insulation + 2 cm board; uninsulated brick-arch/steel-girder basement ceiling; double-glazed windows (2000); converted attic with unheated loft above. North-south ridge (east/west faces); 4 triangle dormers with glulam beams on east face; 1.6 m roof overhang on windy garden side (check wind suction/edge zones); snow guards and roof steps require relocation. WARNING: Homeowner states main roof has 1970s grey corrugated fibre cement sheets (possible asbestos, also visible in photo-03), conflicting with consultant's Frankfurt pan remark and tiled roof in photo-01/photo-05."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#19"
+        },
+        {
+          "source_id": "transcript-01#21"
+        },
+        {
+          "source_id": "transcript-01#27"
+        },
+        {
+          "source_id": "transcript-01#36"
+        },
+        {
+          "source_id": "transcript-01#50"
+        },
+        {
+          "source_id": "transcript-01#60"
+        },
+        {
+          "source_id": "transcript-01#64"
+        },
+        {
+          "source_id": "transcript-01#98"
+        },
+        {
+          "source_id": "transcript-01#224"
+        },
+        {
+          "source_id": "transcript-01#244"
+        },
+        {
+          "source_id": "photo-01"
+        },
+        {
+          "source_id": "photo-03"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "faf31360-166e-49e0-b2e1-0448c2138fc5": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Approx. 40 degrees on the main roof; dormers are flatter."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#61"
+        },
+        {
+          "source_id": "transcript-01#62"
+        }
+      ],
+      "source_kind": null
+    },
+    "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b": {
+      "status": "conflict",
+      "value": {
+        "type": "Radio",
+        "part_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#63"
+        },
+        {
+          "source_id": "transcript-01#64"
+        },
+        {
+          "source_id": "transcript-01#65"
+        },
+        {
+          "source_id": "photo-01"
+        },
+        {
+          "source_id": "photo-03"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "9e18fc3f-02f8-4064-bc94-9179ee9393de": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "b174a574-ffc1-40ec-9b8d-82e9fa590dd1"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#110"
+        },
+        {
+          "source_id": "transcript-01#111"
+        },
+        {
+          "source_id": "video-01"
+        }
+      ],
+      "source_kind": null
+    },
+    "adf45a2f-3f33-4c4f-a737-c1ea25e40034": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Main meter: 1ESY1161842907; second meter (to be merged): 1EBZ0104472318"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#118"
+        },
+        {
+          "source_id": "transcript-01#121"
+        }
+      ],
+      "source_kind": null
+    },
+    "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a": {
+      "status": "filled",
+      "value": {
+        "type": "Checkbox",
+        "part_ids": [
+          "9bf40ee2-5231-49c2-af35-8b44eccbd5eb"
+        ]
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#153"
+        },
+        {
+          "source_id": "transcript-01#154"
+        }
+      ],
+      "source_kind": null
+    },
+    "1de0a7b5-efbc-484b-8b99-b7894753754a": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "1e25cf27-ece9-4fd2-9654-33b056c08c90"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#13"
+        },
+        {
+          "source_id": "transcript-01#51"
+        },
+        {
+          "source_id": "transcript-01#70"
+        },
+        {
+          "source_id": "photo-01"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "aeea755f-d220-41f8-9175-f22d35fbc349": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Currently 300 L solar tank under stairs + 200 L boiler storage (500 L total) assisted by 9 m2 solar thermal system (2 collectors reported broken, manufacturer bankrupt). Solar thermal collectors and solar tank under stairs are planned to be removed and interior stairwell pipes capped and sealed reliably. High hot water demand: 4 residents (5 with son's girlfriend), 2 simultaneous morning showers, and a 330 L upstairs bathtub frequently topped up with hot water. Consultant proposed 300 L DHW tank + 80 L buffer, but homeowners expressed concern whether 300 L is sufficient."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#13"
+        },
+        {
+          "source_id": "transcript-01#15"
+        },
+        {
+          "source_id": "transcript-01#70"
+        },
+        {
+          "source_id": "transcript-01#75"
+        },
+        {
+          "source_id": "transcript-01#153"
+        },
+        {
+          "source_id": "transcript-01#159"
+        },
+        {
+          "source_id": "transcript-01#191"
+        },
+        {
+          "source_id": "transcript-01#192"
+        },
+        {
+          "source_id": "transcript-01#226"
+        },
+        {
+          "source_id": "transcript-01#228"
+        }
+      ],
+      "source_kind": null
+    },
+    "4de79312-09c1-4786-af04-56ff91d32a12": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Narrowest passage (basement door clear width): 76 cm (80 cm including frame). Lowest passage (under vault at bottom of basement stairs): 185 cm. Access is via basement stairs only; 60 cm wide indoor unit fits with slight tilting."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#165"
+        },
+        {
+          "source_id": "transcript-01#171"
+        }
+      ],
+      "source_kind": null
+    },
+    "f2efc498-c270-4a19-8943-9f390c5c98c6": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Transcript states existing 1997 35 kW low-temperature oil boiler (~3,500-3,600 L/yr oil) with adjacent oil tanks (~3,500 L remaining, to be pumped out and transported within 20 km to customer's other buildings; tank room then houses 30 kWh battery + inverter), conflicting with photo-02 showing a wall-mounted boiler, heavy clutter, and damp floor stain. Exterior basement walls are 50-60 cm sandstone + 25 cm concrete underpinning (~75-85 cm total; ~0.5 day core drill). Only 12 cm clearance next to existing pipe/wastewater channel, so 2 heating pipes + empty power conduit (~20-25 m total run) will run along ceiling into storage room and out through exterior wall; homeowner will open/close drywall himself (unknown behind drywall) and requires 2 weeks notice to clear basement. Existing chimneys (one with stainless steel liner, one spare) must remain untouched for future wood stove. Radiators throughout (no UFH); preliminary HP sizing 13 kW (could be 16 kW after full heat load calc; consultant used 23 C vs wife's requested 26 C)."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#141"
+        },
+        {
+          "source_id": "transcript-01#152"
+        },
+        {
+          "source_id": "transcript-01#163"
+        },
+        {
+          "source_id": "transcript-01#174"
+        },
+        {
+          "source_id": "transcript-01#190"
+        },
+        {
+          "source_id": "transcript-01#245"
+        },
+        {
+          "source_id": "transcript-01#255"
+        },
+        {
+          "source_id": "transcript-01#265"
+        },
+        {
+          "source_id": "transcript-01#308"
+        },
+        {
+          "source_id": "transcript-01#310"
+        },
+        {
+          "source_id": "photo-02"
+        }
+      ],
+      "source_kind": null
+    },
+    "a2aa5384-bca5-49f5-8528-3055955fa440": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "47566c1b-17c6-4817-9bdc-70113588cc01"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#199"
+        },
+        {
+          "source_id": "transcript-01#203"
+        }
+      ],
+      "source_kind": null
+    },
+    "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Planned outdoor unit location in rear yard along garage wall (~12-15 m from boiler room; ~20-25 m total pipe run with corners), raised on a concrete plinth/foundation (clarify responsibility: customer offered to dig/pour plinth in #194 while consultant included foundation in €88k quote in #300). Side passage is only 60 cm wide (unit 56 cm deep) with gate and buried cables, so transport will go through the garage. Distance to neighbour's back wall measured at 7.40 m; neighbour may erect a boundary privacy wall up to 1.75 m. Exterior lines must be enclosed in a metal duct for rodent protection (rats/mice present) and routed high along the wall so bins fit underneath and future concrete balcony/pillars are not obstructed. Outside core hole exits just above garage window."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#173"
+        },
+        {
+          "source_id": "transcript-01#181"
+        },
+        {
+          "source_id": "transcript-01#187"
+        },
+        {
+          "source_id": "transcript-01#194"
+        },
+        {
+          "source_id": "transcript-01#212"
+        },
+        {
+          "source_id": "transcript-01#300"
+        },
+        {
+          "source_id": "photo-04"
+        }
+      ],
+      "source_kind": null
+    },
+    "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "38985898-169d-44b2-8b58-20e571e8765e"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#134"
+        },
+        {
+          "source_id": "transcript-01#135"
+        }
+      ],
+      "source_kind": null
+    },
+    "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#136"
+        }
+      ],
+      "source_kind": null
+    },
+    "0c08e347-ba0f-481b-875a-622e45450818": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "3ce3e0ff-d955-4e79-ab40-d9734e8a7678"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#83"
+        },
+        {
+          "source_id": "transcript-01#91"
+        },
+        {
+          "source_id": "transcript-01#124"
+        },
+        {
+          "source_id": "transcript-01#125"
+        }
+      ],
+      "source_kind": null
+    },
+    "f730f804-c238-4e42-aa2e-a58745297225": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Plug-in balcony PV kit on top-floor balcony: 0.8 kWp (2 x 400 W panels), 800 W micro-inverter (make/model unknown, homeowner to check), installed summer 2024 (112 kWh on meter 2.8.0)."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#83"
+        },
+        {
+          "source_id": "transcript-01#90"
+        },
+        {
+          "source_id": "transcript-01#124"
+        },
+        {
+          "source_id": "transcript-01#125"
+        }
+      ],
+      "source_kind": null
+    },
+    "02312763-1094-45f4-89a8-7df62a843f2e": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "1ESY1161842907"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#118"
+        }
+      ],
+      "source_kind": null
+    },
+    "28e68255-1c6f-4cec-93a1-f13444060f26": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Basement, middle area, right next to the boiler room"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#105"
+        },
+        {
+          "source_id": "transcript-01#107"
+        },
+        {
+          "source_id": "video-01"
+        }
+      ],
+      "source_kind": null
+    },
+    "4e92c68d-178d-421d-bfe0-e730784e6feb": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "1ESY1161842907 (main meter) and 1EBZ0104472318 (mother's meter to be merged/removed)"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#115"
+        },
+        {
+          "source_id": "transcript-01#121"
+        }
+      ],
+      "source_kind": null
+    },
+    "95a7efc3-2acd-4307-a42a-d973f618f6bc": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "a26318e2-382e-40e9-a795-680e89ef7f04"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#27"
+        },
+        {
+          "source_id": "transcript-01#36"
+        }
+      ],
+      "source_kind": null
+    },
+    "bbb6898c-dffd-44d9-8e06-a42e5643d9de": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "b80281f3-482d-4baa-8ea5-0c14f78bcadc"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#115"
+        },
+        {
+          "source_id": "transcript-01#116"
+        }
+      ],
+      "source_kind": null
+    },
+    "c72e7218-9c14-4299-84a9-f85a80aee8dc": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "79565e30-ddba-4d23-8c30-919750cdd168"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#126"
+        },
+        {
+          "source_id": "transcript-01#128"
+        }
+      ],
+      "source_kind": null
+    },
+    "493519fa-c6eb-463f-bc3b-1585317f8716": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "9e12a18f-4a87-439c-832d-68523f0de05f"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#134"
+        },
+        {
+          "source_id": "transcript-01#135"
+        }
+      ],
+      "source_kind": null
+    },
+    "562091a5-de37-4c4a-93a9-500f85b53a52": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#136"
+        }
+      ],
+      "source_kind": null
+    },
+    "8d990f28-3dc4-43fc-9476-e34b06c5bb4f": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "1ESY1161842907"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#118"
+        },
+        {
+          "source_id": "transcript-01#133"
+        },
+        {
+          "source_id": "transcript-01#134"
+        }
+      ],
+      "source_kind": null
+    },
+    "56a5c6e3-8b48-4181-9015-1ba7b54b6282": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Basement, middle area, right next to the boiler room"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#105"
+        },
+        {
+          "source_id": "transcript-01#107"
+        },
+        {
+          "source_id": "video-01"
+        }
+      ],
+      "source_kind": null
+    },
+    "3f99f655-a4fe-4fc8-87d0-411c9d5083c7": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "5770760e-0531-43c7-93b8-356842e7e52e"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#129"
+        },
+        {
+          "source_id": "transcript-01#134"
+        }
+      ],
+      "source_kind": null
+    },
+    "1aa2942f-cf3c-4dbc-bd41-354d75390a11": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "842e9534-7f80-452a-b4af-4f8159b44e9a": [
+            "photo-01",
+            "photo-05"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "9b1143a1-f60c-4c6a-8344-c20a9f6817ee": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5": [
+            "video-01"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "4a8e978c-35ba-49ef-b311-dc0b423a03d7": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "755742a1-44b7-4967-87e8-8d4a28a44bd9": [
+            "photo-01",
+            "photo-05"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "a154952f-5a94-4b6b-b528-904b8e5683f7": [
+            "photo-02"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "7715652d-e2de-475b-9653-781ce74620f3": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "30ec4aa4-f3d4-4958-adc6-c342358069c9": [
+            "photo-02"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "1d850399-40ad-4972-ac1e-cdada9ff973c": [
+            "photo-04"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    }
+  },
+  "findings": [
+    {
+      "title": "Suspected asbestos-containing corrugated fibre cement roof (1970s) — PV installation prohibited without abatement",
+      "fingerprint": "asbestos_fibre_cement_roof|"
+    },
+    {
+      "title": "Major conflict between roof tile type, solar thermal layout, and uploaded roof photos",
+      "fingerprint": "roof_type_and_photo_mismatch|"
+    },
+    {
+      "title": "Original 1960s wooden-board meter cabinet requires full replacement",
+      "fingerprint": "obsolete_meter_cabinet|"
+    },
+    {
+      "title": "Meter cabinet video shows two completely different meter cabinets",
+      "fingerprint": "inconsistent_meter_cabinet_video|"
+    },
+    {
+      "title": "Heating system photo (photo-02) contradicts transcript's 35 kW floor-standing oil boiler",
+      "fingerprint": "boiler_photo_vs_transcript|"
+    },
+    {
+      "title": "Required PV roof, spare tile, and scaffolding area photos are missing",
+      "fingerprint": "missing_pv_roof_and_scaffolding_photos|"
+    },
+    {
+      "title": "Required heat pump feasibility photos are missing",
+      "fingerprint": "missing_hp_technical_photos|"
+    },
+    {
+      "title": "Grid operator registration photos and customer authorization documents are missing",
+      "fingerprint": "missing_grid_registration_docs|"
+    },
+    {
+      "title": "Outdoor photo (photo-04) does not match 7.40 m yard clearance and foundation responsibility is ambiguous",
+      "fingerprint": "outdoor_location_and_foundation_ambiguity|"
+    },
+    {
+      "title": "Heat pump and DHW tank sizing may fall short of household comfort expectations",
+      "fingerprint": "hp_and_dhw_sizing_expectations|"
+    },
+    {
+      "title": "Thick underpinned basement walls, uninspected drywall route, clutter, and damp floor",
+      "fingerprint": "basement_construction_and_dampness|"
+    },
+    {
+      "title": "High wind-load roof overhang (1.6 m), interior solar thermal pipe sealing, and eaves bushes",
+      "fingerprint": "wind_load_pipe_sealing_and_scaffolding_bushes|"
+    },
+    {
+      "title": "Competing offer status, balcony micro-inverter model, and control box connection method unresolved",
+      "fingerprint": "missing_checklist_fields|"
+    },
+    {
+      "title": "Registration photo quality check cannot pass — unreadable video and foreground obstruction",
+      "fingerprint": "photo_quality_and_video_obstruction|"
+    },
+    {
+      "title": "Meter merging billing impact and deferred solar balcony railing registration risk",
+      "fingerprint": "meter_merging_and_balcony_railing_eeg|"
+    }
+  ],
+  "proposal": {
+    "answers": [
+      {
+        "item_id": "6c27d96c-a094-4a04-a792-66b929c22029",
+        "part_ids": [
+          "7c0e8c64-0a1e-4bd0-8cd9-d630a13a38e8"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#77",
+          "transcript-01#78",
+          "transcript-01#267",
+          "transcript-01#270"
+        ],
+        "reason": "Mrs. Fischer explicitly states she wants the entire roof used ('All of it', 'Use all of it'), and the consultant plans 18 kWp (40 x 455 W glass-glass modules) across all usable areas after removing solar thermal.",
+        "next_action": null
+      },
+      {
+        "item_id": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+        "part_ids": [
+          "5658cef7-0066-4811-9465-6be36adc046a"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#271",
+          "transcript-01#276"
+        ],
+        "reason": "Mr. Fischer explicitly confirms he wants an integrated energy management system where all components communicate in one system and one app.",
+        "next_action": null
+      },
+      {
+        "item_id": "9e6950c6-70b7-4121-acb7-f4a348826585",
+        "part_ids": [
+          "eae19f44-81c0-46d8-8bcd-831f99cff499"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#312",
+          "transcript-01#314",
+          "transcript-01#315",
+          "transcript-01#317",
+          "transcript-01#318"
+        ],
+        "reason": "Although initially wanting installation before the heating season, Mr. Fischer concludes he cannot clear the basement before the end of October and agrees to carry out everything in one go in 2-3 months.",
+        "next_action": null
+      },
+      {
+        "item_id": "3a610b58-00e9-4a9f-8250-dfde30075803",
+        "part_ids": [],
+        "text": "Use entire roof (planned 18 kWp, 40 x 455 W glass-glass modules); 30 kWh battery storage (2 x 15 kWh) and inverter in basement tank room (not outdoors); 11 kW wallbox for potential future EV; full backup power including heat pump; dynamic electricity tariff and unified single-app system; remove broken solar thermal collectors and tightly seal capped interior pipes; interested in rear solar balcony railing (deferred due to feed-in tariff registration); wife interested in 2 top-floor AC units (not offered); all trades in one installation window with 2 weeks notice to clear basement; wants full offer and calculations in writing (PDF) for bank.",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#39",
+          "transcript-01#71",
+          "transcript-01#75",
+          "transcript-01#77",
+          "transcript-01#79",
+          "transcript-01#132",
+          "transcript-01#182",
+          "transcript-01#258",
+          "transcript-01#265",
+          "transcript-01#267",
+          "transcript-01#275",
+          "transcript-01#277",
+          "transcript-01#280",
+          "transcript-01#286",
+          "transcript-01#317",
+          "transcript-01#325"
+        ],
+        "reason": "Consolidated all customer product and project wishes from the consultation transcript.",
+        "next_action": null
+      },
+      {
+        "item_id": "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+        "part_ids": [
+          "5f14b66f-ab89-4d37-acaa-bddc0666d4fd"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.99,
+        "assertion_refs": [
+          "transcript-01#16",
+          "transcript-01#17"
+        ],
+        "reason": "Homeowner explicitly confirms the house is not listed and has no heritage protection.",
+        "next_action": null
+      },
+      {
+        "item_id": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+        "part_ids": [
+          "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#20",
+          "transcript-01#29",
+          "transcript-01#37",
+          "transcript-01#38",
+          "transcript-01#152"
+        ],
+        "reason": "Homeowners gutted and renovated the building in 1999-2000, have lived there as their primary residence for 26 years, and also own other buildings.",
+        "next_action": null
+      },
+      {
+        "item_id": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+        "part_ids": [
+          "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.94,
+        "assertion_refs": [
+          "transcript-01#92",
+          "transcript-01#93",
+          "transcript-01#94",
+          "transcript-01#95",
+          "transcript-01#96",
+          "transcript-01#231"
+        ],
+        "reason": "Scaffolding can be erected at the front on the ~2 m wide pavement (previously done in 2000) and at the garden side on the paving in front of the wooden balcony.",
+        "next_action": "Verify clearance around dense bushes visible beneath the eaves in photo-01 and upload front/back scaffolding area photos."
+      },
+      {
+        "item_id": "c492d8da-7a50-4054-b0ee-6a3420847abf",
+        "part_ids": [],
+        "text": "Oldest part built 1920, extended 1940s, fully gutted/renovated and basement underpinned in 1999-2000. Officially a single-family house (open stairwell, no separate apartment doors) inhabited by 4 people across 3 levels (5 when son's girlfriend visits). Approx. 350-360 m2 living area including fully heated basement; ceiling height ~2.35 m downstairs, ~2.45 m upstairs. Solid brick walls (>30 cm) with 6 cm external insulation + air gap; timber roof with 20 cm inter-rafter insulation + 2 cm board; uninsulated brick-arch/steel-girder basement ceiling; double-glazed windows (2000); converted attic with unheated loft above. North-south ridge (east/west faces); 4 triangle dormers with glulam beams on east face; 1.6 m roof overhang on windy garden side (check wind suction/edge zones); snow guards and roof steps require relocation. WARNING: Homeowner states main roof has 1970s grey corrugated fibre cement sheets (possible asbestos, also visible in photo-03), conflicting with consultant's Frankfurt pan remark and tiled roof in photo-01/photo-05.",
+        "status": "filled",
+        "confidence": 0.92,
+        "assertion_refs": [
+          "transcript-01#19",
+          "transcript-01#21",
+          "transcript-01#27",
+          "transcript-01#36",
+          "transcript-01#50",
+          "transcript-01#60",
+          "transcript-01#64",
+          "transcript-01#98",
+          "transcript-01#224",
+          "transcript-01#244",
+          "photo-01",
+          "photo-03",
+          "photo-05"
+        ],
+        "reason": "Summarized structural, dimensional, envelope, and roof details from transcript and photos, including the critical fibre cement / asbestos discrepancy.",
+        "next_action": "Verify roof covering on all faces and perform asbestos check on corrugated fibre cement roof."
+      },
+      {
+        "item_id": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+        "part_ids": [],
+        "text": "Approx. 40 degrees on the main roof; dormers are flatter.",
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#61",
+          "transcript-01#62"
+        ],
+        "reason": "Homeowner estimates the main roof pitch at around 40 degrees with flatter dormers.",
+        "next_action": null
+      },
+      {
+        "item_id": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+        "part_ids": [],
+        "text": null,
+        "status": "conflict",
+        "confidence": 0.35,
+        "assertion_refs": [
+          "transcript-01#63",
+          "transcript-01#64",
+          "transcript-01#65",
+          "photo-01",
+          "photo-03",
+          "photo-05"
+        ],
+        "reason": "Direct contradiction between sources: homeowner states dormers have beaver tail tiles and the main roof still has 1970s grey corrugated fibre cement sheets (as seen in photo-03), whereas the consultant says 'Frankfurt pans' and photo-01/photo-05 show interlocking concrete tiles (Frankfurt pan style) on a roof with solar thermal collectors. No close-up spare tile photo was uploaded.",
+        "next_action": "Physically verify the exact roof covering on every roof surface planned for PV, obtain the missing close-up tile photo, and test any 1970s corrugated fibre cement sheets for asbestos before planning."
+      },
+      {
+        "item_id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+        "part_ids": [
+          "b174a574-ffc1-40ec-9b8d-82e9fa590dd1"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#110",
+          "transcript-01#111",
+          "video-01"
+        ],
+        "reason": "Original 1960s meter cabinet mounted on a wooden board with screw-in fuses and no free space; non-compliant with current VDE-AR-N 4100/TAB standards for PV, battery, wallbox, backup power, and heat pump, so replacement is required.",
+        "next_action": "Confirm full meter cabinet replacement is included in electrical scope and quote."
+      },
+      {
+        "item_id": "adf45a2f-3f33-4c4f-a737-c1ea25e40034",
+        "part_ids": [],
+        "text": "Main meter: 1ESY1161842907; second meter (to be merged): 1EBZ0104472318",
+        "status": "filled",
+        "confidence": 0.85,
+        "assertion_refs": [
+          "transcript-01#118",
+          "transcript-01#121"
+        ],
+        "reason": "Both meter numbers inside the meter cabinet were read aloud by the consultant (no separate cabinet serial number is stated).",
+        "next_action": "Verify meter numbers with legible close-up photos."
+      },
+      {
+        "item_id": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+        "part_ids": [
+          "9bf40ee2-5231-49c2-af35-8b44eccbd5eb"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#153",
+          "transcript-01#154"
+        ],
+        "reason": "Hot water is currently supplied via a 300 L solar storage tank under the stairs working with a 200 L storage tank in the oil boiler.",
+        "next_action": null
+      },
+      {
+        "item_id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+        "part_ids": [
+          "1e25cf27-ece9-4fd2-9654-33b056c08c90"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.99,
+        "assertion_refs": [
+          "transcript-01#13",
+          "transcript-01#51",
+          "transcript-01#70",
+          "photo-01",
+          "photo-05"
+        ],
+        "reason": "Existing solar thermal system is confirmed by transcript and clearly visible in photo-01 and photo-05.",
+        "next_action": null
+      },
+      {
+        "item_id": "aeea755f-d220-41f8-9175-f22d35fbc349",
+        "part_ids": [],
+        "text": "Currently 300 L solar tank under stairs + 200 L boiler storage (500 L total) assisted by 9 m2 solar thermal system (2 collectors reported broken, manufacturer bankrupt). Solar thermal collectors and solar tank under stairs are planned to be removed and interior stairwell pipes capped and sealed reliably. High hot water demand: 4 residents (5 with son's girlfriend), 2 simultaneous morning showers, and a 330 L upstairs bathtub frequently topped up with hot water. Consultant proposed 300 L DHW tank + 80 L buffer, but homeowners expressed concern whether 300 L is sufficient.",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#13",
+          "transcript-01#15",
+          "transcript-01#70",
+          "transcript-01#75",
+          "transcript-01#153",
+          "transcript-01#159",
+          "transcript-01#191",
+          "transcript-01#192",
+          "transcript-01#226",
+          "transcript-01#228"
+        ],
+        "reason": "Detailed current hot water setup, planned decommissioning of solar thermal and solar tank, household demand, and DHW tank sizing concern.",
+        "next_action": "Review DHW tank volume (300 L vs larger) with heating planner given 330 L tub and dual morning showers."
+      },
+      {
+        "item_id": "4de79312-09c1-4786-af04-56ff91d32a12",
+        "part_ids": [],
+        "text": "Narrowest passage (basement door clear width): 76 cm (80 cm including frame). Lowest passage (under vault at bottom of basement stairs): 185 cm. Access is via basement stairs only; 60 cm wide indoor unit fits with slight tilting.",
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#165",
+          "transcript-01#171"
+        ],
+        "reason": "Consultant directly measured the door clear width (76 cm) and lowest stairwell vault height (185 cm).",
+        "next_action": null
+      },
+      {
+        "item_id": "f2efc498-c270-4a19-8943-9f390c5c98c6",
+        "part_ids": [],
+        "text": "Transcript states existing 1997 35 kW low-temperature oil boiler (~3,500-3,600 L/yr oil) with adjacent oil tanks (~3,500 L remaining, to be pumped out and transported within 20 km to customer's other buildings; tank room then houses 30 kWh battery + inverter), conflicting with photo-02 showing a wall-mounted boiler, heavy clutter, and damp floor stain. Exterior basement walls are 50-60 cm sandstone + 25 cm concrete underpinning (~75-85 cm total; ~0.5 day core drill). Only 12 cm clearance next to existing pipe/wastewater channel, so 2 heating pipes + empty power conduit (~20-25 m total run) will run along ceiling into storage room and out through exterior wall; homeowner will open/close drywall himself (unknown behind drywall) and requires 2 weeks notice to clear basement. Existing chimneys (one with stainless steel liner, one spare) must remain untouched for future wood stove. Radiators throughout (no UFH); preliminary HP sizing 13 kW (could be 16 kW after full heat load calc; consultant used 23 C vs wife's requested 26 C).",
+        "status": "filled",
+        "confidence": 0.93,
+        "assertion_refs": [
+          "transcript-01#141",
+          "transcript-01#152",
+          "transcript-01#163",
+          "transcript-01#174",
+          "transcript-01#190",
+          "transcript-01#245",
+          "transcript-01#255",
+          "transcript-01#265",
+          "transcript-01#308",
+          "transcript-01#310",
+          "photo-02"
+        ],
+        "reason": "Captures all indoor technical feasibility constraints, decommissioning scope, preliminary sizing assumptions, and photo-02 discrepancy.",
+        "next_action": "Clarify photo-02 boiler discrepancy, inspect behind drywall before installation, and perform full room-by-room heat load calculation."
+      },
+      {
+        "item_id": "a2aa5384-bca5-49f5-8528-3055955fa440",
+        "part_ids": [
+          "47566c1b-17c6-4817-9bdc-70113588cc01"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.92,
+        "assertion_refs": [
+          "transcript-01#199",
+          "transcript-01#203"
+        ],
+        "reason": "Consultant measured the distance from the planned outdoor unit location to the neighbour's back wall as 7.40 m (within 5-10 m).",
+        "next_action": "Confirm outdoor unit site with a clear photo showing the 7.40 m clearance (photo-04 shows a much narrower passage between two walls)."
+      },
+      {
+        "item_id": "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+        "part_ids": [],
+        "text": "Planned outdoor unit location in rear yard along garage wall (~12-15 m from boiler room; ~20-25 m total pipe run with corners), raised on a concrete plinth/foundation (clarify responsibility: customer offered to dig/pour plinth in #194 while consultant included foundation in €88k quote in #300). Side passage is only 60 cm wide (unit 56 cm deep) with gate and buried cables, so transport will go through the garage. Distance to neighbour's back wall measured at 7.40 m; neighbour may erect a boundary privacy wall up to 1.75 m. Exterior lines must be enclosed in a metal duct for rodent protection (rats/mice present) and routed high along the wall so bins fit underneath and future concrete balcony/pillars are not obstructed. Outside core hole exits just above garage window.",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#173",
+          "transcript-01#181",
+          "transcript-01#187",
+          "transcript-01#194",
+          "transcript-01#212",
+          "transcript-01#300",
+          "photo-04"
+        ],
+        "reason": "Captures all outdoor planning requirements, access routing, rodent protection, pipe elevation, neighbour wall risk, and foundation scope ambiguity.",
+        "next_action": "Clarify who builds the concrete foundation and upload photos of the garage-wall site and outside core hole above garage window."
+      },
+      {
+        "item_id": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+        "part_ids": [
+          "38985898-169d-44b2-8b58-20e571e8765e"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#134",
+          "transcript-01#135"
+        ],
+        "reason": "Customer agrees to Module 1 (flat grid fee discount) with a single merged meter.",
+        "next_action": null
+      },
+      {
+        "item_id": "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+        "part_ids": [],
+        "text": null,
+        "status": "needs_human",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#136"
+        ],
+        "reason": "Consultant explicitly states the electrician will decide on site whether the control box is connected via EEBUS (digital) or relay contact.",
+        "next_action": "Electrician to decide EEBUS vs relay contact on site and update grid registration form."
+      },
+      {
+        "item_id": "0c08e347-ba0f-481b-875a-622e45450818",
+        "part_ids": [
+          "3ce3e0ff-d955-4e79-ab40-d9734e8a7678"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.99,
+        "assertion_refs": [
+          "transcript-01#83",
+          "transcript-01#91",
+          "transcript-01#124",
+          "transcript-01#125"
+        ],
+        "reason": "Son Jonas operates an existing plug-in balcony PV kit on the top-floor balcony (installed summer 2024, 112 kWh recorded on 2.8.0).",
+        "next_action": null
+      },
+      {
+        "item_id": "f730f804-c238-4e42-aa2e-a58745297225",
+        "part_ids": [],
+        "text": "Plug-in balcony PV kit on top-floor balcony: 0.8 kWp (2 x 400 W panels), 800 W micro-inverter (make/model unknown, homeowner to check), installed summer 2024 (112 kWh on meter 2.8.0).",
+        "status": "filled",
+        "confidence": 0.85,
+        "assertion_refs": [
+          "transcript-01#83",
+          "transcript-01#90",
+          "transcript-01#124",
+          "transcript-01#125"
+        ],
+        "reason": "System size, inverter power, and installation year provided by homeowner; exact micro-inverter make/model is unknown and must still be checked.",
+        "next_action": "Homeowner to provide make/model of the 800 W micro-inverter and confirm MaStR registration."
+      },
+      {
+        "item_id": "02312763-1094-45f4-89a8-7df62a843f2e",
+        "part_ids": [],
+        "text": "1ESY1161842907",
+        "status": "filled",
+        "confidence": 0.96,
+        "assertion_refs": [
+          "transcript-01#118"
+        ],
+        "reason": "Main electricity meter number read aloud by the consultant (1.8.0 reading: 61,874 kWh; 2.8.0 reading: 112 kWh).",
+        "next_action": "Verify with legible close-up photo of meter 1.8.0 and 2.8.0."
+      },
+      {
+        "item_id": "28e68255-1c6f-4cec-93a1-f13444060f26",
+        "part_ids": [],
+        "text": "Basement, middle area, right next to the boiler room",
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#105",
+          "transcript-01#107",
+          "video-01"
+        ],
+        "reason": "Location of meter cabinet confirmed by homeowner and video-01 narration.",
+        "next_action": null
+      },
+      {
+        "item_id": "4e92c68d-178d-421d-bfe0-e730784e6feb",
+        "part_ids": [],
+        "text": "1ESY1161842907 (main meter) and 1EBZ0104472318 (mother's meter to be merged/removed)",
+        "status": "filled",
+        "confidence": 0.96,
+        "assertion_refs": [
+          "transcript-01#115",
+          "transcript-01#121"
+        ],
+        "reason": "Both meter numbers read aloud for meter merging into a single house meter.",
+        "next_action": "Verify both meter numbers with legible close-up photos."
+      },
+      {
+        "item_id": "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+        "part_ids": [
+          "a26318e2-382e-40e9-a795-680e89ef7f04"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.93,
+        "assertion_refs": [
+          "transcript-01#27",
+          "transcript-01#36"
+        ],
+        "reason": "Although occupied by three generations across three levels, homeowner confirms it is officially a single-family house on paper with an open stairwell and no separate apartment units.",
+        "next_action": null
+      },
+      {
+        "item_id": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+        "part_ids": [
+          "b80281f3-482d-4baa-8ea5-0c14f78bcadc"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#115",
+          "transcript-01#116"
+        ],
+        "reason": "Consultant recommends merging the two meters into one for the whole house so the mother's floor benefits from PV, and Mr. Fischer agrees.",
+        "next_action": "Confirm arrangement with mother, who currently insists on paying her own electricity."
+      },
+      {
+        "item_id": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+        "part_ids": [
+          "79565e30-ddba-4d23-8c30-919750cdd168"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#126",
+          "transcript-01#128"
+        ],
+        "reason": "Consultant confirms the existing digital meter is not a smart meter and will be swapped to a smart meter by the grid operator.",
+        "next_action": null
+      },
+      {
+        "item_id": "493519fa-c6eb-463f-bc3b-1585317f8716",
+        "part_ids": [
+          "9e12a18f-4a87-439c-832d-68523f0de05f"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#134",
+          "transcript-01#135"
+        ],
+        "reason": "Module 1 selected for § 14a EnWG reduced grid fees on the single merged house meter.",
+        "next_action": null
+      },
+      {
+        "item_id": "562091a5-de37-4c4a-93a9-500f85b53a52",
+        "part_ids": [],
+        "text": null,
+        "status": "needs_human",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#136"
+        ],
+        "reason": "Consultant explicitly states the electrician will decide on site whether the control box connection uses EEBUS (digital) or relay contact.",
+        "next_action": "Electrician to decide EEBUS vs relay contact on site."
+      },
+      {
+        "item_id": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+        "part_ids": [],
+        "text": "1ESY1161842907",
+        "status": "filled",
+        "confidence": 0.96,
+        "assertion_refs": [
+          "transcript-01#118",
+          "transcript-01#133",
+          "transcript-01#134"
+        ],
+        "reason": "Heat pump will run on the single merged main house meter 1ESY1161842907 under Module 1.",
+        "next_action": "Verify meter number with legible photo."
+      },
+      {
+        "item_id": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+        "part_ids": [],
+        "text": "Basement, middle area, right next to the boiler room",
+        "status": "filled",
+        "confidence": 0.98,
+        "assertion_refs": [
+          "transcript-01#105",
+          "transcript-01#107",
+          "video-01"
+        ],
+        "reason": "Meter cabinet location in basement next to boiler room confirmed by homeowner and video-01.",
+        "next_action": null
+      },
+      {
+        "item_id": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+        "part_ids": [
+          "5770760e-0531-43c7-93b8-356842e7e52e"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#129",
+          "transcript-01#134"
+        ],
+        "reason": "Consultant advises against a separate heat pump meter; the whole house including heat pump will operate on a single meter with dynamic tariff and Module 1.",
+        "next_action": null
+      }
+    ],
+    "image_assignments": [
+      {
+        "item_id": "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+        "part_id": "842e9534-7f80-452a-b4af-4f8159b44e9a",
+        "source_ids": [
+          "photo-01",
+          "photo-05"
+        ],
+        "reason": "Shows pitched roof face with interlocking tiles and existing solar thermal collectors planned to be removed and replaced with PV (note: east face with 4 dormers and drone photos are missing)."
+      },
+      {
+        "item_id": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+        "part_id": "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+        "source_ids": [
+          "video-01"
+        ],
+        "reason": "Documents the open wooden-board meter cabinet with screw-in fuses (note: still photos are still needed and video-01 shows two inconsistent cabinet views)."
+      },
+      {
+        "item_id": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+        "part_id": "755742a1-44b7-4967-87e8-8d4a28a44bd9",
+        "source_ids": [
+          "photo-01",
+          "photo-05"
+        ],
+        "reason": "Clear outside views of the existing solar thermal collectors mounted on the pitched roof."
+      },
+      {
+        "item_id": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+        "part_id": "a154952f-5a94-4b6b-b528-904b8e5683f7",
+        "source_ids": [
+          "photo-02"
+        ],
+        "reason": "Shows a wall-mounted boiler and piping in a basement utility room (flagged for major conflict with the transcript's 35 kW floor-standing oil boiler)."
+      },
+      {
+        "item_id": "7715652d-e2de-475b-9653-781ce74620f3",
+        "part_id": "30ec4aa4-f3d4-4958-adc6-c342358069c9",
+        "source_ids": [
+          "photo-02"
+        ],
+        "reason": "Shows the basement heating room where the current boiler hangs (heavily cluttered, damp floor patch, and conflicts with oil boiler description)."
+      },
+      {
+        "item_id": "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+        "part_id": "1d850399-40ad-4972-ac1e-cdada9ff973c",
+        "source_ids": [
+          "photo-04"
+        ],
+        "reason": "Only outdoor ground-level area photo provided, showing a narrow gravel passage with wheelie bin and gate between two buildings (flagged because it does not show the yard garage-wall site with 7.40 m neighbour clearance)."
+      }
+    ],
+    "findings": [
+      {
+        "kind": "risk",
+        "severity": "high",
+        "trigger": "asbestos_fibre_cement_roof",
+        "title": "Suspected asbestos-containing corrugated fibre cement roof (1970s) — PV installation prohibited without abatement",
+        "detail": "Homeowner states in transcript-01#64 that the main roof still consists of 1970s grey corrugated fibre cement sheets, and photo-03 shows weathered, lichen-covered grey corrugated fibre cement roofing typical of asbestos-cement (Eternit). Under German regulations (GefStoffV / TRGS 519), mounting PV on asbestos-containing roofs is legally prohibited without prior certified removal and re-roofing.",
+        "item_ids": [
+          "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+          "c492d8da-7a50-4054-b0ee-6a3420847abf"
+        ],
+        "assertion_refs": [
+          "transcript-01#64",
+          "photo-03"
+        ],
+        "established": true,
+        "next_action": "Stop PV roof planning on any corrugated fibre cement surface until material testing confirms whether asbestos is present and clarify which roof belongs to the main house vs outbuilding."
+      },
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "roof_type_and_photo_mismatch",
+        "title": "Major conflict between roof tile type, solar thermal layout, and uploaded roof photos",
+        "detail": "Homeowner states the main roof has 1970s corrugated fibre cement sheets (matching photo-03) and beaver tail tiles on 4 east dormers, while the consultant says 'Frankfurt pans' (transcript-01#65). Meanwhile, photo-01 and photo-05 show interlocking concrete tiles (Frankfurt pan style) with a single row of 2 solar thermal collectors and no roof window, contradicting transcript-01#51 and #70 ('two rows of collectors' next to a roof window).",
+        "item_ids": [
+          "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+          "4a8e978c-35ba-49ef-b311-dc0b423a03d7"
+        ],
+        "assertion_refs": [
+          "transcript-01#51",
+          "transcript-01#63",
+          "transcript-01#65",
+          "transcript-01#70",
+          "photo-01",
+          "photo-03",
+          "photo-05"
+        ],
+        "established": true,
+        "next_action": "Verify all uploaded photos belong to this property, upload the missing drone photos of both roof faces and spare tile close-up, and confirm the actual roof covering on every surface to be covered."
+      },
+      {
+        "kind": "risk",
+        "severity": "high",
+        "trigger": "obsolete_meter_cabinet",
+        "title": "Original 1960s wooden-board meter cabinet requires full replacement",
+        "detail": "The meter cabinet in the basement is from the 1960s, mounted on a wooden board with screw-in fuses and no free space (transcript-01#110-111, video-01). It does not comply with VDE-AR-N 4100 / TAB requirements for an 18 kWp PV system, 30 kWh battery, 11 kW wallbox, backup power, smart meter, and heat pump.",
+        "item_ids": [
+          "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee"
+        ],
+        "assertion_refs": [
+          "transcript-01#110",
+          "transcript-01#111",
+          "video-01"
+        ],
+        "established": true,
+        "next_action": "Plan a complete new TAB-compliant meter cabinet (including SLS, SPD, APZ, and backup transfer components) and verify it is priced in the offer."
+      },
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "inconsistent_meter_cabinet_video",
+        "title": "Meter cabinet video shows two completely different meter cabinets",
+        "detail": "video-01 (00:00-00:11) shows a wooden-board cabinet with 1 analog Ferraris meter and 4 screw-in fuses, whereas 00:12-00:21 shows a different wooden-board cabinet with 1 analog Ferraris meter, 1 digital meter, 8 screw-in fuses, and a row of circuit breakers. Neither segment clearly shows both read-out meter numbers (1ESY1161842907 and 1EBZ0104472318) or their readings.",
+        "item_ids": [
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "adf45a2f-3f33-4c4f-a737-c1ea25e40034",
+          "2541a74d-d6fb-4c29-b866-1a159bdac688"
+        ],
+        "assertion_refs": [
+          "video-01",
+          "transcript-01#112",
+          "transcript-01#121"
+        ],
+        "established": true,
+        "next_action": "Verify which cabinet is actually installed at this property and upload clear still photos of the complete open cabinet and both meter displays."
+      },
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "boiler_photo_vs_transcript",
+        "title": "Heating system photo (photo-02) contradicts transcript's 35 kW floor-standing oil boiler",
+        "detail": "Transcript-01#141-154 and #162 describe a floor-standing 1997 35 kW low-temperature oil boiler with 200 L integrated hot water tank and adjacent oil tank room (~3,500 L remaining). However, photo-02 shows a compact wall-mounted boiler (typical gas unit) with a red expansion vessel in a cluttered utility/laundry room with no floor-standing oil boiler visible.",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "7715652d-e2de-475b-9653-781ce74620f3",
+          "f2efc498-c270-4a19-8943-9f390c5c98c6"
+        ],
+        "assertion_refs": [
+          "photo-02",
+          "transcript-01#141",
+          "transcript-01#154",
+          "transcript-01#162"
+        ],
+        "established": true,
+        "next_action": "Confirm whether photo-02 is from the correct boiler room and upload authentic photos of the 1997 oil boiler, its nameplate, the oil tank room, and the planned indoor unit spot."
+      },
+      {
+        "kind": "missing",
+        "severity": "high",
+        "trigger": "missing_pv_roof_and_scaffolding_photos",
+        "title": "Required PV roof, spare tile, and scaffolding area photos are missing",
+        "detail": "Although the consultant verbally stated he took these photos, the upload is missing: front pavement (2 m) and garden-side balcony paving scaffolding photos, drone photos of the east roof face (4 dormers) and roof surfaces not to cover (dormer + chimney), and the front/back close-up photo of the spare roof tile.",
+        "item_ids": [
+          "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+          "8386b490-4831-4fd2-b8b1-2b2029872d15"
+        ],
+        "assertion_refs": [
+          "transcript-01#68",
+          "transcript-01#69",
+          "transcript-01#96",
+          "transcript-01#97",
+          "transcript-01#104"
+        ],
+        "established": true,
+        "next_action": "Consultant to upload the missing scaffolding, drone roof, and spare roof tile close-up photos."
+      },
+      {
+        "kind": "missing",
+        "severity": "high",
+        "trigger": "missing_hp_technical_photos",
+        "title": "Required heat pump feasibility photos are missing",
+        "detail": "Missing required heat pump documentation despite being mentioned in the transcript: boiler nameplate photo, inside wall penetration photo (ceiling corner), clear photo of the outdoor unit location along the garage wall in the rear yard, and outside wall penetration photo (above garage window).",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "409f7ad8-414c-4014-9461-a28450eae8d7",
+          "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+          "5dd345d5-89fc-4db5-a60c-31599a7fdf5c"
+        ],
+        "assertion_refs": [
+          "transcript-01#143",
+          "transcript-01#181",
+          "transcript-01#211",
+          "transcript-01#212"
+        ],
+        "established": true,
+        "next_action": "Consultant to upload the missing nameplate, inside/outside core-hole, and garage-wall outdoor unit location photos."
+      },
+      {
+        "kind": "missing",
+        "severity": "high",
+        "trigger": "missing_grid_registration_docs",
+        "title": "Grid operator registration photos and customer authorization documents are missing",
+        "detail": "Missing for PV and heat pump grid registration: legible photos of meter 1.8.0 (both meters) and meter 2.8.0, photo of the closed service connection box, signed power of attorney (with IBAN/BIC/bank/account holder), and customer's date of birth.",
+        "item_ids": [
+          "04111cdb-40ae-4417-a193-33ded8e28e7d",
+          "6e3005da-1499-4a57-91de-79d6f15719b5",
+          "2541a74d-d6fb-4c29-b866-1a159bdac688",
+          "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+          "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+          "c53e0089-f574-4d16-87e6-12e4046ac946",
+          "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+          "ddae4772-80e2-452f-b0a7-d32d8fc084e9"
+        ],
+        "assertion_refs": [
+          "transcript-01#119",
+          "transcript-01#125",
+          "transcript-01#139",
+          "transcript-01#319",
+          "transcript-01#323"
+        ],
+        "established": true,
+        "next_action": "Upload legible meter 1.8.0/2.8.0 and service connection box photos; collect date of birth and signed power of attorney with bank details from Mr. Fischer."
+      },
+      {
+        "kind": "conflict",
+        "severity": "medium",
+        "trigger": "outdoor_location_and_foundation_ambiguity",
+        "title": "Outdoor photo (photo-04) does not match 7.40 m yard clearance and foundation responsibility is ambiguous",
+        "detail": "photo-04 shows a narrow (~1.5-2 m) gravel passage between two buildings with a wheelie bin and garden gate, which does not reflect the planned rear-yard garage-wall spot measured at 7.40 m from the neighbour's back wall (transcript-01#194, #202). Additionally, Mr. Fischer said he would dig and pour the concrete plinth himself (#194), whereas the consultant included 'foundation for the outdoor unit' in the €88,000 offer (#300).",
+        "item_ids": [
+          "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+          "a2aa5384-bca5-49f5-8528-3055955fa440",
+          "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0"
+        ],
+        "assertion_refs": [
+          "photo-04",
+          "transcript-01#194",
+          "transcript-01#202",
+          "transcript-01#300"
+        ],
+        "established": true,
+        "next_action": "Confirm outdoor unit placement with photos of the garage-wall site and clarify in writing whether the concrete foundation is homeowner self-work or contractor scope."
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "trigger": "hp_and_dhw_sizing_expectations",
+        "title": "Heat pump and DHW tank sizing may fall short of household comfort expectations",
+        "detail": "Preliminary heat pump capacity (13 kW, possibly 16 kW) was estimated using 23 C indoor temperature despite Mrs. Fischer explicitly asking for 26 C (transcript-01#247-255), with radiators throughout and no underfloor heating. Likewise, the proposed 300 L DHW tank replaces 500 L of existing storage despite two simultaneous morning showers and a 330 L bathtub frequently topped up with hot water (#154-159).",
+        "item_ids": [
+          "aeea755f-d220-41f8-9175-f22d35fbc349",
+          "f2efc498-c270-4a19-8943-9f390c5c98c6"
+        ],
+        "assertion_refs": [
+          "transcript-01#154",
+          "transcript-01#159",
+          "transcript-01#245",
+          "transcript-01#255"
+        ],
+        "established": true,
+        "next_action": "Perform full room-by-room heat load calculation (confirming radiator flow temperatures for desired room temperature) and re-evaluate DHW storage volume."
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "trigger": "basement_construction_and_dampness",
+        "title": "Thick underpinned basement walls, uninspected drywall route, clutter, and damp floor",
+        "detail": "Basement walls are 50-60 cm sandstone plus 25 cm concrete underpinning (~75-85 cm total), requiring ~half-day core drilling. Interior ceiling routing passes behind uninspected drywall that the homeowner plans to open/close himself. photo-02 also shows heavy clutter blocking the workspace and a visible damp/wet stain on the basement concrete floor.",
+        "item_ids": [
+          "f2efc498-c270-4a19-8943-9f390c5c98c6",
+          "7715652d-e2de-475b-9653-781ce74620f3"
+        ],
+        "assertion_refs": [
+          "transcript-01#174",
+          "transcript-01#182",
+          "photo-02"
+        ],
+        "established": true,
+        "next_action": "Inspect behind drywall before installation, give homeowner at least 2 weeks notice to clear basement, and check cause of basement floor moisture before placing floor-standing heat pump/battery equipment."
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "trigger": "wind_load_pipe_sealing_and_scaffolding_bushes",
+        "title": "High wind-load roof overhang (1.6 m), interior solar thermal pipe sealing, and eaves bushes",
+        "detail": "The garden-side roof has a 1.6 m overhang in a windy area where neighbours previously lost roof panels (transcript-01#58-60). Decommissioned solar thermal pipes run through the interior stairwell and must be thoroughly drained and sealed (#73-75); degraded exterior pipe insulation is visible in photo-05. Dense bushes directly below the eaves in photo-01 may also obstruct scaffolding.",
+        "item_ids": [
+          "c492d8da-7a50-4054-b0ee-6a3420847abf",
+          "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+          "4a8e978c-35ba-49ef-b311-dc0b423a03d7"
+        ],
+        "assertion_refs": [
+          "transcript-01#58",
+          "transcript-01#60",
+          "transcript-01#73",
+          "transcript-01#75",
+          "photo-01",
+          "photo-05"
+        ],
+        "established": true,
+        "next_action": "Include wind-suction edge-zone calculation in PV mounting design, specify full solar thermal draining/capping procedure, and arrange bush trimming if scaffolding stands on that facade."
+      },
+      {
+        "kind": "missing",
+        "severity": "medium",
+        "trigger": "missing_checklist_fields",
+        "title": "Competing offer status, balcony micro-inverter model, and control box connection method unresolved",
+        "detail": "Required item 'Competing offer received?' was not asked during the visit. The existing 0.8 kWp balcony PV micro-inverter make/model is unknown (transcript-01#87-88), and the § 14a EnWG control box connection (EEBUS vs relay contact) was left for the electrician to decide on site (#136).",
+        "item_ids": [
+          "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+          "f730f804-c238-4e42-aa2e-a58745297225",
+          "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+          "562091a5-de37-4c4a-93a9-500f85b53a52"
+        ],
+        "assertion_refs": [
+          "transcript-01#87",
+          "transcript-01#88",
+          "transcript-01#136"
+        ],
+        "established": true,
+        "next_action": "Confirm competing offer status and balcony micro-inverter details with homeowner, and have electrician specify EEBUS vs relay contact."
+      },
+      {
+        "kind": "quality",
+        "severity": "medium",
+        "trigger": "photo_quality_and_video_obstruction",
+        "title": "Registration photo quality check cannot pass — unreadable video and foreground obstruction",
+        "detail": "Required still photos for PV and heat pump grid registration are missing. In video-01 (00:12-00:21), a boot/shoe protrudes into the bottom foreground, meter serial numbers and 1.8.0/2.8.0 displays are not legible, and two inconsistent meter cabinets appear in the same clip.",
+        "item_ids": [
+          "148134d0-069e-402e-8098-3799af32c279",
+          "025b3032-678d-4113-828c-ac733e37f1cf",
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "2541a74d-d6fb-4c29-b866-1a159bdac688",
+          "8725cdfd-dd2a-4a6f-8de6-a927291132ab"
+        ],
+        "assertion_refs": [
+          "video-01"
+        ],
+        "established": true,
+        "next_action": "Retake clean, bright, unobstructed close-up still photos of the actual meter cabinet, both meters (1.8.0 and 2.8.0), and the service connection box."
+      },
+      {
+        "kind": "risk",
+        "severity": "info",
+        "trigger": "meter_merging_and_balcony_railing_eeg",
+        "title": "Meter merging billing impact and deferred solar balcony railing registration risk",
+        "detail": "Mrs. Fischer's mother currently insists on paying her own electricity (transcript-01#113-114), so merging both meters requires family agreement (or a private sub-meter). Additionally, adding a solar balcony railing later without prior coordination could affect feed-in tariff registration (#280-285).",
+        "item_ids": [
+          "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+          "3a610b58-00e9-4a9f-8250-dfde30075803"
+        ],
+        "assertion_refs": [
+          "transcript-01#113",
+          "transcript-01#116",
+          "transcript-01#280",
+          "transcript-01#285"
+        ],
+        "established": true,
+        "next_action": "Confirm meter-merging agreement with mother and finalize before installation whether the solar balcony railing is included now."
+      }
+    ],
+    "clarifications": [
+      {
+        "kind": "professional_review",
+        "question": "Confirm the actual roof covering on every roof surface planned for PV and verify whether the 1970s corrugated fibre cement sheets (transcript-01#64, photo-03) contain asbestos, resolving the contradiction with photo-01/photo-05 and the 'Frankfurt pans' remark.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11"
+        ]
+      },
+      {
+        "kind": "professional_review",
+        "question": "Verify why photo-02 shows a wall-mounted boiler instead of the 1997 35 kW floor-standing oil boiler described in the transcript, and why video-01 shows two different meter cabinets. Confirm all uploaded media belong to this property.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "7715652d-e2de-475b-9653-781ce74620f3"
+        ]
+      },
+      {
+        "kind": "request_photo",
+        "question": "Upload the missing PV and roof planning photos: front pavement and garden-side scaffolding areas, drone photos of both roof faces (including east dormers and surfaces not to cover), and a close-up front/back photo of a spare roof tile.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+          "8386b490-4831-4fd2-b8b1-2b2029872d15"
+        ]
+      },
+      {
+        "kind": "request_photo",
+        "question": "Upload the missing heat pump technical photos: existing oil boiler and its readable nameplate, planned inside wall penetration (ceiling corner), planned outdoor unit spot along the garage wall showing surroundings/7.40 m clearance, and outside wall penetration above the garage window.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "409f7ad8-414c-4014-9461-a28450eae8d7",
+          "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+          "5dd345d5-89fc-4db5-a60c-31599a7fdf5c"
+        ]
+      },
+      {
+        "kind": "request_photo",
+        "question": "Upload clear, unobstructed still photos of the actual open meter cabinet, both electricity meters showing readable meter numbers and 1.8.0 readings, meter 2.8.0 reading (112 kWh), and the closed service connection box.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "2541a74d-d6fb-4c29-b866-1a159bdac688",
+          "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+          "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+          "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+          "148134d0-069e-402e-8098-3799af32c279",
+          "025b3032-678d-4113-828c-ac733e37f1cf"
+        ]
+      },
+      {
+        "kind": "single_choice",
+        "question": "Which § 14a EnWG control box connection method will be used for the PV and heat pump grid registration?",
+        "options": [
+          "EEBUS (digital)",
+          "Relay contact"
+        ],
+        "target_role": "professional",
+        "item_ids": [
+          "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+          "562091a5-de37-4c4a-93a9-500f85b53a52"
+        ]
+      },
+      {
+        "kind": "single_choice",
+        "question": "Have you already received a competing offer for PV or the heat pump from another provider?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "target_role": "homeowner",
+        "item_ids": [
+          "b9ff8b42-c19f-4c29-977e-0a5eaaf41984"
+        ]
+      },
+      {
+        "kind": "free_text",
+        "question": "Please provide Mr. Rolf Fischer's date of birth, the make/model of the 800 W balcony PV micro-inverter, and return the signed power of attorney including IBAN, BIC, bank name, and account holder.",
+        "options": [],
+        "target_role": "homeowner",
+        "item_ids": [
+          "04111cdb-40ae-4417-a193-33ded8e28e7d",
+          "6e3005da-1499-4a57-91de-79d6f15719b5",
+          "f730f804-c238-4e42-aa2e-a58745297225",
+          "c53e0089-f574-4d16-87e6-12e4046ac946",
+          "ddae4772-80e2-452f-b0a7-d32d8fc084e9"
+        ]
+      },
+      {
+        "kind": "confirm_observation",
+        "question": "Please confirm whether the concrete foundation/plinth for the outdoor heat pump unit will be built by you or included in the contractor's turnkey scope, and whether 300 L hot water storage is acceptable or should be sized larger.",
+        "options": [],
+        "target_role": "homeowner",
+        "item_ids": [
+          "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+          "aeea755f-d220-41f8-9175-f22d35fbc349"
+        ]
+      }
+    ],
+    "examined_item_ids": [
+      "6c27d96c-a094-4a04-a792-66b929c22029",
+      "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+      "9e6950c6-70b7-4121-acb7-f4a348826585",
+      "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+      "3a610b58-00e9-4a9f-8250-dfde30075803",
+      "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+      "f2e029d6-2700-460b-b79b-1c1789c52e39",
+      "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+      "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+      "c492d8da-7a50-4054-b0ee-6a3420847abf",
+      "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+      "faf31360-166e-49e0-b2e1-0448c2138fc5",
+      "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+      "8386b490-4831-4fd2-b8b1-2b2029872d15",
+      "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+      "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+      "adf45a2f-3f33-4c4f-a737-c1ea25e40034",
+      "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+      "1de0a7b5-efbc-484b-8b99-b7894753754a",
+      "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+      "aeea755f-d220-41f8-9175-f22d35fbc349",
+      "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+      "4de79312-09c1-4786-af04-56ff91d32a12",
+      "7715652d-e2de-475b-9653-781ce74620f3",
+      "409f7ad8-414c-4014-9461-a28450eae8d7",
+      "f2efc498-c270-4a19-8943-9f390c5c98c6",
+      "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+      "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+      "a2aa5384-bca5-49f5-8528-3055955fa440",
+      "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+      "04111cdb-40ae-4417-a193-33ded8e28e7d",
+      "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+      "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+      "0c08e347-ba0f-481b-875a-622e45450818",
+      "f730f804-c238-4e42-aa2e-a58745297225",
+      "02312763-1094-45f4-89a8-7df62a843f2e",
+      "28e68255-1c6f-4cec-93a1-f13444060f26",
+      "4e92c68d-178d-421d-bfe0-e730784e6feb",
+      "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+      "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+      "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+      "2541a74d-d6fb-4c29-b866-1a159bdac688",
+      "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+      "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+      "c53e0089-f574-4d16-87e6-12e4046ac946",
+      "148134d0-069e-402e-8098-3799af32c279",
+      "6e3005da-1499-4a57-91de-79d6f15719b5",
+      "493519fa-c6eb-463f-bc3b-1585317f8716",
+      "562091a5-de37-4c4a-93a9-500f85b53a52",
+      "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+      "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+      "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+      "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+      "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+      "025b3032-678d-4113-828c-ac733e37f1cf"
+    ]
+  }
+}

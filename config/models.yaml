@@ -1,0 +1,19 @@
+# Non-secret model routing (AGENT_WORKFLOWS §7). ${VAR} is resolved from the environment by the loader.
+defaults:
+  model: ${AI_DEFAULT_MODEL}
+  timeout_seconds: 180  # gemini-4-neon: ~60 s per 50-segment transcript chunk, ~20 s per photo
+  max_retries: 2
+tasks:
+  planner: {}
+  vision: {}
+  video: {}
+  transcript: {}
+  entity_resolution: {timeout_seconds: 300}
+  checklist: {}
+  skeptic: {}
+  copilot: {}
+  baseline: {timeout_seconds: 600, max_retries: 0}  # evaluation variant A: one call with everything
+execution:
+  max_concurrent_requests: 10  # 9 checklist segments analyse in one wave
+  max_verification_rounds: 2   # review + at most one repair
+  max_model_calls_per_run: 80

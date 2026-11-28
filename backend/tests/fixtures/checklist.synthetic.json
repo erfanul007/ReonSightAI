@@ -1,0 +1,223 @@
+{
+  "name": "Synthetic",
+  "type": "h360Offer",
+  "blocks": [
+    {
+      "name": "Base",
+      "textColor": "#fff",
+      "backgroundColor": "#000",
+      "segments": [
+        {
+          "name": "S0",
+          "textColor": "#fff",
+          "backgroundColor": "#000",
+          "items": [
+            {
+              "id": "has_pv",
+              "type": "Radio",
+              "title": "has_pv",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "has_pv-yes",
+                  "text": "Yes"
+                },
+                {
+                  "id": "has_pv-no",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "pv_size",
+              "type": "Freetext",
+              "title": "PV size",
+              "description": "",
+              "required": true,
+              "rows": 1,
+              "isSingleLine": true,
+              "conditionalAction": {
+                "action": "show",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "has_pv",
+                  "partId": "has_pv-yes"
+                }
+              }
+            },
+            {
+              "id": "extras",
+              "type": "Checkbox",
+              "title": "Extras",
+              "description": "",
+              "parts": [
+                {
+                  "id": "extras-wallbox",
+                  "text": "Wallbox",
+                  "required": false
+                },
+                {
+                  "id": "extras-battery",
+                  "text": "Battery",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "roof_photo",
+              "type": "Image",
+              "title": "Roof",
+              "description": "",
+              "parts": [
+                {
+                  "id": "roof_photo-main",
+                  "title": "Roof",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 2,
+                  "allowedAttachmentType": "Image"
+                },
+                {
+                  "id": "roof_photo-clip",
+                  "title": "Walk",
+                  "description": "",
+                  "required": false,
+                  "maxAttachments": 1,
+                  "allowedAttachmentType": "Video"
+                }
+              ]
+            },
+            {
+              "id": "sig",
+              "type": "Signature",
+              "title": "Sign",
+              "description": "",
+              "required": true,
+              "locksSegment": true,
+              "signingPersonType": "Customer"
+            }
+          ]
+        },
+        {
+          "name": "S1-wallbox",
+          "textColor": "#fff",
+          "backgroundColor": "#000",
+          "items": [
+            {
+              "id": "wb_location",
+              "type": "Radio",
+              "title": "wb_location",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "wb_location-yes",
+                  "text": "Yes"
+                },
+                {
+                  "id": "wb_location-no",
+                  "text": "No"
+                }
+              ]
+            }
+          ],
+          "conditionalAction": {
+            "action": "show",
+            "condition": {
+              "type": "partFilled",
+              "filled": true,
+              "itemId": "extras",
+              "partId": "extras-wallbox"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Battery",
+      "textColor": "#fff",
+      "backgroundColor": "#000",
+      "segments": [
+        {
+          "name": "S0",
+          "textColor": "#fff",
+          "backgroundColor": "#000",
+          "items": [
+            {
+              "id": "bat_place",
+              "type": "Radio",
+              "title": "bat_place",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "bat_place-yes",
+                  "text": "Yes"
+                },
+                {
+                  "id": "bat_place-no",
+                  "text": "No"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionalAction": {
+        "action": "hide",
+        "condition": {
+          "type": "partFilled",
+          "filled": false,
+          "itemId": "extras",
+          "partId": "extras-battery"
+        }
+      }
+    },
+    {
+      "name": "Roof",
+      "textColor": "#fff",
+      "backgroundColor": "#000",
+      "segments": [
+        {
+          "name": "S0",
+          "textColor": "#fff",
+          "backgroundColor": "#000",
+          "items": [
+            {
+              "id": "roof_ok",
+              "type": "Radio",
+              "title": "roof_ok",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "roof_ok-yes",
+                  "text": "Yes"
+                },
+                {
+                  "id": "roof_ok-no",
+                  "text": "No"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionalAction": {
+        "action": "show",
+        "condition": {
+          "type": "partFilled",
+          "filled": true,
+          "itemId": "roof_photo",
+          "partId": "roof_photo-main"
+        }
+      }
+    }
+  ]
+}

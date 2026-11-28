@@ -1,0 +1,1485 @@
+{
+  "Gemini_Generated_Image_1l7ird1l7ird1l7i.jpeg": {
+    "content": "An open old grey metal electrical meter cabinet mounted on a rough, white-painted brick wall. Inside the cabinet on a brown backing board are an old black analog electricity meter on the left and a black fuse block holding four white ceramic screw-in fuses on the right, surrounded by dusty, loosely routed cables held together with black ties. Pipes and electrical conduits run along the wall above the cabinet.",
+    "subjects": [
+      "open meter cabinet",
+      "analog electricity meter",
+      "ceramic screw-in fuses",
+      "electrical wiring",
+      "brick wall",
+      "conduit pipes"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "meter numbers and nameplate text are too small and blurry to read"
+    ],
+    "risk_cues": [
+      "outdated meter cabinet with old analog meter",
+      "old ceramic screw-in fuses with no visible modern breakers or RCD",
+      "aged messy wiring without modern touch protection",
+      "no space in cabinet for modern electrical upgrades"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_1q04fs1q04fs1q04.jpeg": {
+    "content": "Exterior daytime view of a detached single-family house with a light cream plastered facade, dark-framed windows with roller shutters, and a pitched grey-brown tiled roof. Eight flat-plate solar thermal collectors are mounted in two rows of four on the lower left section of the visible roof slope, with a brick chimney near the ridge. A metal gutter and downspout run along the eaves and left corner. The lawn, stepping-stone path, and low shrubs along both the gable and eaves walls are visible, with trees and a neighboring structure in the background.",
+    "subjects": [
+      "detached single-family house",
+      "pitched tiled roof",
+      "solar thermal collectors",
+      "brick chimney",
+      "rain gutter and downspout",
+      "plastered facade with windows",
+      "garden and shrubs",
+      "surrounding trees"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "existing solar thermal collectors occupying roof area",
+      "chimney on the roof slope",
+      "shrubs and uneven garden ground along the facade",
+      "weathered roof tiles with moss discoloration"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the solar thermal system",
+        "part_title": "Solar thermal system, outside view"
+      },
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_299wuk299wuk299w.jpeg": {
+    "content": "An open beige plastic meter cabinet mounted on a rough concrete wall in a basement or utility area. Inside the left section is an old black analog electricity meter surrounded by a dense, messy coil of grey, blue, and green-yellow cables. Inside the right section is a white breaker unit with a rotary switch at the top and a vertical row of circuit breakers below. A lit bare light bulb hangs directly above the cabinet, pipes with yellow insulation are visible to the left, and small wire scraps lie on the concrete surface below.",
+    "subjects": [
+      "open meter cabinet",
+      "analog electricity meter",
+      "circuit breakers",
+      "rotary switch",
+      "electrical wiring",
+      "concrete wall",
+      "pipes"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "Meter number, meter reading, and breaker labels are too small and blurry to read"
+    ],
+    "risk_cues": [
+      "Outdated meter cabinet and analog electricity meter",
+      "Messy, crowded wiring with no inner protective cover around the meter",
+      "Limited or no spare space for additional breakers or modern metering equipment",
+      "Loose wire scraps on the surface below the cabinet"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_2ev91n2ev91n2ev9.jpeg": {
+    "content": "Front exterior view of a single-family house taken from across the street, showing a white facade, a dark tiled pitched roof with dormers, a metal fence and dense shrubs in the front yard, and a very large deciduous tree directly in front of the house. The tree heavily obscures the center of the roof and facade and casts dappled shadows in low-angle sunlight. Overhead power lines are visible against the sky across the upper portion of the frame.",
+    "subjects": [
+      "house facade",
+      "tiled pitched roof",
+      "dormers",
+      "large tree",
+      "overhead power lines",
+      "metal fence",
+      "shrubs",
+      "windows",
+      "front entrance",
+      "gutter and downspout",
+      "sidewalk",
+      "street"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "large tree obstructs the central section of the roof and facade"
+    ],
+    "risk_cues": [
+      "severe shading on the roof from a large tree directly in front of the house",
+      "overhead power lines near the tree and roofline",
+      "large tree, dense shrubs, and metal fence obstructing scaffolding access along the front facade"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg": {
+    "content": "Basement boiler room showing an older beige floor-standing heating boiler with an orange front-mounted burner resting on a concrete plinth, vented by a metal flue pipe into a brick chimney. To the left, behind a low concrete block wall, stand two large greenish fiberglass fuel storage tanks connected by piping. A yellow pipe and flexible metal conduit connect to the boiler. Concrete walls show dark damp patches, the floor in front of the boiler has dark liquid stains, and spare pipe fittings, coiled tubing, and a toolbox sit on the right.",
+    "subjects": [
+      "heating boiler",
+      "orange burner",
+      "metal flue pipe",
+      "brick chimney",
+      "fuel storage tanks",
+      "concrete block bund wall",
+      "yellow pipe",
+      "basement room",
+      "pipe fittings",
+      "toolbox"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "dark liquid or oil stains on the floor in front of the boiler",
+      "visible moisture or damp patches on the concrete walls",
+      "rust and aging visible on the boiler casing",
+      "large fuel storage tanks behind a block wall likely requiring decommissioning or removal"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the current heating system",
+        "part_title": "Current heating system"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg": {
+    "content": "A basement utility room with a tiled floor and an empty, stained plaster wall space next to an existing wall-mounted heating unit. On the left, insulated heating pipes, a yellow gas pipe with a shutoff valve, copper piping, a floor drain, and the side of a white boiler with a red expansion vessel are partially visible. The center back wall has a surface-mounted white conduit leading to a single wall outlet with a cord running into a recessed niche on the right containing a metal shelf stacked with cardboard boxes and paint cans. An open doorway on the far right leads to a dark adjacent corridor.",
+    "subjects": [
+      "utility room",
+      "empty wall space",
+      "tiled floor",
+      "floor drain",
+      "wall-mounted boiler",
+      "red expansion vessel",
+      "insulated pipes",
+      "yellow gas pipe",
+      "electrical outlet",
+      "storage shelving",
+      "doorway"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "wall dampness and staining",
+      "peeling plaster",
+      "damaged pipe insulation",
+      "rust on boiler casing"
+    ],
+    "slots": [
+      {
+        "item_title": "Location of the new heat pump's indoor unit",
+        "part_title": "Location of the heat pump indoor unit"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_5cq8xi5cq8xi5cq8.jpeg": {
+    "content": "Exterior side view of a light-colored plastered house showing a narrow concrete-paved walkway along the wall, a small basement window and vent in the lower plinth, a blurred mailbox on the left, a downspout at the far corner, an open flat grass lawn, dense bushes along the right edge, a wooden fence with a gate at the back, and neighboring houses and trees under an overcast sky.",
+    "subjects": [
+      "exterior house wall",
+      "basement window",
+      "ventilation grille",
+      "mailbox",
+      "downspout",
+      "paved walkway",
+      "lawn",
+      "wooden fence",
+      "bushes",
+      "trees",
+      "neighboring houses"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "grass lawn next to narrow paved walkway",
+      "low basement window and vent on exterior wall",
+      "neighboring house visible across fence"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Heat pump location outdoors",
+        "part_title": "Location, showing some of the surroundings"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_63anpk63anpk63an.jpeg": {
+    "content": "Exterior corner view of a two-story residential house with light-colored plaster walls, a dark tiled pitched roof with a roof window, and an attached white-framed glass conservatory. The ground along the left gable wall and in front of the conservatory consists of a steep, uneven dirt and rubble embankment covered with dense, overgrown bushes, brambles, and shrubs. Neighboring houses and overhead power lines are visible in the background under an overcast sky.",
+    "subjects": [
+      "residential house exterior",
+      "gable wall",
+      "glass conservatory",
+      "tiled pitched roof",
+      "roof window",
+      "sloped uneven ground",
+      "dirt and rubble embankment",
+      "overgrown bushes and shrubs",
+      "overhead power lines",
+      "neighboring houses"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "top of the roof gable is cropped out",
+      "dense foreground vegetation partially obscures the conservatory and ground on the right"
+    ],
+    "risk_cues": [
+      "steep uneven and unstable dirt and rubble slope along the house wall complicating scaffolding",
+      "glass conservatory directly beneath the roof eave obstructing scaffolding placement",
+      "dense overgrown shrubs and brambles blocking ground access around the facade",
+      "overhead power lines visible in the vicinity"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_6rqpx36rqpx36rqp.jpeg": {
+    "content": "Street-level front view of a detached white plastered house with a dark tiled cross-gable roof. The main front roof slope features two roof windows, a brick chimney near the ridge, and a small vent pipe. The front yard contains dense shrubs, bushes, a hedge, lawn, and a paved walkway leading to the front door. Overhead utility lines run across the sky above the roofline, and a grey hatchback is parked along the street on the left under an overcast sky.",
+    "subjects": [
+      "house exterior",
+      "tiled roof",
+      "roof windows",
+      "chimney",
+      "front garden",
+      "scaffolding area",
+      "overhead power lines",
+      "street",
+      "parked car"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "overhead utility lines near roofline",
+      "shrubs and bushes in front of facade obstructing scaffolding placement",
+      "roof obstacles including chimney, two skylights, vent pipe, and roof valley"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      },
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_7fn4l17fn4l17fn4.jpeg": {
+    "content": "Close-up of the upper section and LCD screen of a gray digital electricity meter mounted on a metal rail with gray cables visible behind it. The display clearly shows the 1.8.0 reading of 48312.7 kWh, while the lower and right sections of the meter housing, including the meter number, are cropped out.",
+    "subjects": [
+      "digital electricity meter",
+      "meter display",
+      "DIN rail",
+      "electrical cables"
+    ],
+    "readable_text": [
+      "1.8.0",
+      "48312.7",
+      "kWh"
+    ],
+    "quality_issues": [
+      "meter number cropped out and not visible",
+      "minor reflection and scratches on the transparent cover"
+    ],
+    "risk_cues": [],
+    "slots": []
+  },
+  "Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg": {
+    "content": "Exterior view of a detached house with a pitched dark-tiled roof featuring two flat-plate solar thermal collectors with exposed copper piping leading to a dark box on the roof, a brick chimney near the ridge, light-colored plastered walls with dark-framed windows, a gutter and downspout, and dense overgrown bushes and trees surrounding the house under an overcast sky.",
+    "subjects": [
+      "house exterior",
+      "pitched tiled roof",
+      "solar thermal collectors",
+      "exposed copper piping",
+      "roof connection box",
+      "brick chimney",
+      "rain gutter and downspout",
+      "overgrown vegetation",
+      "garden path",
+      "trees"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "existing solar thermal collectors and exposed copper piping occupy roof space",
+      "dense overgrown bushes directly in front of the facade may obstruct scaffolding",
+      "moss and weathering visible on roof tiles",
+      "brick chimney and nearby tall trees may cause shading"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the solar thermal system",
+        "part_title": "Solar thermal system, outside view"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_89lk0k89lk0k89lk.jpeg": {
+    "content": "Wide-angle panoramic view of a gravel-covered flat roof enclosed by a weathered parapet wall with metal coping. A vertical grey vent pipe with a cap stands near the center and a square metal roof hatch with handles lies to the right. The top of a wooden ladder and a curved metal access hoop appear in the bottom foreground, with neighboring houses and trees visible beyond the parapet.",
+    "subjects": [
+      "flat roof",
+      "gravel ballast",
+      "parapet wall",
+      "vent pipe",
+      "roof hatch",
+      "wooden ladder",
+      "metal access hoop"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "panoramic warping with white border edges",
+      "overexposed sky"
+    ],
+    "risk_cues": [
+      "uneven gravel ballast with sandy patches",
+      "roof obstacles including vent pipe and metal hatch",
+      "parapet wall potentially causing edge shading",
+      "ladder access to flat roof without visible fall protection"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_a7y88la7y88la7y8.jpeg": {
+    "content": "Close-up view of a dusty, black analog electricity meter mounted on a weathered metal plate inside an electrical cabinet, with electrical cables routed around the perimeter and three white ceramic screw-in fuses partially visible on the right. The meter displays a mechanical counter reading 27519.4 kWh, voltage and current ratings of 220/380V and 5(60)A, and a spinning circular disc oriented vertically in the lower window. No meter serial number is visible.",
+    "subjects": [
+      "analog electricity meter",
+      "Ferraris meter",
+      "ceramic screw-in fuses",
+      "electrical cables",
+      "metal mounting plate"
+    ],
+    "readable_text": [
+      "ferraris",
+      "kWh",
+      "27519",
+      "4",
+      "1ertrain",
+      "220/380V",
+      "5(60)A"
+    ],
+    "quality_issues": [
+      "Meter serial number is not visible",
+      "Tight framing does not show the full meter cabinet",
+      "Motion blur on the spinning disc",
+      "Distorted/garbled markings and physically unusual vertical spinning disc suggesting a potentially synthetic image"
+    ],
+    "risk_cues": [
+      "Outdated analog Ferraris electricity meter rated 220/380V indicating an older electrical installation that likely requires meter replacement",
+      "Legacy ceramic screw-in fuses visible alongside the meter suggesting the meter cabinet may not meet current standards for renewable-energy installations",
+      "Dusty, aged mounting hardware and exposed wiring around the meter plate",
+      "Missing meter identification number prevents verification"
+    ],
+    "slots": []
+  },
+  "Gemini_Generated_Image_b30evsb30evsb30e.jpeg": {
+    "content": "Interior view of a basement utility room with bare concrete block walls, overhead pipes, and a bare lit ceiling bulb. On the right stands an older beige floor-standing heating boiler connected to a flue pipe, metal heating pipes, and a red expansion vessel mounted below a small basement window. To the left of the boiler is an open wall section with a single electrical outlet, hanging cables, and a rectangular patch of light gray speckled tiles on the concrete floor. A coiled cable lies on the floor at bottom right, and a brown work boot is visible at bottom left.",
+    "subjects": [
+      "floor-standing heating boiler",
+      "red expansion vessel",
+      "flue pipe",
+      "overhead heating pipes",
+      "concrete block wall",
+      "tiled floor area",
+      "electrical outlet",
+      "junction box",
+      "basement window",
+      "coiled cable",
+      "work boot"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "photographer's boot visible in bottom-left foreground",
+      "glare from bare overhead light bulb"
+    ],
+    "risk_cues": [
+      "low ceiling clearance with overhead pipes",
+      "uninsulated heating pipes",
+      "loose hanging electrical cables",
+      "surface dirt and corrosion near bottom of boiler",
+      "coiled cable on floor creating trip hazard"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the current heating system",
+        "part_title": "Current heating system"
+      },
+      {
+        "item_title": "Location of the new heat pump's indoor unit",
+        "part_title": "Location of the heat pump indoor unit"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_boe3nlboe3nlboe3.jpeg": {
+    "content": "Exterior view of a detached single-family house showing a cream-colored plastered gable wall on the left and a long eave wall on the right, with a grey base plinth, brown-framed windows with roller shutters, and a dark brown tiled pitched roof with a small skylight and metal gutter and downspout at the corner. A grey interlocking paved walkway runs along both visible walls, bordered by dense shrubs in the left foreground and a trimmed low hedge separating it from a grassy lawn and large mature trees on the right. A small outdoor water faucet and a wall-mounted beige junction box are visible near the bottom of the downspout.",
+    "subjects": [
+      "house exterior",
+      "gable wall",
+      "eave wall",
+      "tiled roof",
+      "gutter and downspout",
+      "windows",
+      "paved walkway",
+      "hedges and shrubs",
+      "lawn",
+      "trees",
+      "outdoor faucet",
+      "wall-mounted junction box"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "Low hedge and shrubs border the paved walkway closely, limiting width for scaffolding placement",
+      "Large mature trees near the rear right of the house may cause roof shading",
+      "Small wall-mounted junction box and outdoor water faucet located near the corner downspout"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_dick59dick59dick.jpeg": {
+    "content": "An open electrical meter cabinet mounted on a white wall, showing a digital electricity meter on the left surrounded by looped grey cables bundled with white cable ties, three rows of circuit breakers on the right, a copper terminal bar below the breakers, and a grey metal cover panel across the lower compartment. The right edge and bottom of the cabinet are cropped out of frame.",
+    "subjects": [
+      "open meter cabinet",
+      "electricity meter",
+      "circuit breakers",
+      "DIN rails",
+      "bundled electrical cables",
+      "copper terminal bar",
+      "lower cabinet cover panel",
+      "surface-mounted conduit"
+    ],
+    "readable_text": [
+      "CEE"
+    ],
+    "quality_issues": [
+      "right side of the meter cabinet is cropped out of frame",
+      "bottom of the meter cabinet is cropped out of frame",
+      "meter display is blank or unreadable",
+      "meter serial number and breaker labels are blurry and unreadable"
+    ],
+    "risk_cues": [
+      "exposed copper terminal bar beneath the breaker panel",
+      "missing protective covers around the meter field and bundled cables",
+      "cables looped openly around the meter mounting plate"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_djus69djus69djus.jpeg": {
+    "content": "Exterior view of the lower facade of a building showing a white chalk cross marked on the weathered plinth wall directly below a white-framed basement window and above a metal light-well grate set into concrete paving slabs. To the right, an existing round unsealed wall penetration with cracked surrounding plaster holds a black cable or conduit and a bare copper pipe. In the foreground on the ground are a coiled grey cable, work gloves, and the edge of an open toolbox, with a doorway and house number partially visible at the far left.",
+    "subjects": [
+      "exterior wall",
+      "wall penetration marking",
+      "basement window",
+      "metal light-well grate",
+      "existing wall penetration",
+      "copper pipe",
+      "black cable",
+      "paved walkway",
+      "coiled cable",
+      "work gloves",
+      "toolbox"
+    ],
+    "readable_text": [
+      "31"
+    ],
+    "quality_issues": [],
+    "risk_cues": [
+      "marked penetration point located directly between a basement window and a ground-level light-well grate",
+      "existing unsealed wall penetration hole with visible plaster cracking around it",
+      "exposed exterior copper pipe and cable entering the wall nearby",
+      "weathered and cracked lower exterior plaster with signs of ground moisture"
+    ],
+    "slots": [
+      {
+        "item_title": "Wall penetration, outside",
+        "part_title": "Wall penetration, outside"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_dojgfxdojgfxdojg.jpeg": {
+    "content": "Close-up photo of an eBZ digital electricity meter mounted inside a white meter cabinet next to a white electrical box with a breaker switch. Grey electrical cables run around the meter through grommets in the backplate. Strong camera flash glare completely obscures the LCD screen reading, and the meter number, barcode, and faceplate specifications are blurred and unreadable. Rust is visible on the screws of the adjacent housing and near a top cable grommet.",
+    "subjects": [
+      "electricity meter",
+      "electrical cables",
+      "meter cabinet",
+      "electrical enclosure"
+    ],
+    "readable_text": [
+      "eBZ",
+      "landis"
+    ],
+    "quality_issues": [
+      "strong flash glare obscuring LCD meter reading",
+      "blurry and unreadable meter number and barcode",
+      "cropped view not showing full meter cabinet"
+    ],
+    "risk_cues": [
+      "rusted screws on adjacent electrical enclosure",
+      "corrosion around cable entry grommet",
+      "dust and dirt inside electrical cabinet"
+    ],
+    "slots": []
+  },
+  "Gemini_Generated_Image_dp3avydp3avydp3a.jpeg": {
+    "content": "Interior view of a cluttered concrete basement utility room lit by a bare ceiling bulb. On the left wall is an aged wall-mounted beige heating boiler connected to uninsulated copper piping, a top flue pipe, and a red expansion vessel. Cardboard boxes are stacked directly beside and below the heating unit. The rest of the room contains bicycles, metal storage shelves filled with paint cans, tools, and laundry supplies, a vacuum cleaner, and a washing machine on the right. Dark stains resembling moisture appear on the concrete floor and lower left wall.",
+    "subjects": [
+      "wall-mounted heating boiler",
+      "red expansion vessel",
+      "copper heating pipes",
+      "basement utility room",
+      "cardboard boxes",
+      "bicycles",
+      "metal storage shelves",
+      "washing machine",
+      "vacuum cleaner"
+    ],
+    "readable_text": [
+      "Elektro-Kisinteile",
+      "Winterkleidung"
+    ],
+    "quality_issues": [
+      "glare from bare overhead light bulb",
+      "clutter partially obstructs lower wall and piping"
+    ],
+    "risk_cues": [
+      "cardboard boxes stacked close to the heating boiler and pipes",
+      "cluttered floor and narrow access obstructing workspace",
+      "dark damp-looking stains on concrete floor and left wall",
+      "aged heating system with uninsulated copper pipes",
+      "exposed ceiling wiring and bare light bulb"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the current heating system",
+        "part_title": "Current heating system"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_fyapcnfyapcnfyap.jpeg": {
+    "content": "A heavily out-of-focus exterior view of a two-story residential house with a pitched reddish-brown roof, a chimney, a small skylight, and an overhead electrical mast on the roof, seen from the street. Two fingers, one with a worn bandage, intrude into the upper-left foreground and draw the camera focus, while bright sunlight creates strong lens flare over the roof ridge. A sidewalk runs directly along the weathered facade, with parked cars partially visible in the bottom right.",
+    "subjects": [
+      "house exterior",
+      "pitched roof",
+      "chimney",
+      "roof electrical mast",
+      "skylight",
+      "sidewalk",
+      "fingers in foreground",
+      "parked cars"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "house is severely out of focus",
+      "fingers obstructing the upper-left corner of the frame",
+      "strong backlighting and sun glare obscuring the roof"
+    ],
+    "risk_cues": [
+      "overhead power lines and roof mast on the roof",
+      "sidewalk and street directly adjacent to the house facade",
+      "weathered exterior plaster"
+    ],
+    "slots": []
+  },
+  "Gemini_Generated_Image_g965f0g965f0g965.jpeg": {
+    "content": "Exterior daytime view of a two-story detached house with a light-colored plastered facade, a weathered red tiled hipped roof, a central dormer window, and a satellite dish mounted near the ridge. The ground floor features a patio door opening onto a raised paved terrace, flanked by windows, while the upper floor has three windows with roller shutters. A grassy yard with shrubs, a narrow paved walkway, a wooden fence on the right, and large trees on the left casting shadows on the facade occupy the foreground, with overhead utility lines visible in the sky.",
+    "subjects": [
+      "house exterior",
+      "facade",
+      "tiled roof",
+      "dormer window",
+      "satellite dish",
+      "yard",
+      "terrace",
+      "trees",
+      "wooden fence",
+      "overhead lines"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "overhead utility lines visible near the roof",
+      "large tree on the left casting shadows and potentially causing shading",
+      "satellite dish and central dormer obstructing roof space",
+      "moss and weathering on roof tiles",
+      "shrubs and raised terrace in the potential scaffolding area"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_g9h527g9h527g9h5.jpeg": {
+    "content": "An open grey plastic service connection box mounted on a rough, white-painted basement wall. The cover is removed, revealing three dark NH fuses mounted in ceramic holders with thick brown, black, grey, and green-yellow cables connected to the metal terminals. A black corrugated conduit enters the left side of the box near a hole with damaged plaster in the wall, and additional conduits and loose cables enter from the top and bottom. A dimly lit basement room is visible in the background on the right.",
+    "subjects": [
+      "service connection box",
+      "NH fuses",
+      "electrical cables",
+      "black corrugated conduit",
+      "basement wall"
+    ],
+    "readable_text": [
+      "CE"
+    ],
+    "quality_issues": [
+      "Fuse markings and ampere ratings are too small and blurry to read"
+    ],
+    "risk_cues": [
+      "Open service connection box with cover removed and exposed live terminals and fuses",
+      "Missing seal on the service connection box",
+      "Unsealed cable entries without proper glands at the top and left side of the enclosure",
+      "Damaged plaster and open hole in the wall next to the incoming conduit"
+    ],
+    "slots": [
+      {
+        "item_title": "Photo of the service connection box",
+        "part_title": "Service connection box"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg": {
+    "content": "An open, outdated metal meter cabinet mounted on a rough, peeling plaster wall. Inside, mounted on a scratched brown wooden backboard, are a vintage black round analog electricity meter and four white ceramic screw-in fuses on dark brown fuse holders. Old black, red, and green wires run openly across the wooden panel through ceramic bushings at the top and bottom of the box, with dust and debris collected along the bottom edge.",
+    "subjects": [
+      "open meter cabinet",
+      "analog electricity meter",
+      "ceramic screw-in fuses",
+      "electrical wiring",
+      "wooden backboard",
+      "damaged wall"
+    ],
+    "readable_text": [
+      "Feraris"
+    ],
+    "quality_issues": [
+      "flash glare on meter glass",
+      "meter reading and serial number unreadable",
+      "component labels too blurry to read"
+    ],
+    "risk_cues": [
+      "combustible wooden mounting backboard",
+      "outdated electrical installation without modern breakers or RCD",
+      "exposed live wire terminals lacking touch protection",
+      "aging wiring insulation",
+      "dust and debris inside electrical enclosure",
+      "moisture damage or peeling plaster on surrounding wall"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_j2dsl7j2dsl7j2ds.jpeg": {
+    "content": "Exterior view from ladder height showing a sloped roof covered in weathered grey corrugated fiber-cement sheets with moss and lichen buildup, a small metal vent pipe protruding from the roof, a rain gutter along the eaves, the top rails of an aluminum ladder at the bottom left, wooden fencing below, and an adjacent taller plastered gable wall in the background under an overcast sky.",
+    "subjects": [
+      "corrugated fiber-cement roof",
+      "roof surface",
+      "vent pipe",
+      "rain gutter",
+      "aluminum ladder",
+      "adjacent building",
+      "wooden fence"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "corrugated fiber-cement sheets (potential asbestos)",
+      "weathered and moss-covered roofing material",
+      "potential shading from adjacent taller building",
+      "ladder resting near rain gutter"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg": {
+    "content": "An open metal electrical meter cabinet mounted high on a rough concrete basement wall next to a small window, illuminated by a bare ceiling light bulb directly above. Inside the cabinet on a wooden backboard are an old black electromechanical electricity meter under two rows of four ceramic screw-in fuses on the left, and a grey digital electricity meter under a row of circuit breakers and an exposed brass grounding busbar on the right. Exposed cables run around the wooden panel, with handwritten ink markings to the right of the digital meter. At the bottom left, the top of a metal step ladder and a dirty work boot are visible.",
+    "subjects": [
+      "open meter cabinet",
+      "electromechanical electricity meter",
+      "digital electricity meter",
+      "ceramic screw-in fuses",
+      "circuit breakers",
+      "wooden backboard",
+      "exposed wiring",
+      "grounding busbar",
+      "step ladder",
+      "work boot",
+      "basement wall",
+      "small window"
+    ],
+    "readable_text": [
+      "Datt. 12.8.15",
+      "InsPlaker"
+    ],
+    "quality_issues": [
+      "meter numbers and readings are illegible",
+      "digital meter display appears blank or unreadable",
+      "glare from bare light bulb directly above cabinet",
+      "ladder and work boot intrude into bottom of frame"
+    ],
+    "risk_cues": [
+      "wooden backboard inside meter cabinet",
+      "outdated electrical installation with ceramic screw-in fuses and old electromechanical meter",
+      "exposed wiring and uninsulated busbar without touch protection covers",
+      "high mounting location requiring a ladder to access",
+      "work boot resting near the top of a step ladder in front of open electrical panel",
+      "rust and debris inside the metal cabinet",
+      "no apparent spare space for modern PV or heat pump components, likely requiring cabinet replacement"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_jqbxgmjqbxgmjqbx.jpeg": {
+    "content": "An open grey electrical service connection box mounted on a concrete basement wall with its cover removed, showing a three-phase fuse block, exposed copper busbars, and a white label reading 3 x 35 A. Grey cables enter through the top of the enclosure, and a thick black cable passes through round holes in the concrete wall on both sides of the box and loops across the bottom interior. A bright bare light bulb shines above the box, and part of a metal ladder with a worn work glove sits in the foreground at the bottom.",
+    "subjects": [
+      "service connection box",
+      "three-phase fuse block",
+      "electrical cables",
+      "concrete wall",
+      "light bulb",
+      "metal ladder",
+      "work glove"
+    ],
+    "readable_text": [
+      "3 x 35 A"
+    ],
+    "quality_issues": [
+      "glare from bare light bulb at top center"
+    ],
+    "risk_cues": [
+      "service connection box cover removed exposing live copper busbars and terminals",
+      "unsealed gaps around cable penetrations in the concrete wall",
+      "blue and green-yellow conductors connected together at the right fuse terminal",
+      "dust and debris inside the open electrical enclosure"
+    ],
+    "slots": [
+      {
+        "item_title": "Photo of the service connection box",
+        "part_title": "Service connection box"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg": {
+    "content": "Interior view of a garage showing an electric vehicle charging wallbox mounted on a gray painted masonry partition wall, with a coiled black charging cable hanging on a wall holder and the charging plug inserted into a holster below the unit. A vertical white surface-mounted electrical conduit with a switch runs along the left edge of the wall, a yellow tape measure and a work glove rest on the concrete floor, the rear of a silver hatchback car with a blurred license plate is parked on the right, and an adjoining garage storage area with stacked tires, a coiled hose, and paint cans is visible in the background on the left.",
+    "subjects": [
+      "EV wallbox",
+      "charging cable",
+      "charging plug holster",
+      "garage interior",
+      "masonry wall",
+      "electrical conduit",
+      "parked car",
+      "tape measure",
+      "work glove"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "existing EV wallbox installation",
+      "exposed supply cable entering top of wallbox without conduit",
+      "flaking plaster and masonry wear at wall corner"
+    ],
+    "slots": []
+  },
+  "Gemini_Generated_Image_lvx4omlvx4omlvx4.jpeg": {
+    "content": "Exterior street-level view of a white detached single-family house with a dark tiled pitched roof, a brick chimney near the ridge, two skylights, and a small roof hatch next to the chimney. The left gable wall has a wooden-railed balcony and a side entrance with a carport behind it, while the front yard features dense shrubs, a paved walkway, a low retaining curb along the sidewalk, and a bare deciduous tree on the right. A metal street light pole stands on the sidewalk in the foreground.",
+    "subjects": [
+      "detached house",
+      "pitched tiled roof",
+      "brick chimney",
+      "skylights",
+      "roof hatch",
+      "front facade",
+      "balcony",
+      "front garden",
+      "shrubs",
+      "deciduous tree",
+      "street light pole",
+      "sidewalk",
+      "carport"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "street light pole partially obstructs the center-right portion of the roof and facade",
+      "bare tree branches partially obstruct the right edge of the roof and facade"
+    ],
+    "risk_cues": [
+      "dense bushes and shrubs along the front facade may hinder scaffolding placement",
+      "deciduous tree close to the right side of the house creates potential shading and clearance obstacles",
+      "brick chimney, skylights, and roof hatch reduce usable roof area and may cause shading",
+      "street light pole in front of the house may cause minor shading",
+      "weathering and staining visible along the gutter fascia and roof tiles"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_lzqddulzqddulzqd.jpeg": {
+    "content": "Interior view of a basement utility room showing an aged, discolored wall-mounted gas boiler, a red wall-mounted expansion vessel, a corroded floor-standing hot water storage tank, a yellow gas pipe with shut-off valves, and multiple copper and foam-insulated heating pipes along stained, unfinished walls.",
+    "subjects": [
+      "wall-mounted gas boiler",
+      "red expansion vessel",
+      "hot water storage tank",
+      "yellow gas pipe",
+      "copper pipes",
+      "insulated heating pipes",
+      "basement utility room",
+      "floor drain",
+      "paint cans"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "visible rust and corrosion on boiler and hot water tank",
+      "cracked and deteriorating pipe insulation",
+      "moisture stains and peeling plaster on walls",
+      "bare ceiling light bulb without protective cover",
+      "paint cans stored near heating equipment",
+      "tight space with low ceiling"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the current heating system",
+        "part_title": "Current heating system"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_n1y805n1y805n1y8.jpeg": {
+    "content": "Elevated exterior view of a pitched roof covered with weathered grey-brown tiles and two flat-plate solar thermal collectors mounted on aluminum rails. At the bottom of the collectors, copper pipes with weathered and partially missing insulation run along the lower rail before entering the roof. A grey rain gutter is attached to the eave, a light-colored gable wall with white-framed windows is visible on the right, and neighboring houses, hedges, gardens, and trees are visible in the background under an overcast sky.",
+    "subjects": [
+      "solar thermal collectors",
+      "pitched tiled roof",
+      "aluminum mounting rails",
+      "copper pipes",
+      "pipe insulation",
+      "rain gutter",
+      "gable wall",
+      "windows"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "degraded and partially missing insulation on exterior solar thermal pipes",
+      "moss and weathering on roof tiles",
+      "existing solar thermal collectors occupying roof space"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the solar thermal system",
+        "part_title": "Solar thermal system, outside view"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg": {
+    "content": "Close-up angled view taken through an open wooden window looking across a steeply pitched roof covered with weathered terracotta beaver-tail roof tiles. Several tiles in the foreground are cracked, chipped, or uneven, with moss growing in the gaps. A rusted metal roof hook protrudes from between the tiles with cracked tiles and mortar around its base. A metal rain gutter runs along the eaves on the right, a lightning protection rod runs along the roof edge, and an adjacent tiled roof with a small chimney is visible in the background under an overcast sky.",
+    "subjects": [
+      "roof",
+      "beaver-tail roof tiles",
+      "window frame",
+      "metal roof hook",
+      "rain gutter",
+      "lightning protection conductor",
+      "moss",
+      "neighboring roof",
+      "chimney"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "window frame partially obstructs foreground",
+      "oblique angle"
+    ],
+    "risk_cues": [
+      "cracked and broken roof tiles",
+      "uneven and weathered roof covering",
+      "beaver-tail roof tiles",
+      "moss accumulation on roof",
+      "aged roof hook with surrounding tile damage",
+      "lightning protection conductor along roof edge",
+      "steep roof pitch"
+    ],
+    "slots": [
+      {
+        "item_title": "Photo of a roof tile",
+        "part_title": "Roof tile"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_nae5z2nae5z2nae5.jpeg": {
+    "content": "Outdoor photo of the corner of a house with a light yellow stucco exterior wall next to a wet wooden deck. Stacked folding patio chairs and furniture covered with a weathered green tarp sit against the wall, alongside a large terracotta pot containing a bare shrub. On the recessed wall to the right are a wall-mounted garden hose reel, an exterior water tap, an outdoor wall lamp, and the edge of a white-framed glass patio door above stone paving slabs. To the left, a stone walkway borders a lawn scattered with autumn leaves, a bare deciduous tree, and a neighboring cream-colored house with a pitched roof in the background.",
+    "subjects": [
+      "exterior wall",
+      "wooden deck",
+      "tarp-covered patio furniture",
+      "folding chairs",
+      "terracotta planter",
+      "bare shrub",
+      "garden hose reel",
+      "outdoor faucet",
+      "wall lamp",
+      "patio door",
+      "stone paving",
+      "yard",
+      "tree",
+      "neighboring house"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "Lower exterior wall and deck surface are obstructed by tarp-covered furniture and a large planter pot"
+    ],
+    "risk_cues": [
+      "Wooden deck surface may require foundation modification for equipment installation",
+      "Adjacent patio door and terrace living area (noise and airflow considerations for an outdoor unit)"
+    ],
+    "slots": [
+      {
+        "item_title": "Heat pump location outdoors",
+        "part_title": "Location, showing some of the surroundings"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_o3qo1so3qo1so3qo.jpeg": {
+    "content": "An outdoor view looking down a narrow gravel passageway between two buildings under an overcast sky. On the left is a light yellow plastered exterior wall with a low concrete ledge holding work gloves and a coiled gray cable entering a hole in the wall, along with a gray metal downspout with a rusted cast-iron base, a window, and low pipes along the foundation. On the right is a white plastered exterior wall with a vertical exterior conduit near the foreground edge, three circular wall openings or pipe ends with chipped plaster at the lower right, a large dark gray wheeled garbage bin positioned along the wall, and two windows higher up. Sparse weeds grow through the loose gravel ground, and a wooden garden gate, greenery, and neighboring houses are visible at the far end of the passage.",
+    "subjects": [
+      "narrow gravel passage",
+      "exterior building walls",
+      "wheeled garbage bin",
+      "coiled gray cable",
+      "work gloves",
+      "downspouts",
+      "exterior wall penetrations",
+      "exterior conduit",
+      "windows",
+      "roof eaves",
+      "wooden garden gate"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "very narrow clearance between buildings limiting scaffolding or heat pump installation and access",
+      "close proximity to opposing building wall and windows creating potential heat pump noise and airflow constraints",
+      "loose uneven gravel ground requiring leveling or foundation work",
+      "wheeled garbage bin and low concrete ledge obstructing the narrow passageway",
+      "unsealed wall openings with chipped plaster on the white wall and unsealed cable entry hole on the yellow wall",
+      "rusted lower downspout section and corroded exterior conduit clamps"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Heat pump location outdoors",
+        "part_title": "Location, showing some of the surroundings"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_pg4729pg4729pg47.jpeg": {
+    "content": "Exterior view looking along the white plastered side wall of a single-story house under an overcast sky. The wall features two low basement windows, a brown rainwater downspout descending from the dark roof overhang and gutter, a wall-mounted mailbox, an exterior light fixture, and a recessed entrance doorway with a stone step. Minor peeling paint and plaster cracks are visible on the lower wall and left corner. A concrete-slab walkway runs directly alongside the house, bordered on the right by a lawn, a trimmed hedge, shrubs, and trees, with neighboring houses visible in the background.",
+    "subjects": [
+      "house exterior wall",
+      "roof overhang",
+      "gutter",
+      "downspout",
+      "basement windows",
+      "entrance doorway",
+      "mailbox",
+      "paved walkway",
+      "lawn",
+      "hedge",
+      "trees",
+      "neighboring houses"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "peeling paint and plaster cracks on the lower exterior wall and corner",
+      "rainwater downspout mounted along the facade",
+      "entrance doorway along the walkway requiring access clearance",
+      "hedge and vegetation bordering the paved walkway",
+      "low basement windows along the wall"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Heat pump location outdoors",
+        "part_title": "Location, showing some of the surroundings"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_qej4l7qej4l7qej4.jpeg": {
+    "content": "Front view of a wall-mounted white electrical meter cabinet with its door open to the right. The upper-left section holds a digital electricity meter surrounded by a loop of bundled grey cables. The upper-right section contains three rows of DIN rails fitted with circuit breakers and residual current devices, with unused rail openings uncovered and a copper busbar visible underneath the bottom row. The lower half of the cabinet is covered by a large grey metal plate. Surface-mounted conduit runs along the left and top exterior of the cabinet, with part of a window visible on the left and a lit ceiling fixture above.",
+    "subjects": [
+      "meter cabinet",
+      "digital electricity meter",
+      "circuit breakers",
+      "DIN rails",
+      "electrical wiring",
+      "conduit"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "missing blanking covers over unused DIN rail slots",
+      "exposed copper busbar visible below the bottom breaker row",
+      "bundled cables routed openly around the meter mounting plate",
+      "lower connection compartment cover is closed"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_qodve7qodve7qodv.jpeg": {
+    "content": "Outdoor view of the corner of a beige stucco house and an adjacent grassy side yard bordered by an ivy-covered wooden fence. Four small wooden stakes driven into the lawn near the base of the wall mark a rectangular footprint, with a coil of grey cable lying beside them. Along the receding side wall are windows, a downspout, a narrow gravel strip, and a garden hose reel; a neighboring house is visible in the background.",
+    "subjects": [
+      "house exterior",
+      "wooden stakes",
+      "coiled cable",
+      "lawn",
+      "wooden fence",
+      "ivy",
+      "garden hose reel",
+      "neighboring house"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "proximity to wooden boundary fence and neighboring house",
+      "nearby windows on the exterior walls",
+      "coiled cable on the lawn"
+    ],
+    "slots": [
+      {
+        "item_title": "Heat pump location outdoors",
+        "part_title": "Location, showing some of the surroundings"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_qonin4qonin4qoni.jpeg": {
+    "content": "Exterior street-level view of a two-story historic half-timbered house with white plaster panels, dark wooden beams, wooden-framed windows, a wooden front door, and a timber-clad gable end. The steep pitched roof is covered with weathered, mossy red clay tiles and has a masonry chimney, a small roof hatch, and a metal electrical roof mast with overhead power lines extending across the roof. The house sits directly along a cobblestone street with a streetlamp pole mounted close to the front facade and a grey Volkswagen car with a blurred license plate parked next to the left corner. The vertical photo is framed with blurred side borders.",
+    "subjects": [
+      "half-timbered house",
+      "pitched tiled roof",
+      "chimney",
+      "overhead power lines",
+      "electrical roof mast",
+      "small roof skylight",
+      "cobblestone street",
+      "streetlamp",
+      "parked car"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "blurred pillarbox borders on left and right sides"
+    ],
+    "risk_cues": [
+      "overhead power lines and roof mast attached to the roof",
+      "aged and mossy clay roof tiles",
+      "historic half-timbered structure that may have heritage restrictions or structural constraints",
+      "scaffolding area sits directly on a public cobblestone street",
+      "streetlamp pole and parked vehicle obstructing the facade area",
+      "chimney obstructing and potentially shading the roof surface"
+    ],
+    "slots": [
+      {
+        "item_title": "Scaffolding area",
+        "part_title": "Scaffolding area on every side of the house that needs it"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_qsucfrqsucfrqsuc.jpeg": {
+    "content": "Oblique view from an open brown roof window looking across a pitched roof covered with weathered reddish-brown beaver-tail clay tiles. Several tiles in the center are cracked and broken, another tile further up the slope is slightly raised, and patches of moss and lichen grow between and on the tiles. A metal gutter is visible at the lower left eave, with a neighboring gable wall and residential houses under an overcast sky in the background.",
+    "subjects": [
+      "beaver-tail roof tiles",
+      "pitched roof",
+      "broken roof tiles",
+      "moss and lichen",
+      "roof window frame",
+      "rain gutter",
+      "neighboring houses"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "cracked and broken roof tiles",
+      "displaced roof tile",
+      "weathered beaver-tail clay tiles",
+      "moss and lichen growth on roof"
+    ],
+    "slots": [
+      {
+        "item_title": "Photo of a roof tile",
+        "part_title": "Roof tile"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_r6syotr6syotr6sy.jpeg": {
+    "content": "Close-up of a gray digital electricity meter mounted on a metal DIN rail inside an electrical cabinet. The LCD screen clearly displays 1.8.0 and a reading of 48312.7 kWh, with a lit red indicator LED to the right of the display. No meter number, serial number, or identification markings are visible on the meter.",
+    "subjects": [
+      "digital electricity meter",
+      "LCD meter display",
+      "DIN rail",
+      "electrical cabinet"
+    ],
+    "readable_text": [
+      "1.8.0",
+      "48312.7 kWh"
+    ],
+    "quality_issues": [
+      "meter number not visible",
+      "minor glare on the top edge of the plastic cover"
+    ],
+    "risk_cues": [],
+    "slots": []
+  },
+  "Gemini_Generated_Image_rmd9u5rmd9u5rmd9.jpeg": {
+    "content": "Interior hallway view showing an open wall-mounted meter cabinet on a narrow plastered wall pier. The upper door is swung open to the left, revealing a single digital electricity meter, a small block of circuit breakers above it, and bundled grey wiring routed around the rails without protective front covers. The lower compartment door of the cabinet remains closed. Jackets hang on a wooden coat rack immediately to the left, and a shoe rack, wooden doorframe, and framed picture are visible in the hallway behind.",
+    "subjects": [
+      "open meter cabinet",
+      "digital electricity meter",
+      "circuit breakers",
+      "electrical wiring",
+      "hallway",
+      "coat rack with jackets",
+      "shoe rack"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "meter display and labels are too distant to read",
+      "lower compartment of the meter cabinet is closed"
+    ],
+    "risk_cues": [
+      "missing touch-protection cover panels inside the upper meter cabinet exposing wiring",
+      "small older meter cabinet with limited space for additional components",
+      "coats hanging directly adjacent to the cabinet restricting clearance"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_sevd9xsevd9xsevd.jpeg": {
+    "content": "An open white electrical meter cabinet mounted low on a bare concrete wall beneath an overhead light fixture. Inside the cabinet are a digital electricity meter on the upper left, a blank white cover on the upper right, a row of circuit breakers on the lower left, an empty DIN rail on the lower right, and exposed insulated cables bundled with cable ties around the perimeter and bottom. Work boots and scattered white cable ties are visible on the floor directly beneath the cabinet.",
+    "subjects": [
+      "open meter cabinet",
+      "digital electricity meter",
+      "circuit breakers",
+      "empty DIN rail",
+      "electrical wiring",
+      "concrete wall",
+      "overhead light",
+      "work boots",
+      "cable ties"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "meter display and labels are too small and blurry to read",
+      "breaker markings are illegible"
+    ],
+    "risk_cues": [
+      "meter cabinet mounted very close to the floor",
+      "missing inner cover plates exposing internal wiring",
+      "no visible circuit breaker labeling",
+      "limited spare capacity in compact cabinet",
+      "loose cable ties and debris on floor under cabinet"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the meter cabinet",
+        "part_title": "Open meter cabinet"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg": {
+    "content": "Close-up of the lower section of an interior white-painted masonry wall meeting a rough concrete floor, with a pencil crosshair drawn on a lower block to mark a planned wall penetration. A vertical copper pipe runs down the wall to the left into a broken, gravel-filled hole in the floor, and a rusted grey metal cabinet with coiled grey cable beneath it is partially visible on the right.",
+    "subjects": [
+      "interior masonry wall",
+      "pencil crosshair mark",
+      "copper pipe",
+      "concrete floor",
+      "metal electrical cabinet",
+      "coiled grey cable"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "tight framing with limited wider room context"
+    ],
+    "risk_cues": [
+      "copper pipe close to the marked wall penetration point",
+      "electrical cabinet and cables adjacent to the marked penetration area",
+      "damaged concrete floor with loose gravel around the pipe entry",
+      "corrosion at the base of the copper pipe and rust on the metal cabinet"
+    ],
+    "slots": [
+      {
+        "item_title": "Wall penetration, inside",
+        "part_title": "Wall penetration, inside"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_ud0zlwud0zlwud0z.jpeg": {
+    "content": "View from the top of an aluminum ladder leaning against a metal rain gutter, looking up a pitched roof covered with weathered grey wavy concrete roof tiles with patches of moss and lichen under an overcast sky.",
+    "subjects": [
+      "pitched roof",
+      "concrete roof tiles",
+      "metal rain gutter",
+      "aluminum ladder",
+      "eaves",
+      "moss and lichen",
+      "exterior wall"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "shallow depth of field leaving upper roof surface out of focus",
+      "low perspective from eaves partially cropping left and right edges of the roof"
+    ],
+    "risk_cues": [
+      "weathered roof tiles with moss and lichen",
+      "ladder resting directly against the rain gutter"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces to cover"
+      },
+      {
+        "item_title": "Photos of the roof surfaces",
+        "part_title": "Roof surfaces not to cover"
+      },
+      {
+        "item_title": "Photo of a roof tile",
+        "part_title": "Roof tile"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_vytndzvytndzvytn.jpeg": {
+    "content": "Low-angle interior photo of a bathroom showing a white ceramic sink mounted on a grey tiled wall with a white electric under-sink water heater installed directly beneath it. The water heater has a black control panel with a rotary dial on the front and is surrounded by copper pipes, braided flexible hoses, shut-off valves, and a white plastic sink drain trap. In the out-of-focus background on the left are a dark wall-mounted cabinet, a white radiator, and a window. On the right wall are a light switch, a towel hook with a dark towel, and a grounded electrical outlet. The floor is bare, dusty unfinished concrete.",
+    "subjects": [
+      "under-sink electric water heater",
+      "bathroom sink",
+      "plumbing pipes and valves",
+      "radiator",
+      "electrical outlet",
+      "unfinished concrete floor"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "unfinished bare concrete floor",
+      "decentralized electric water heater under sink",
+      "complex copper and flexible-hose plumbing connections",
+      "electrical outlet without splash cover near bathroom plumbing"
+    ],
+    "slots": []
+  },
+  "Gemini_Generated_Image_x5hsetx5hsetx5hs.jpeg": {
+    "content": "Close-up low-angle view of weathered dark grey concrete roof tiles with moss and lichen along the eaves, a white fascia board, a brown rain gutter, the top of an aluminum ladder leaning against the gutter and roof edge, and a gloved hand partially visible in the upper right corner under an overcast sky.",
+    "subjects": [
+      "roof tiles",
+      "roof eaves",
+      "fascia board",
+      "rain gutter",
+      "aluminum ladder",
+      "moss",
+      "lichen",
+      "gloved hand"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "shallow depth of field leaving upper roof out of focus",
+      "ladder and person partially obstructing the frame"
+    ],
+    "risk_cues": [
+      "ladder resting directly against the rain gutter",
+      "ladder does not extend above the roofline",
+      "moss and lichen growth on weathered roof tiles"
+    ],
+    "slots": [
+      {
+        "item_title": "Photo of a roof tile",
+        "part_title": "Roof tile"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_xue694xue694xue6.jpeg": {
+    "content": "Utility room in a basement with bare concrete walls showing an older wall-mounted white gas boiler connected to copper piping, a yellow gas supply pipe with a red shut-off valve, a red expansion vessel to the right of the boiler, and a grey cylindrical hot water storage tank on the floor below. On the right wall is a small wall-mounted meter and a light switch; on the left are a small basement window, a shelf with pipe fittings, coiled cable, a crate of tools, and work boots.",
+    "subjects": [
+      "wall-mounted gas boiler",
+      "hot water storage tank",
+      "red expansion vessel",
+      "copper pipes",
+      "yellow gas pipe",
+      "pipe insulation",
+      "basement utility room",
+      "wall-mounted meter",
+      "basement window",
+      "tools and work boots"
+    ],
+    "readable_text": [],
+    "quality_issues": [],
+    "risk_cues": [
+      "visible rust and corrosion on the lower edge of the boiler casing",
+      "signs of dampness and staining on the concrete walls and floor",
+      "partially uninsulated heating pipes",
+      "aged heating installation and older wall-mounted meter",
+      "low ceiling height in the basement room"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the current heating system",
+        "part_title": "Current heating system"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_y6e1xey6e1xey6e1.jpeg": {
+    "content": "A vertical photograph padded with blurred side margins showing a white wall-mounted heating boiler installed inside an open wooden kitchen cabinet. A flue pipe exits the top of the boiler, and copper and gray pipes run beneath it along the rear wall, alongside a wall socket inside the cabinet. The lower cabinet doors are open, showing an empty compartment with a single vertical pipe at the back. To the left of the cabinet are a tiled backsplash, double electrical outlet, sink edge, countertop, and upper wooden cupboard; to the right is a textured white wall with a light switch and electrical outlet.",
+    "subjects": [
+      "wall-mounted boiler",
+      "current heating system",
+      "copper and plastic pipes",
+      "flue pipe",
+      "wooden kitchen cabinet",
+      "electrical outlets",
+      "light switch",
+      "kitchen countertop and backsplash"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "blurred side padding margins added around vertical photo",
+      "control panel area on the boiler is blurred out",
+      "brand text on the boiler is distorted and illegible"
+    ],
+    "risk_cues": [
+      "tight space inside kitchen cabinet limiting clearance for replacement equipment",
+      "boiler mounted inside wooden cabinetry near electrical outlet",
+      "mismatched and duplicated blurred side margins and distorted logo text suggesting image editing or AI generation"
+    ],
+    "slots": [
+      {
+        "item_title": "Photos of the current heating system",
+        "part_title": "Current heating system"
+      }
+    ]
+  },
+  "Gemini_Generated_Image_z587n9z587n9z587.jpeg": {
+    "content": "A dimly lit basement corner with unfinished concrete walls and floor, showing a closed grey wall-mounted electrical service connection box with cables entering from the top and bottom. To the right is a vertical copper pipe fitted with a water meter, with a black curved cable or hose running between the lower fitting and the electrical box. On the floor to the left are stacked paint cans and a coiled hose, while a dirty aluminum ladder and a person's work boot appear in the foreground.",
+    "subjects": [
+      "service connection box",
+      "electrical cables",
+      "conduit",
+      "water meter",
+      "copper pipe",
+      "basement wall",
+      "coiled hose",
+      "paint cans",
+      "ladder",
+      "work boot"
+    ],
+    "readable_text": [],
+    "quality_issues": [
+      "dim lighting with harsh shadows",
+      "foreground obstructed by work boot and ladder",
+      "angled view of the service connection box with unreadable markings"
+    ],
+    "risk_cues": [
+      "water meter and plumbing located close to electrical box",
+      "unusual black line routed between water meter fitting and electrical box",
+      "cluttered floor with coiled hose, ladder, and paint cans obstructing access",
+      "unsecured hanging cables",
+      "possible damp staining on concrete walls and floor"
+    ],
+    "slots": [
+      {
+        "item_title": "Photo of the service connection box",
+        "part_title": "Service connection box"
+      }
+    ]
+  }
+}

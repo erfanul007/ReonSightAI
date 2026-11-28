@@ -109,3 +109,53 @@ AGENT_WORKFLOWS. Event names come only from ARCHITECTURE §8 (`site.updated` dro
 Re-check on each new dependency; lift a pin once its blocker ships (zstandard 3.15 wheel, typescript-eslint TS 7
 support, R3F for React 19.4). Rejected: Python 3.15 (old LangGraph), PostgreSQL 19 (nine days old), TypeScript 7
 (lint breaks).
+
+### D21 — Backend P0 on one branch, API contract first
+2026-11-28. All backend P0 tasks go on `feat/backend-p0`, pushed after each task and squash-merged once. The first
+API task defines every P0 route and schema (501 stubs) as a route table; the committed `backend/openapi.json` is
+the frontend teammate's contract and a gate test fails when it drifts. Rejected: one branch per phase (owner's
+choice); growing the API as we go (frontend waits); teammate-side mocks (late integration).
+
+### D22 — Dependency-tracked incremental analysis
+2026-11-28. Each published answer stores `depends_on` (entity, assertion, source IDs). Touched IDs = changed sources
+plus entities/assertions created or changed in the run. A segment re-runs only if an answer depends on a touched ID,
+an unresolved item targets a touched entity's type, or a condition references a changed item; inside it only those
+items republish. Rejected: re-run everything and diff (subtle, more calls); re-run and publish all (fails G5).
+
+### D23 — Test clips from Veo via the Gemini key; owner-reviewed ground truth
+2026-11-28. Refines D14. Clips are ~8 s Veo segments stitched with ffmpeg; the owner approves the exact call count
+first. Ground truth is drafted with model help and reviewed by the owner before any scored run. Fallback: a
+still-based ffmpeg clip with the limitation disclosed. Rejected: owner-supplied clips; photo slideshows.
+
+### D24 — Status enums and readiness rule
+2026-11-28. Extends PRD §8. `severity = high | medium | info`; `blocks_readiness` is set by code from the trigger
+table (asbestos, meter cabinet replacement, unknown main fuse with heat pump), never by the model. `review_state`
+adds `reopened` (new evidence contradicts a reviewed answer). `finding_state = open | accepted | dismissed`. Ready =
+no open blocking finding and no shown required item `missing` or `conflict`.
+
+### D25 — Test clips are pan-and-zoom clips from the dataset photos with synthetic narration
+2026-11-28. Supersedes D23's Veo plan (and D14's video model). Neither the Gemini key (28 models) nor the Nebius key
+(24 models) offers video generation or text-to-speech. Each test clip is 20–60 s built by ffmpeg from the visit's own
+photos with slow pan/zoom, narrated with macOS `say`; ground truth is written from the clip; provenance disclosed in
+the README. Limitation: real handheld motion, blur and ambient sound are not tested. Rejected: owner-recorded clips
+(owner time); waiting for a Veo-enabled key.
+
+### D26 — Pipeline adjustments from the backend P0 build
+2026-11-28. Promoted from the spec's Deviations, after live runs on gemini-4-neon:
+- **Entity resolution.** It runs per house area (electrical, heating, building, requirements), in parallel. The
+  model only groups observation IDs into entities; code builds every assertion from its observation. One call
+  per visit exceeded 180 s and returned entities without attributes. No relationships are proposed across
+  areas.
+- **Model-facing schemas** stay flat: Gemini rejects bounds ("too many states"), so validators enforce the
+  limits instead.
+- **Transcripts** are extracted in parallel chunks of 50 segments. Each chunk takes ~60 s. The timeout is 180 s,
+  and up to 10 calls run concurrently.
+- **Review.**
+  - The Skeptic has no separate repair call: a partially supported proposal is published as `needs_human`.
+  - Video is checked through the keyframe (visual claims) or the narration within ± 3 s (spoken claims).
+  - An accepted blocking finding still blocks the handover; only a dismissed one unblocks it.
+  - A rejected value is stored and not proposed again.
+  - Homeowner-only evidence never yields `filled`.
+
+Rejected: one resolution call per visit (timeouts, empty attributes); trusting narrowed Skeptic values without a
+recheck.

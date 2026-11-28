@@ -1,0 +1,28 @@
+{
+  "output": "inputs/videos/video-01.mp4",
+  "voice": "Daniel",
+  "shots": [
+    {
+      "photo": "Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg",
+      "seconds": 11
+    },
+    {
+      "photo": "Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg",
+      "seconds": 9
+    }
+  ],
+  "narration": [
+    {
+      "t_seconds": 1,
+      "text": "This is the boiler room. The Viessmann oil boiler from two thousand five."
+    },
+    {
+      "t_seconds": 6,
+      "text": "Hot water comes from a small electric instantaneous heater. There is no storage tank."
+    },
+    {
+      "t_seconds": 12,
+      "text": "The new indoor unit would go here, against this wall."
+    }
+  ]
+}

@@ -1,0 +1,1886 @@
+{
+  "visit": "V3",
+  "variant": "A",
+  "run_status": "completed",
+  "error": null,
+  "model": null,
+  "model_calls": 1,
+  "seconds": 296.2,
+  "commit": "a5848c4",
+  "fixture_version": "4",
+  "keyframes": {},
+  "evidence_sources": {},
+  "reference_integrity": {
+    "resolvable": 0,
+    "total": 0
+  },
+  "clarifications": [],
+  "readiness": {
+    "ready": false
+  },
+  "answers": {
+    "b9ff8b42-c19f-4c29-977e-0a5eaaf41984": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "8955ab23-434a-4b0c-a7dd-402f6f300529"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#246"
+        },
+        {
+          "source_id": "transcript-01#268"
+        }
+      ],
+      "source_kind": null
+    },
+    "3a610b58-00e9-4a9f-8250-dfde30075803": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Prioritizes heat pump first and wants to defer PV (maybe next year or not at all). Wants a turnkey single-source solution including heat load calculation and subsidy handling without a separate energy consultant. Asked about keeping/integrating existing 1-year-old solar thermal collectors. Declined a second electricity meter to keep billing simple. Wants to consult his wife and children and compare with his neighbour's Bosch offer before deciding."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#16"
+        },
+        {
+          "source_id": "transcript-01#20"
+        },
+        {
+          "source_id": "transcript-01#42"
+        },
+        {
+          "source_id": "transcript-01#57"
+        },
+        {
+          "source_id": "transcript-01#246"
+        },
+        {
+          "source_id": "transcript-01#258"
+        },
+        {
+          "source_id": "transcript-01#271"
+        }
+      ],
+      "source_kind": null
+    },
+    "f2e029d6-2700-460b-b79b-1c1789c52e39": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#32"
+        },
+        {
+          "source_id": "transcript-01#213"
+        },
+        {
+          "source_id": "transcript-01#216"
+        },
+        {
+          "source_id": "transcript-01#217"
+        },
+        {
+          "source_id": "transcript-01#232"
+        }
+      ],
+      "source_kind": null
+    },
+    "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#190"
+        },
+        {
+          "source_id": "transcript-01#191"
+        }
+      ],
+      "source_kind": null
+    },
+    "c492d8da-7a50-4054-b0ee-6a3420847abf": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Built around 1980; described as a mid-terrace house (conflicts with photo-01 showing a detached house). Three heated floors with underfloor heating throughout (~60 m2 ground floor, ~60 m2 upper floor, ~30 m2 usable partially finished attic with throttled UFH) plus unheated cellar. Two retired occupants. Solid masonry walls with 5 cm DIY exterior polystyrene insulation (early 1980s); solid stone party walls; concrete attic floor; original double-glazed plastic windows. Roof reported as newly insulated on rafters (16-18 cm) last year (conflicts with photo-02). Annual electricity consumption ~2,500 kWh (0.41 EUR/kWh); annual oil use ~900 L."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#32"
+        },
+        {
+          "source_id": "transcript-01#87"
+        },
+        {
+          "source_id": "transcript-01#108"
+        },
+        {
+          "source_id": "transcript-01#132"
+        },
+        {
+          "source_id": "transcript-01#138"
+        },
+        {
+          "source_id": "transcript-01#185"
+        },
+        {
+          "source_id": "transcript-01#199"
+        },
+        {
+          "source_id": "transcript-01#201"
+        },
+        {
+          "source_id": "transcript-01#208"
+        },
+        {
+          "source_id": "transcript-01#211"
+        },
+        {
+          "source_id": "transcript-01#213"
+        },
+        {
+          "source_id": "transcript-01#217"
+        },
+        {
+          "source_id": "transcript-01#219"
+        },
+        {
+          "source_id": "transcript-01#221"
+        },
+        {
+          "source_id": "transcript-01#223"
+        },
+        {
+          "source_id": "transcript-01#225"
+        },
+        {
+          "source_id": "photo-01"
+        },
+        {
+          "source_id": "photo-02"
+        }
+      ],
+      "source_kind": null
+    },
+    "faf31360-166e-49e0-b2e1-0448c2138fc5": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "35 degrees (verified from roofer's invoice; initially estimated as ~40 degrees)"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#187"
+        },
+        {
+          "source_id": "transcript-01#284"
+        },
+        {
+          "source_id": "transcript-01#285"
+        },
+        {
+          "source_id": "transcript-01#286"
+        }
+      ],
+      "source_kind": null
+    },
+    "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b": {
+      "status": "conflict",
+      "value": {
+        "type": "Radio",
+        "part_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "photo-02"
+        },
+        {
+          "source_id": "transcript-01#32"
+        },
+        {
+          "source_id": "transcript-01#184"
+        },
+        {
+          "source_id": "transcript-01#189"
+        }
+      ],
+      "source_kind": null
+    },
+    "9e18fc3f-02f8-4064-bc94-9179ee9393de": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "d9a266f2-2f5e-451f-abf5-cf68bcb8cda5"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#116"
+        },
+        {
+          "source_id": "transcript-01#119"
+        },
+        {
+          "source_id": "transcript-01#121"
+        },
+        {
+          "source_id": "photo-04"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a": {
+      "status": "conflict",
+      "value": {
+        "type": "Checkbox",
+        "part_ids": []
+      },
+      "evidence": [
+        {
+          "source_id": "photo-03"
+        },
+        {
+          "source_id": "video-01"
+        },
+        {
+          "source_id": "transcript-01#26"
+        },
+        {
+          "source_id": "transcript-01#40"
+        },
+        {
+          "source_id": "transcript-01#46"
+        },
+        {
+          "source_id": "transcript-01#47"
+        },
+        {
+          "source_id": "transcript-01#82"
+        },
+        {
+          "source_id": "transcript-01#83"
+        },
+        {
+          "source_id": "transcript-01#142"
+        }
+      ],
+      "source_kind": null
+    },
+    "1de0a7b5-efbc-484b-8b99-b7894753754a": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "1e25cf27-ece9-4fd2-9654-33b056c08c90"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#32"
+        },
+        {
+          "source_id": "transcript-01#38"
+        },
+        {
+          "source_id": "transcript-01#81"
+        },
+        {
+          "source_id": "transcript-01#183"
+        }
+      ],
+      "source_kind": null
+    },
+    "aeea755f-d220-41f8-9175-f22d35fbc349": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Hot water circulation line with timer-controlled pump running mornings and evenings. Attic washbasin has a separate small electric under-sink instantaneous water heater due to long pipe run from the cellar. Three flat-plate solar thermal collectors (installed last year) provide summer hot water; integrating them into the new heat pump tank would cost ~2,000 EUR extra (consultant advises against it economically). Note: conflicting statements on whether a central storage tank is currently installed (claimed absent in transcript#26 and video-01, but visible in photo-03 and referenced in transcript#46-47)."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#26"
+        },
+        {
+          "source_id": "transcript-01#40"
+        },
+        {
+          "source_id": "transcript-01#46"
+        },
+        {
+          "source_id": "transcript-01#50"
+        },
+        {
+          "source_id": "transcript-01#82"
+        },
+        {
+          "source_id": "transcript-01#83"
+        },
+        {
+          "source_id": "transcript-01#142"
+        },
+        {
+          "source_id": "transcript-01#183"
+        },
+        {
+          "source_id": "photo-03"
+        },
+        {
+          "source_id": "video-01"
+        }
+      ],
+      "source_kind": null
+    },
+    "4de79312-09c1-4786-af04-56ff91d32a12": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Lowest passage: beam on cellar stairs at 1.85 m clearance height. Narrowest passage: boiler room doorway at 0.71 m wide x 1.98 m high. Boiler room ceiling height: 2.15 m."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#63"
+        },
+        {
+          "source_id": "transcript-01#68"
+        },
+        {
+          "source_id": "transcript-01#70"
+        },
+        {
+          "source_id": "transcript-01#111"
+        }
+      ],
+      "source_kind": null
+    },
+    "f2efc498-c270-4a19-8943-9f390c5c98c6": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Described as Viessmann Vitola 200 oil boiler (2005, 22 kW) with three 1,000 L plastic oil tanks in adjacent room requiring cleaning/disposal (conflicts with photo-03 and second clip of video-01 showing a wall-mounted gas boiler with yellow gas pipe). Existing ~10 cm cellar wall ventilation opening (needs ~20 cm opening; wall is ~30 cm concrete blocks plus ~5 cm exterior insulation). Past groundwater flooding in cellar (drainage and exterior pump shaft installed; indoor equipment must sit on a raised base); visible wall dampness/staining and worn pipe insulation in photo-03 and video-01. Cellar unheated (unused radiator), ceiling height 2.15 m. Solar pump group renewed last year."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#77"
+        },
+        {
+          "source_id": "transcript-01#81"
+        },
+        {
+          "source_id": "transcript-01#85"
+        },
+        {
+          "source_id": "transcript-01#94"
+        },
+        {
+          "source_id": "transcript-01#96"
+        },
+        {
+          "source_id": "transcript-01#97"
+        },
+        {
+          "source_id": "transcript-01#103"
+        },
+        {
+          "source_id": "transcript-01#104"
+        },
+        {
+          "source_id": "transcript-01#107"
+        },
+        {
+          "source_id": "transcript-01#108"
+        },
+        {
+          "source_id": "transcript-01#111"
+        },
+        {
+          "source_id": "photo-03"
+        },
+        {
+          "source_id": "video-01"
+        }
+      ],
+      "source_kind": null
+    },
+    "a2aa5384-bca5-49f5-8528-3055955fa440": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "4039a434-bbc9-4785-9ec3-6a8913f91df2"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#168"
+        },
+        {
+          "source_id": "transcript-01#169"
+        },
+        {
+          "source_id": "transcript-01#208"
+        }
+      ],
+      "source_kind": null
+    },
+    "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Planned outdoor unit location: front of house roughly under the kitchen window, keeping clear of water/electricity supply lines entering on the side and narrow area next to steps. Core hole to exit below kitchen window, slightly to the left. Exterior drainage shaft with pump is 1.10 m from planned unit location (R290 propane refrigerant requires >= 1.0 m safety clearance or shaft sealing). Distance to neighbour's kitchen window measured at 3.60 m. Concrete slab foundation with separate vibration-isolated footings required. Condensate to seep away under roof overhang (kept dry) or drain into existing drain. Preliminary sizing: 5.91 kW heat load (6 kW unit planned; possibly 8 kW after detailed calculation)."
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#146"
+        },
+        {
+          "source_id": "transcript-01#148"
+        },
+        {
+          "source_id": "transcript-01#152"
+        },
+        {
+          "source_id": "transcript-01#155"
+        },
+        {
+          "source_id": "transcript-01#156"
+        },
+        {
+          "source_id": "transcript-01#160"
+        },
+        {
+          "source_id": "transcript-01#163"
+        },
+        {
+          "source_id": "transcript-01#169"
+        },
+        {
+          "source_id": "transcript-01#173"
+        },
+        {
+          "source_id": "transcript-01#175"
+        },
+        {
+          "source_id": "transcript-01#176"
+        },
+        {
+          "source_id": "transcript-01#226"
+        },
+        {
+          "source_id": "transcript-01#228"
+        }
+      ],
+      "source_kind": null
+    },
+    "04111cdb-40ae-4417-a193-33ded8e28e7d": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "11.02.1946"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#253"
+        },
+        {
+          "source_id": "transcript-01#254"
+        }
+      ],
+      "source_kind": null
+    },
+    "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "38985898-169d-44b2-8b58-20e571e8765e"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#255"
+        },
+        {
+          "source_id": "transcript-01#258"
+        },
+        {
+          "source_id": "transcript-01#259"
+        }
+      ],
+      "source_kind": null
+    },
+    "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "a2bdbdd8-31aa-43d3-9d95-1c9412c535f2"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#259"
+        },
+        {
+          "source_id": "transcript-01#260"
+        }
+      ],
+      "source_kind": null
+    },
+    "0c08e347-ba0f-481b-875a-622e45450818": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "92e943e4-8bda-4f45-8e41-292590318975"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#52"
+        },
+        {
+          "source_id": "transcript-01#53"
+        },
+        {
+          "source_id": "transcript-01#57"
+        }
+      ],
+      "source_kind": null
+    },
+    "02312763-1094-45f4-89a8-7df62a843f2e": {
+      "status": "conflict",
+      "value": {
+        "type": "Freetext",
+        "text": "1ITR0057214869"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#126"
+        },
+        {
+          "source_id": "photo-04"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "28e68255-1c6f-4cec-93a1-f13444060f26": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Hallway by the stairs / cellar hallway"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#113"
+        },
+        {
+          "source_id": "transcript-01#254"
+        },
+        {
+          "source_id": "photo-04"
+        }
+      ],
+      "source_kind": null
+    },
+    "95a7efc3-2acd-4307-a42a-d973f618f6bc": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "a26318e2-382e-40e9-a795-680e89ef7f04"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#208"
+        },
+        {
+          "source_id": "transcript-01#232"
+        },
+        {
+          "source_id": "photo-01"
+        }
+      ],
+      "source_kind": null
+    },
+    "bbb6898c-dffd-44d9-8e06-a42e5643d9de": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "7a6cd366-e365-4625-8d57-0d5083ed54fd"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#128"
+        },
+        {
+          "source_id": "transcript-01#129"
+        }
+      ],
+      "source_kind": null
+    },
+    "c72e7218-9c14-4299-84a9-f85a80aee8dc": {
+      "status": "conflict",
+      "value": {
+        "type": "Radio",
+        "part_id": null
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#121"
+        },
+        {
+          "source_id": "transcript-01#123"
+        },
+        {
+          "source_id": "photo-04"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "148134d0-069e-402e-8098-3799af32c279": {
+      "status": "needs_human",
+      "value": {
+        "type": "Checkbox",
+        "part_ids": []
+      },
+      "evidence": [
+        {
+          "source_id": "photo-01"
+        },
+        {
+          "source_id": "photo-04"
+        },
+        {
+          "source_id": "photo-05"
+        },
+        {
+          "source_id": "photo-06"
+        }
+      ],
+      "source_kind": null
+    },
+    "6e3005da-1499-4a57-91de-79d6f15719b5": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "11.02.1946"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#253"
+        },
+        {
+          "source_id": "transcript-01#254"
+        }
+      ],
+      "source_kind": null
+    },
+    "493519fa-c6eb-463f-bc3b-1585317f8716": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "9e12a18f-4a87-439c-832d-68523f0de05f"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#255"
+        },
+        {
+          "source_id": "transcript-01#258"
+        },
+        {
+          "source_id": "transcript-01#259"
+        }
+      ],
+      "source_kind": null
+    },
+    "562091a5-de37-4c4a-93a9-500f85b53a52": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "73415cdb-b550-4a6c-b08d-eb00c9551c05"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#259"
+        },
+        {
+          "source_id": "transcript-01#260"
+        }
+      ],
+      "source_kind": null
+    },
+    "8d990f28-3dc4-43fc-9476-e34b06c5bb4f": {
+      "status": "conflict",
+      "value": {
+        "type": "Freetext",
+        "text": "1ITR0057214869"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#126"
+        },
+        {
+          "source_id": "photo-04"
+        },
+        {
+          "source_id": "photo-05"
+        }
+      ],
+      "source_kind": null
+    },
+    "56a5c6e3-8b48-4181-9015-1ba7b54b6282": {
+      "status": "filled",
+      "value": {
+        "type": "Freetext",
+        "text": "Hallway by the stairs / cellar hallway"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#113"
+        },
+        {
+          "source_id": "transcript-01#254"
+        },
+        {
+          "source_id": "photo-04"
+        }
+      ],
+      "source_kind": null
+    },
+    "3f99f655-a4fe-4fc8-87d0-411c9d5083c7": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "5770760e-0531-43c7-93b8-356842e7e52e"
+      },
+      "evidence": [
+        {
+          "source_id": "transcript-01#256"
+        },
+        {
+          "source_id": "transcript-01#257"
+        },
+        {
+          "source_id": "transcript-01#258"
+        },
+        {
+          "source_id": "transcript-01#259"
+        }
+      ],
+      "source_kind": null
+    },
+    "025b3032-678d-4113-828c-ac733e37f1cf": {
+      "status": "needs_human",
+      "value": {
+        "type": "Checkbox",
+        "part_ids": []
+      },
+      "evidence": [
+        {
+          "source_id": "photo-01"
+        },
+        {
+          "source_id": "photo-04"
+        },
+        {
+          "source_id": "photo-05"
+        },
+        {
+          "source_id": "photo-06"
+        }
+      ],
+      "source_kind": null
+    },
+    "b3d365c5-3e1b-44f1-a790-d3f8cb089a81": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "806a352f-7026-44bc-9101-d8dc8f9bd449": [
+            "photo-06"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "8386b490-4831-4fd2-b8b1-2b2029872d15": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "a21f5534-2048-4635-9a47-4786677b58da": [
+            "photo-02"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "9b1143a1-f60c-4c6a-8344-c20a9f6817ee": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5": [
+            "photo-04"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "a154952f-5a94-4b6b-b528-904b8e5683f7": [
+            "photo-03"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "2541a74d-d6fb-4c29-b866-1a159bdac688": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "99f5a523-c637-4204-a0f9-2b7cf5a1cb3f": [
+            "photo-05"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    },
+    "8725cdfd-dd2a-4a6f-8de6-a927291132ab": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "c2cc9f8f-e808-45d9-aae5-762d7e284408": [
+            "photo-05"
+          ]
+        }
+      },
+      "evidence": [],
+      "source_kind": null
+    }
+  },
+  "findings": [
+    {
+      "title": "Existing heating system mismatch (gas boiler vs. Viessmann oil boiler)",
+      "fingerprint": "Boiler room photo/video vs. oil heating documentation|"
+    },
+    {
+      "title": "Conflicting hot water supply information (storage tank vs. instantaneous heater)",
+      "fingerprint": "Instantaneous heater claim vs. storage tank evidence|"
+    },
+    {
+      "title": "Three-way conflict on electricity meter type, reading, and number",
+      "fingerprint": "Digital meter photo vs. Ferraris meter photo vs. transcript reading|"
+    },
+    {
+      "title": "Roof tile type and roof age mismatch",
+      "fingerprint": "Roof tile close-up vs. transcript roof description|"
+    },
+    {
+      "title": "Building type mismatch (detached house photo vs. mid-terrace transcript)",
+      "fingerprint": "Exterior house photo vs. mid-terrace description|"
+    },
+    {
+      "title": "Broken and cracked roof tiles with moss buildup",
+      "fingerprint": "Cracked roof tiles visible in close-up|"
+    },
+    {
+      "title": "Cellar groundwater flooding history and damp walls",
+      "fingerprint": "Groundwater history and cellar dampness|"
+    },
+    {
+      "title": "Tight R290 clearance to drainage shaft and 3.60 m distance to neighbour's window",
+      "fingerprint": "R290 propane clearance and neighbour distance|"
+    },
+    {
+      "title": "Tight transport clearances to boiler room and uncertain meter cabinet compliance",
+      "fingerprint": "Narrow boiler room doorway and low stair beam|"
+    },
+    {
+      "title": "Poor photo quality on exterior and patio images",
+      "fingerprint": "Blurry, sun-flared, finger-obstructed photo-01 and cluttered photo-06|"
+    },
+    {
+      "title": "Multiple required site and registration photos missing",
+      "fingerprint": "Required checklist photos absent from uploads|"
+    },
+    {
+      "title": "Grid registration power of attorney pending customer decision",
+      "fingerprint": "Customer postponed signing registration documents|"
+    }
+  ],
+  "proposal": {
+    "answers": [
+      {
+        "item_id": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+        "part_ids": [
+          "8955ab23-434a-4b0c-a7dd-402f6f300529"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#246",
+          "transcript-01#268"
+        ],
+        "reason": "The homeowner states his neighbour has a Bosch offer he wants to talk about and that he cannot get another offer himself within three days, confirming he has not yet received a competing offer.",
+        "next_action": null
+      },
+      {
+        "item_id": "3a610b58-00e9-4a9f-8250-dfde30075803",
+        "part_ids": [],
+        "text": "Prioritizes heat pump first and wants to defer PV (maybe next year or not at all). Wants a turnkey single-source solution including heat load calculation and subsidy handling without a separate energy consultant. Asked about keeping/integrating existing 1-year-old solar thermal collectors. Declined a second electricity meter to keep billing simple. Wants to consult his wife and children and compare with his neighbour's Bosch offer before deciding.",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#16",
+          "transcript-01#20",
+          "transcript-01#42",
+          "transcript-01#57",
+          "transcript-01#246",
+          "transcript-01#258",
+          "transcript-01#271"
+        ],
+        "reason": "Homeowner explicitly stated all of these preferences during the consultation.",
+        "next_action": null
+      },
+      {
+        "item_id": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+        "part_ids": [
+          "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#32",
+          "transcript-01#213",
+          "transcript-01#216",
+          "transcript-01#217",
+          "transcript-01#232"
+        ],
+        "reason": "Mr. Hoffmann and his wife have lived in the single-unit home since it was built around 1980 and he commissions renovations (roof, heating) as owner-occupier.",
+        "next_action": null
+      },
+      {
+        "item_id": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+        "part_ids": [
+          "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#190",
+          "transcript-01#191"
+        ],
+        "reason": "Homeowner confirmed scaffolding stood in the front garden and on the rear patio during last year's roof work with no issues.",
+        "next_action": null
+      },
+      {
+        "item_id": "c492d8da-7a50-4054-b0ee-6a3420847abf",
+        "part_ids": [],
+        "text": "Built around 1980; described as a mid-terrace house (conflicts with photo-01 showing a detached house). Three heated floors with underfloor heating throughout (~60 m2 ground floor, ~60 m2 upper floor, ~30 m2 usable partially finished attic with throttled UFH) plus unheated cellar. Two retired occupants. Solid masonry walls with 5 cm DIY exterior polystyrene insulation (early 1980s); solid stone party walls; concrete attic floor; original double-glazed plastic windows. Roof reported as newly insulated on rafters (16-18 cm) last year (conflicts with photo-02). Annual electricity consumption ~2,500 kWh (0.41 EUR/kWh); annual oil use ~900 L.",
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#32",
+          "transcript-01#87",
+          "transcript-01#108",
+          "transcript-01#132",
+          "transcript-01#138",
+          "transcript-01#185",
+          "transcript-01#199",
+          "transcript-01#201",
+          "transcript-01#208",
+          "transcript-01#211",
+          "transcript-01#213",
+          "transcript-01#217",
+          "transcript-01#219",
+          "transcript-01#221",
+          "transcript-01#223",
+          "transcript-01#225",
+          "photo-01",
+          "photo-02"
+        ],
+        "reason": "Summarizes all building specifications provided in the transcript and notes visual discrepancies in uploaded photos.",
+        "next_action": "Verify whether photo-01 and photo-02 belong to this property."
+      },
+      {
+        "item_id": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+        "part_ids": [],
+        "text": "35 degrees (verified from roofer's invoice; initially estimated as ~40 degrees)",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#187",
+          "transcript-01#284",
+          "transcript-01#285",
+          "transcript-01#286"
+        ],
+        "reason": "Homeowner initially guessed 40 degrees but later checked the roofer's invoice and corrected it to 35 degrees.",
+        "next_action": null
+      },
+      {
+        "item_id": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+        "part_ids": [],
+        "text": null,
+        "status": "conflict",
+        "confidence": 0.35,
+        "assertion_refs": [
+          "photo-02",
+          "transcript-01#32",
+          "transcript-01#184",
+          "transcript-01#189"
+        ],
+        "reason": "Photo-02 clearly shows aged, mossy, and cracked beaver tail (Biberschwanz) clay tiles, directly contradicting transcript-01#189 stating red clay pantiles and #32/#184 claiming the roof was newly redone last year.",
+        "next_action": "Confirm actual roof tile type on site and verify whether photo-02 belongs to this building."
+      },
+      {
+        "item_id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+        "part_ids": [
+          "d9a266f2-2f5e-451f-abf5-cf68bcb8cda5"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#116",
+          "transcript-01#119",
+          "transcript-01#121",
+          "photo-04",
+          "photo-05"
+        ],
+        "reason": "Consultant explicitly stated he cannot say whether the original ~1980 meter cabinet must be replaced and that an electrician needs to assess it.",
+        "next_action": "Have an electrician evaluate the meter cabinet after confirming which meter/cabinet belongs to this property (photo-04 vs photo-05 conflict)."
+      },
+      {
+        "item_id": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+        "part_ids": [],
+        "text": null,
+        "status": "conflict",
+        "confidence": 0.3,
+        "assertion_refs": [
+          "photo-03",
+          "video-01",
+          "transcript-01#26",
+          "transcript-01#40",
+          "transcript-01#46",
+          "transcript-01#47",
+          "transcript-01#82",
+          "transcript-01#83",
+          "transcript-01#142"
+        ],
+        "reason": "Transcript-01#26 and video-01 state hot water is supplied by a small electric instantaneous heater with no storage tank, whereas photo-03 shows a floor-standing hot water storage tank and transcript-01#40, #46-47, and #82-83 reference solar-thermal hot water, removing the existing hot water tank, and a timer-controlled hot water circulation pump (in addition to a small electric under-sink heater for the attic washbasin at #142).",
+        "next_action": "Verify on site whether a central hot water storage tank exists alongside the attic under-sink instantaneous heater."
+      },
+      {
+        "item_id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+        "part_ids": [
+          "1e25cf27-ece9-4fd2-9654-33b056c08c90"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#32",
+          "transcript-01#38",
+          "transcript-01#81",
+          "transcript-01#183"
+        ],
+        "reason": "Homeowner and consultant confirm three flat-plate solar thermal collectors and a renewed solar pump group were installed last year.",
+        "next_action": "Upload missing outside photo of the solar thermal collectors."
+      },
+      {
+        "item_id": "aeea755f-d220-41f8-9175-f22d35fbc349",
+        "part_ids": [],
+        "text": "Hot water circulation line with timer-controlled pump running mornings and evenings. Attic washbasin has a separate small electric under-sink instantaneous water heater due to long pipe run from the cellar. Three flat-plate solar thermal collectors (installed last year) provide summer hot water; integrating them into the new heat pump tank would cost ~2,000 EUR extra (consultant advises against it economically). Note: conflicting statements on whether a central storage tank is currently installed (claimed absent in transcript#26 and video-01, but visible in photo-03 and referenced in transcript#46-47).",
+        "status": "filled",
+        "confidence": 0.8,
+        "assertion_refs": [
+          "transcript-01#26",
+          "transcript-01#40",
+          "transcript-01#46",
+          "transcript-01#50",
+          "transcript-01#82",
+          "transcript-01#83",
+          "transcript-01#142",
+          "transcript-01#183",
+          "photo-03",
+          "video-01"
+        ],
+        "reason": "Captures all hot water system details discussed during the visit while documenting the storage tank contradiction.",
+        "next_action": "Clarify existing central hot water setup and confirm whether homeowner wants solar thermal integrated."
+      },
+      {
+        "item_id": "4de79312-09c1-4786-af04-56ff91d32a12",
+        "part_ids": [],
+        "text": "Lowest passage: beam on cellar stairs at 1.85 m clearance height. Narrowest passage: boiler room doorway at 0.71 m wide x 1.98 m high. Boiler room ceiling height: 2.15 m.",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#63",
+          "transcript-01#68",
+          "transcript-01#70",
+          "transcript-01#111"
+        ],
+        "reason": "Consultant directly measured the cellar stair beam height (1.85 m), boiler room door width/height (0.71 m x 1.98 m), and boiler room ceiling height (2.15 m).",
+        "next_action": null
+      },
+      {
+        "item_id": "f2efc498-c270-4a19-8943-9f390c5c98c6",
+        "part_ids": [],
+        "text": "Described as Viessmann Vitola 200 oil boiler (2005, 22 kW) with three 1,000 L plastic oil tanks in adjacent room requiring cleaning/disposal (conflicts with photo-03 and second clip of video-01 showing a wall-mounted gas boiler with yellow gas pipe). Existing ~10 cm cellar wall ventilation opening (needs ~20 cm opening; wall is ~30 cm concrete blocks plus ~5 cm exterior insulation). Past groundwater flooding in cellar (drainage and exterior pump shaft installed; indoor equipment must sit on a raised base); visible wall dampness/staining and worn pipe insulation in photo-03 and video-01. Cellar unheated (unused radiator), ceiling height 2.15 m. Solar pump group renewed last year.",
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#77",
+          "transcript-01#81",
+          "transcript-01#85",
+          "transcript-01#94",
+          "transcript-01#96",
+          "transcript-01#97",
+          "transcript-01#103",
+          "transcript-01#104",
+          "transcript-01#107",
+          "transcript-01#108",
+          "transcript-01#111",
+          "photo-03",
+          "video-01"
+        ],
+        "reason": "Documents all technical observations and risks in the boiler room from the transcript, video, and photo.",
+        "next_action": "Resolve boiler room discrepancy (oil boiler vs wall-mounted gas boiler) and verify core-drill path."
+      },
+      {
+        "item_id": "a2aa5384-bca5-49f5-8528-3055955fa440",
+        "part_ids": [
+          "4039a434-bbc9-4785-9ec3-6a8913f91df2"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#168",
+          "transcript-01#169",
+          "transcript-01#208"
+        ],
+        "reason": "Consultant measured 3.60 m from the planned outdoor unit location to the neighbour's kitchen window (and property is described as mid-terrace), which is under 5 m.",
+        "next_action": null
+      },
+      {
+        "item_id": "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+        "part_ids": [],
+        "text": "Planned outdoor unit location: front of house roughly under the kitchen window, keeping clear of water/electricity supply lines entering on the side and narrow area next to steps. Core hole to exit below kitchen window, slightly to the left. Exterior drainage shaft with pump is 1.10 m from planned unit location (R290 propane refrigerant requires >= 1.0 m safety clearance or shaft sealing). Distance to neighbour's kitchen window measured at 3.60 m. Concrete slab foundation with separate vibration-isolated footings required. Condensate to seep away under roof overhang (kept dry) or drain into existing drain. Preliminary sizing: 5.91 kW heat load (6 kW unit planned; possibly 8 kW after detailed calculation).",
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#146",
+          "transcript-01#148",
+          "transcript-01#152",
+          "transcript-01#155",
+          "transcript-01#156",
+          "transcript-01#160",
+          "transcript-01#163",
+          "transcript-01#169",
+          "transcript-01#173",
+          "transcript-01#175",
+          "transcript-01#176",
+          "transcript-01#226",
+          "transcript-01#228"
+        ],
+        "reason": "All outdoor siting, safety clearance, foundation, condensate, and sizing details were explicitly discussed and measured.",
+        "next_action": "Obtain missing outdoor unit location and outside wall penetration photos, and confirm R290 clearance and noise compliance."
+      },
+      {
+        "item_id": "04111cdb-40ae-4417-a193-33ded8e28e7d",
+        "part_ids": [],
+        "text": "11.02.1946",
+        "status": "filled",
+        "confidence": 0.99,
+        "assertion_refs": [
+          "transcript-01#253",
+          "transcript-01#254"
+        ],
+        "reason": "Homeowner stated his date of birth as 11 February 1946 and consultant confirmed it.",
+        "next_action": null
+      },
+      {
+        "item_id": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+        "part_ids": [
+          "38985898-169d-44b2-8b58-20e571e8765e"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#255",
+          "transcript-01#258",
+          "transcript-01#259"
+        ],
+        "reason": "Homeowner declined a separate heat pump meter required for Module 2, leaving Module 1 (flat annual discount on single meter) as the selected § 14a EnWG option.",
+        "next_action": null
+      },
+      {
+        "item_id": "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+        "part_ids": [
+          "a2bdbdd8-31aa-43d3-9d95-1c9412c535f2"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#259",
+          "transcript-01#260"
+        ],
+        "reason": "Consultant specified digital EEBUS connection to the control box (no relay) and homeowner agreed.",
+        "next_action": null
+      },
+      {
+        "item_id": "0c08e347-ba0f-481b-875a-622e45450818",
+        "part_ids": [
+          "92e943e4-8bda-4f45-8e41-292590318975"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#52",
+          "transcript-01#53",
+          "transcript-01#57"
+        ],
+        "reason": "Discussion confirms there is currently no PV or balcony solar system installed (only solar thermal collectors).",
+        "next_action": null
+      },
+      {
+        "item_id": "02312763-1094-45f4-89a8-7df62a843f2e",
+        "part_ids": [],
+        "text": "1ITR0057214869",
+        "status": "conflict",
+        "confidence": 0.4,
+        "assertion_refs": [
+          "transcript-01#126",
+          "photo-04",
+          "photo-05"
+        ],
+        "reason": "Transcript-01#126 gives meter number 1ITR0057214869 (reading 48,213 kWh, spinning disc), but photo-05 shows a Ferraris meter with no matching meter number and reading 27,519.4 kWh, while photo-04 shows a modern digital meter inside the cabinet.",
+        "next_action": "Obtain a clear photo of the actual meter showing both readable meter number and current 1.8.0 reading."
+      },
+      {
+        "item_id": "28e68255-1c6f-4cec-93a1-f13444060f26",
+        "part_ids": [],
+        "text": "Hallway by the stairs / cellar hallway",
+        "status": "filled",
+        "confidence": 0.85,
+        "assertion_refs": [
+          "transcript-01#113",
+          "transcript-01#254",
+          "photo-04"
+        ],
+        "reason": "Described as out in the hall by the stairs (#113) and cellar hallway (#254), consistent with the hallway cabinet near stairs shown in photo-04.",
+        "next_action": null
+      },
+      {
+        "item_id": "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+        "part_ids": [
+          "a26318e2-382e-40e9-a795-680e89ef7f04"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.85,
+        "assertion_refs": [
+          "transcript-01#208",
+          "transcript-01#232",
+          "photo-01"
+        ],
+        "reason": "Described as one residential unit in a mid-terrace house (single-family house is the closest applicable option; note photo-01 shows a detached single-family house).",
+        "next_action": null
+      },
+      {
+        "item_id": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+        "part_ids": [
+          "7a6cd366-e365-4625-8d57-0d5083ed54fd"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#128",
+          "transcript-01#129"
+        ],
+        "reason": "Homeowner confirmed there is only a single electricity meter in the house, so no meter merging is needed.",
+        "next_action": null
+      },
+      {
+        "item_id": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+        "part_ids": [],
+        "text": null,
+        "status": "conflict",
+        "confidence": 0.4,
+        "assertion_refs": [
+          "transcript-01#121",
+          "transcript-01#123",
+          "photo-04",
+          "photo-05"
+        ],
+        "reason": "Transcript-01#121-123 and photo-05 show/describe an old spinning-disc Ferraris meter requiring replacement by the grid operator, whereas photo-04 shows a modern digital meter already installed in the open cabinet.",
+        "next_action": "Verify which electricity meter is actually installed at the property to determine whether a meter change is required."
+      },
+      {
+        "item_id": "148134d0-069e-402e-8098-3799af32c279",
+        "part_ids": [],
+        "text": null,
+        "status": "needs_human",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "photo-01",
+          "photo-04",
+          "photo-05",
+          "photo-06"
+        ],
+        "reason": "Uploaded photos fail quality checks: photo-01 has severe sun glare, overexposure, blur, and a gloved finger obstructing the frame; photo-06 is obstructed by tarp-covered furniture; meter photos conflict and lack a readable meter number; several required angles/photos are missing.",
+        "next_action": "Retake blurry/obstructed photos and upload missing documentation."
+      },
+      {
+        "item_id": "6e3005da-1499-4a57-91de-79d6f15719b5",
+        "part_ids": [],
+        "text": "11.02.1946",
+        "status": "filled",
+        "confidence": 0.99,
+        "assertion_refs": [
+          "transcript-01#253",
+          "transcript-01#254"
+        ],
+        "reason": "Homeowner stated his date of birth as 11 February 1946 and consultant confirmed it.",
+        "next_action": null
+      },
+      {
+        "item_id": "493519fa-c6eb-463f-bc3b-1585317f8716",
+        "part_ids": [
+          "9e12a18f-4a87-439c-832d-68523f0de05f"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.9,
+        "assertion_refs": [
+          "transcript-01#255",
+          "transcript-01#258",
+          "transcript-01#259"
+        ],
+        "reason": "Homeowner rejected applying for a separate heat pump meter needed for Module 2, selecting Module 1 by keeping a single meter.",
+        "next_action": null
+      },
+      {
+        "item_id": "562091a5-de37-4c4a-93a9-500f85b53a52",
+        "part_ids": [
+          "73415cdb-b550-4a6c-b08d-eb00c9551c05"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#259",
+          "transcript-01#260"
+        ],
+        "reason": "Consultant confirmed digital EEBUS control box connection rather than relay contact.",
+        "next_action": null
+      },
+      {
+        "item_id": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+        "part_ids": [],
+        "text": "1ITR0057214869",
+        "status": "conflict",
+        "confidence": 0.4,
+        "assertion_refs": [
+          "transcript-01#126",
+          "photo-04",
+          "photo-05"
+        ],
+        "reason": "Transcript-01#126 states meter number 1ITR0057214869 (reading 48,213 kWh, spinning disc), which cannot be verified on photo-05 (Ferraris meter reading 27,519.4 kWh without readable meter number) and conflicts with photo-04 showing a digital meter.",
+        "next_action": "Upload a clear photo of the actual meter showing both readable meter number and current 1.8.0 reading."
+      },
+      {
+        "item_id": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+        "part_ids": [],
+        "text": "Hallway by the stairs / cellar hallway",
+        "status": "filled",
+        "confidence": 0.85,
+        "assertion_refs": [
+          "transcript-01#113",
+          "transcript-01#254",
+          "photo-04"
+        ],
+        "reason": "Meter cabinet is located in the hallway by the stairs / cellar hallway.",
+        "next_action": null
+      },
+      {
+        "item_id": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+        "part_ids": [
+          "5770760e-0531-43c7-93b8-356842e7e52e"
+        ],
+        "text": null,
+        "status": "filled",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "transcript-01#256",
+          "transcript-01#257",
+          "transcript-01#258",
+          "transcript-01#259"
+        ],
+        "reason": "Homeowner explicitly refused to apply for a second electricity meter for the heat pump.",
+        "next_action": null
+      },
+      {
+        "item_id": "025b3032-678d-4113-828c-ac733e37f1cf",
+        "part_ids": [],
+        "text": null,
+        "status": "needs_human",
+        "confidence": 0.95,
+        "assertion_refs": [
+          "photo-01",
+          "photo-04",
+          "photo-05",
+          "photo-06"
+        ],
+        "reason": "Photo documentation fails quality check criteria due to glare/blur/finger obstruction in photo-01, tarp obstruction in photo-06, conflicting meter photos without readable serial number, and missing required photos.",
+        "next_action": "Retake poor-quality photos and provide missing heat pump and meter documentation."
+      }
+    ],
+    "image_assignments": [
+      {
+        "item_id": "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+        "part_id": "806a352f-7026-44bc-9101-d8dc8f9bd449",
+        "source_ids": [
+          "photo-06"
+        ],
+        "reason": "Shows the rear wooden patio/terrace adjacent to the house wall where scaffolding could be placed, though currently obstructed by tarp-covered garden furniture and a large planter (front garden scaffolding area still missing)."
+      },
+      {
+        "item_id": "8386b490-4831-4fd2-b8b1-2b2029872d15",
+        "part_id": "a21f5534-2048-4635-9a47-4786677b58da",
+        "source_ids": [
+          "photo-02"
+        ],
+        "reason": "Close-up of roof tiles showing aged, mossy, and cracked beaver tail clay tiles (note conflict with transcript stating newly installed pantiles)."
+      },
+      {
+        "item_id": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+        "part_id": "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+        "source_ids": [
+          "photo-04"
+        ],
+        "reason": "Shows the open meter cabinet in the hallway (note conflict: displays a modern digital meter rather than the old Ferraris spinning-disc meter in photo-05 and transcript)."
+      },
+      {
+        "item_id": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+        "part_id": "a154952f-5a94-4b6b-b528-904b8e5683f7",
+        "source_ids": [
+          "photo-03"
+        ],
+        "reason": "Uploaded photo of a boiler room heating system showing a wall-mounted gas boiler and floor-standing hot water tank (note major conflict with Viessmann oil boiler in video-01 and transcript)."
+      },
+      {
+        "item_id": "2541a74d-d6fb-4c29-b866-1a159bdac688",
+        "part_id": "99f5a523-c637-4204-a0f9-2b7cf5a1cb3f",
+        "source_ids": [
+          "photo-05"
+        ],
+        "reason": "Close-up of a Ferraris electricity meter showing reading 27,519.4 kWh (note missing readable meter number and conflict with photo-04 digital meter and transcript reading 48,213 kWh)."
+      },
+      {
+        "item_id": "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+        "part_id": "c2cc9f8f-e808-45d9-aae5-762d7e284408",
+        "source_ids": [
+          "photo-05"
+        ],
+        "reason": "Close-up of a Ferraris electricity meter showing reading 27,519.4 kWh (note missing readable meter number and conflict with photo-04 digital meter and transcript reading 48,213 kWh)."
+      }
+    ],
+    "findings": [
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "Boiler room photo/video vs. oil heating documentation",
+        "title": "Existing heating system mismatch (gas boiler vs. Viessmann oil boiler)",
+        "detail": "Photo-03 and the second half of video-01 (00:11-00:19) depict a wall-mounted gas boiler with a yellow gas supply line and floor-standing hot water tank, directly contradicting the first half of video-01 (00:00-00:10) and transcript-01 (#24, #73, #77, #85) which show and describe a floor-standing Viessmann Vitola 200 oil boiler (2005, 22 kW) with oil tanks.",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "7715652d-e2de-475b-9653-781ce74620f3",
+          "f2efc498-c270-4a19-8943-9f390c5c98c6"
+        ],
+        "assertion_refs": [
+          "photo-03",
+          "video-01",
+          "transcript-01#24",
+          "transcript-01#77",
+          "transcript-01#85"
+        ],
+        "established": true,
+        "next_action": "Verify which boiler room actually belongs to Mr. Hoffmann's property and upload authentic photos of the current boiler, nameplate, and indoor unit location."
+      },
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "Instantaneous heater claim vs. storage tank evidence",
+        "title": "Conflicting hot water supply information (storage tank vs. instantaneous heater)",
+        "detail": "Transcript-01#26 and video-01 state hot water comes solely from a small electric instantaneous heater with no storage tank. However, photo-03 shows a floor-standing storage tank, and transcript-01#40, #46-47, and #82-83 discuss solar-thermal hot water, removing the existing hot water tank, and a timer-controlled hot water circulation pump (in addition to a small attic under-sink heater at #142).",
+        "item_ids": [
+          "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+          "aeea755f-d220-41f8-9175-f22d35fbc349"
+        ],
+        "assertion_refs": [
+          "photo-03",
+          "video-01",
+          "transcript-01#26",
+          "transcript-01#40",
+          "transcript-01#46",
+          "transcript-01#82",
+          "transcript-01#142"
+        ],
+        "established": true,
+        "next_action": "Confirm on site whether a central hot water storage tank is installed and how it connects to the solar thermal system and circulation line."
+      },
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "Digital meter photo vs. Ferraris meter photo vs. transcript reading",
+        "title": "Three-way conflict on electricity meter type, reading, and number",
+        "detail": "Photo-04 shows a modern digital electricity meter inside the open hallway cabinet, photo-05 shows an old black Ferraris spinning-disc meter (with porcelain fuses) reading 27,519.4 kWh and no readable meter number, and transcript-01#121-126 describes a spinning-disc meter with number 1ITR0057214869 and reading 48,213 kWh. This also leaves unclear whether a meter swap is required.",
+        "item_ids": [
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "02312763-1094-45f4-89a8-7df62a843f2e",
+          "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+          "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+          "2541a74d-d6fb-4c29-b866-1a159bdac688",
+          "8725cdfd-dd2a-4a6f-8de6-a927291132ab"
+        ],
+        "assertion_refs": [
+          "photo-04",
+          "photo-05",
+          "transcript-01#121",
+          "transcript-01#126"
+        ],
+        "established": true,
+        "next_action": "Verify which meter cabinet and electricity meter belong to this property and take a single clear close-up showing both meter number and 1.8.0 reading."
+      },
+      {
+        "kind": "conflict",
+        "severity": "high",
+        "trigger": "Roof tile close-up vs. transcript roof description",
+        "title": "Roof tile type and roof age mismatch",
+        "detail": "Photo-02 shows old, weathered, mossy, and cracked beaver tail clay tiles, directly contradicting transcript-01#32, #184-185, and #189 which claim the roof was newly redone last year with red clay pantiles.",
+        "item_ids": [
+          "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+          "8386b490-4831-4fd2-b8b1-2b2029872d15",
+          "c492d8da-7a50-4054-b0ee-6a3420847abf"
+        ],
+        "assertion_refs": [
+          "photo-02",
+          "transcript-01#32",
+          "transcript-01#184",
+          "transcript-01#189"
+        ],
+        "established": true,
+        "next_action": "Confirm whether photo-02 was taken at this house and verify the actual roof tile type and condition."
+      },
+      {
+        "kind": "conflict",
+        "severity": "medium",
+        "trigger": "Exterior house photo vs. mid-terrace description",
+        "title": "Building type mismatch (detached house photo vs. mid-terrace transcript)",
+        "detail": "Photo-01 depicts a detached single-family house with an overhead power mast on the roof, contradicting transcript-01#208 stating this is a mid-terrace house flanked by two neighbours. Combined with the boiler, meter, and roof mismatches, uploaded media appear partially mixed up from different properties.",
+        "item_ids": [
+          "c492d8da-7a50-4054-b0ee-6a3420847abf",
+          "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11"
+        ],
+        "assertion_refs": [
+          "photo-01",
+          "transcript-01#208"
+        ],
+        "established": true,
+        "next_action": "Audit all uploaded photos and video clips to ensure only media from Mr. Hoffmann's address are attached to this project."
+      },
+      {
+        "kind": "risk",
+        "severity": "high",
+        "trigger": "Cracked roof tiles visible in close-up",
+        "title": "Broken and cracked roof tiles with moss buildup",
+        "detail": "Photo-02 shows multiple cracked and broken beaver tail tiles in the middle of the roof slope along with widespread moss growth. If this photo belongs to the subject property, it poses a leak risk and requires roof repair before any PV mounting.",
+        "item_ids": [
+          "8386b490-4831-4fd2-b8b1-2b2029872d15",
+          "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b"
+        ],
+        "assertion_refs": [
+          "photo-02"
+        ],
+        "established": true,
+        "next_action": "Inspect roof integrity and replace damaged tiles if photo-02 is from this building."
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "trigger": "Groundwater history and cellar dampness",
+        "title": "Cellar groundwater flooding history and damp walls",
+        "detail": "Homeowner reported previous groundwater flooding in the cellar (now mitigated by perimeter drainage and an exterior pump shaft). Photo-03 and video-01 show visibly damp/stained cellar walls and degraded pipe insulation.",
+        "item_ids": [
+          "f2efc498-c270-4a19-8943-9f390c5c98c6",
+          "7715652d-e2de-475b-9653-781ce74620f3"
+        ],
+        "assertion_refs": [
+          "transcript-01#104",
+          "transcript-01#106",
+          "transcript-01#107",
+          "photo-03",
+          "video-01"
+        ],
+        "established": true,
+        "next_action": "Plan a raised plinth/base for the indoor unit and storage tanks, and waterproof the new ~20 cm cellar wall penetration against pressing groundwater."
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "trigger": "R290 propane clearance and neighbour distance",
+        "title": "Tight R290 clearance to drainage shaft and 3.60 m distance to neighbour's window",
+        "detail": "The planned R290 (propane) outdoor heat pump stands 1.10 m from an exterior drainage shaft with a pump (just above the 1.0 m safety zone requirement) and only 3.60 m from the neighbour's kitchen window.",
+        "item_ids": [
+          "a2aa5384-bca5-49f5-8528-3055955fa440",
+          "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+          "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9"
+        ],
+        "assertion_refs": [
+          "transcript-01#156",
+          "transcript-01#160",
+          "transcript-01#163",
+          "transcript-01#169"
+        ],
+        "established": true,
+        "next_action": "Verify exact R290 protection zone relative to the drainage shaft (seal shaft if needed) and run a TA Laerm acoustic calculation for the neighbour's window at 3.60 m."
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "trigger": "Narrow boiler room doorway and low stair beam",
+        "title": "Tight transport clearances to boiler room and uncertain meter cabinet compliance",
+        "detail": "Access to the boiler room passes under a 1.85 m cellar stair beam and through a 0.71 m wide x 1.98 m high doorway (boiler room ceiling 2.15 m). Additionally, the original ~1980 meter cabinet may require replacement to meet current grid-operator TAB standards for a heat pump.",
+        "item_ids": [
+          "4de79312-09c1-4786-af04-56ff91d32a12",
+          "9e18fc3f-02f8-4064-bc94-9179ee9393de"
+        ],
+        "assertion_refs": [
+          "transcript-01#63",
+          "transcript-01#68",
+          "transcript-01#111",
+          "transcript-01#119"
+        ],
+        "established": true,
+        "next_action": "Verify planned buffer/hot-water tank dimensions against the 71 cm doorway and 185 cm headroom, and have an electrician assess the meter cabinet."
+      },
+      {
+        "kind": "quality",
+        "severity": "high",
+        "trigger": "Blurry, sun-flared, finger-obstructed photo-01 and cluttered photo-06",
+        "title": "Poor photo quality on exterior and patio images",
+        "detail": "Photo-01 is severely out of focus, overexposed with heavy sun flare across the roof, and obstructed by a gloved finger in the upper-left corner. Photo-06 shows a patio cluttered with tarp-covered garden furniture and a large planter blocking the wall.",
+        "item_ids": [
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+          "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+          "148134d0-069e-402e-8098-3799af32c279",
+          "025b3032-678d-4113-828c-ac733e37f1cf"
+        ],
+        "assertion_refs": [
+          "photo-01",
+          "photo-06"
+        ],
+        "established": true,
+        "next_action": "Retake clear, unobstructed exterior and roof photos without glare or fingers in frame."
+      },
+      {
+        "kind": "missing",
+        "severity": "high",
+        "trigger": "Required checklist photos absent from uploads",
+        "title": "Multiple required site and registration photos missing",
+        "detail": "The following required or transcript-referenced photos are missing from the upload set: heating system nameplate (referenced in transcript#75), indoor unit location still photo (only shown in video-01), wall penetration inside (#101), outdoor heat pump location at front under kitchen window (#151), wall penetration outside (#152), solar thermal collectors outside view (#181), service connection box (#130), clear roof surface photos, front scaffolding area, and a readable meter 1.8.0 photo with meter number.",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "7715652d-e2de-475b-9653-781ce74620f3",
+          "409f7ad8-414c-4014-9461-a28450eae8d7",
+          "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+          "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+          "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+          "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+          "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+          "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+          "2541a74d-d6fb-4c29-b866-1a159bdac688",
+          "8725cdfd-dd2a-4a6f-8de6-a927291132ab"
+        ],
+        "assertion_refs": [
+          "transcript-01#75",
+          "transcript-01#101",
+          "transcript-01#130",
+          "transcript-01#151",
+          "transcript-01#152",
+          "transcript-01#181"
+        ],
+        "established": true,
+        "next_action": "Upload all missing photos from the site visit or capture them during the follow-up visit on Monday."
+      },
+      {
+        "kind": "missing",
+        "severity": "info",
+        "trigger": "Customer postponed signing registration documents",
+        "title": "Grid registration power of attorney pending customer decision",
+        "detail": "The customer declined to sign the power of attorney (including bank details) during the initial visit and wants to review the offer with his wife and children before Monday.",
+        "item_ids": [
+          "c53e0089-f574-4d16-87e6-12e4046ac946",
+          "ddae4772-80e2-452f-b0a7-d32d8fc084e9"
+        ],
+        "assertion_refs": [
+          "transcript-01#261",
+          "transcript-01#262",
+          "transcript-01#271"
+        ],
+        "established": true,
+        "next_action": "Collect signed power of attorney with IBAN/BIC once the customer confirms the order."
+      }
+    ],
+    "clarifications": [
+      {
+        "kind": "confirm_observation",
+        "question": "Several uploaded photos appear to contradict the transcript and video: photo-01 shows a detached house (vs. mid-terrace), photo-02 shows old cracked beaver tail tiles (vs. new pantiles), photo-03 shows a wall-mounted gas boiler and tank (vs. Viessmann oil boiler), and photo-04 shows a digital meter (vs. Ferraris spinning-disc meter in photo-05 and transcript). Please verify which photos belong to Mr. Hoffmann's property and remove any misfiled media.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+          "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "8d990f28-3dc4-43fc-9476-e34b06c5bb4f"
+        ]
+      },
+      {
+        "kind": "multiple_choice",
+        "question": "How is domestic hot water currently supplied in the house? (The transcript and video mention both 'no storage tank / small electric instantaneous heater' and 'solar thermal hot water / existing hot water tank with circulation pump', plus an under-sink heater in the attic.)",
+        "options": [
+          "Central hot water storage tank (heated by boiler and/or solar thermal)",
+          "Instantaneous electric water heater(s) only",
+          "Both central hot water storage tank and separate electric under-sink heater in the attic"
+        ],
+        "target_role": "homeowner",
+        "item_ids": [
+          "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+          "aeea755f-d220-41f8-9175-f22d35fbc349"
+        ]
+      },
+      {
+        "kind": "request_photo",
+        "question": "Please upload the missing heat pump technical feasibility photos: (1) Viessmann boiler nameplate, (2) confirmed indoor unit wall location, (3) inside wall penetration, (4) outdoor unit location at the front under the kitchen window showing the drainage shaft, (5) outside wall penetration, and (6) outside view of the 3 solar thermal collectors.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+          "7715652d-e2de-475b-9653-781ce74620f3",
+          "409f7ad8-414c-4014-9461-a28450eae8d7",
+          "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+          "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+          "4a8e978c-35ba-49ef-b311-dc0b423a03d7"
+        ]
+      },
+      {
+        "kind": "request_photo",
+        "question": "Please upload a clear, glare-free photo of the property's actual electricity meter showing both the readable meter number and current 1.8.0 reading, plus a photo of the closed service connection box (HAK).",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "2541a74d-d6fb-4c29-b866-1a159bdac688",
+          "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+          "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+          "8d990f28-3dc4-43fc-9476-e34b06c5bb4f"
+        ]
+      },
+      {
+        "kind": "professional_review",
+        "question": "Please have an electrician review the existing ~1980 meter cabinet (once the correct cabinet photo is confirmed) to determine whether a meter cabinet replacement and/or meter swap is required for the heat pump installation.",
+        "options": [],
+        "target_role": "professional",
+        "item_ids": [
+          "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+          "c72e7218-9c14-4299-84a9-f85a80aee8dc"
+        ]
+      }
+    ],
+    "examined_item_ids": [
+      "6c27d96c-a094-4a04-a792-66b929c22029",
+      "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+      "9e6950c6-70b7-4121-acb7-f4a348826585",
+      "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+      "3a610b58-00e9-4a9f-8250-dfde30075803",
+      "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+      "f2e029d6-2700-460b-b79b-1c1789c52e39",
+      "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+      "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+      "c492d8da-7a50-4054-b0ee-6a3420847abf",
+      "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+      "faf31360-166e-49e0-b2e1-0448c2138fc5",
+      "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+      "8386b490-4831-4fd2-b8b1-2b2029872d15",
+      "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+      "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+      "adf45a2f-3f33-4c4f-a737-c1ea25e40034",
+      "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+      "1de0a7b5-efbc-484b-8b99-b7894753754a",
+      "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+      "aeea755f-d220-41f8-9175-f22d35fbc349",
+      "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+      "4de79312-09c1-4786-af04-56ff91d32a12",
+      "7715652d-e2de-475b-9653-781ce74620f3",
+      "409f7ad8-414c-4014-9461-a28450eae8d7",
+      "f2efc498-c270-4a19-8943-9f390c5c98c6",
+      "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+      "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+      "a2aa5384-bca5-49f5-8528-3055955fa440",
+      "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+      "04111cdb-40ae-4417-a193-33ded8e28e7d",
+      "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+      "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+      "0c08e347-ba0f-481b-875a-622e45450818",
+      "f730f804-c238-4e42-aa2e-a58745297225",
+      "02312763-1094-45f4-89a8-7df62a843f2e",
+      "28e68255-1c6f-4cec-93a1-f13444060f26",
+      "4e92c68d-178d-421d-bfe0-e730784e6feb",
+      "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+      "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+      "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+      "2541a74d-d6fb-4c29-b866-1a159bdac688",
+      "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+      "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+      "c53e0089-f574-4d16-87e6-12e4046ac946",
+      "148134d0-069e-402e-8098-3799af32c279",
+      "6e3005da-1499-4a57-91de-79d6f15719b5",
+      "493519fa-c6eb-463f-bc3b-1585317f8716",
+      "562091a5-de37-4c4a-93a9-500f85b53a52",
+      "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+      "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+      "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+      "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+      "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+      "025b3032-678d-4113-828c-ac733e37f1cf"
+    ]
+  }
+}

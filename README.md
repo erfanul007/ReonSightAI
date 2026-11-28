@@ -1,0 +1,81 @@
+# ReonSight AI
+
+ReonSight AI is a site-visit copilot for renewable-energy installers, built for the Reonic challenge. It works
+from what a consultant brings back from a home visit: unsorted photos, a short walkthrough video and the meeting
+transcript. From these it fills the installer's checklist, using the checklist's own item and option IDs. Every
+answer cites the photo, video second or transcript line it rests on. The copilot also flags what is missing,
+contradictory or risky, such as a suspected asbestos roof or a meter cabinet that likely needs replacing. A
+professional stays in charge: they accept, correct or reject answers, invite the homeowner to send a missing
+photo, and approve a handover that cannot hide unresolved critical issues.
+
+Product and design: [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[Agent workflows](docs/AGENT_WORKFLOWS.md) · [Testing](docs/TESTING.md) · [UI/UX](docs/UI_UX.md) ·
+[Decisions](docs/decisions.md)
+
+## Run it
+
+You need Docker, [uv](https://docs.astral.sh/uv/), ffmpeg and a Gemini API key. Python 3.14 is installed by uv.
+
+```bash
+cp .env.example .env            # set GEMINI_API_KEY, AI_DEFAULT_MODEL, AUTH_SECRET, SEED_PASSWORD
+docker compose up -d postgres   # the only container
+make migrate seed               # schema + two demo professionals + a demo site with the Reonic checklist
+make dev                        # API on http://localhost:8000 (OpenAPI at /docs)
+```
+
+To check that everything works, run `make gate`. It runs Ruff, then pytest against the Compose PostgreSQL with a
+scripted fake model, then the frontend checks once `frontend/` exists. It never calls a paid API. Live tests
+are opt-in: `RUN_LIVE_TESTS=1 uv run --project backend pytest -m live`.
+
+**Frontend.** The frontend is a separate React app. Its API contract is
+[`backend/openapi.json`](backend/openapi.json); a gate test fails if the code drifts from it. In development
+Vite proxies `/api`. For the demo, FastAPI serves the built app (`frontend/dist`) from the same port.
+
+## How it works
+
+```text
+upload ─▶ extract (one Gemini call per photo, per 50 transcript segments, per clip; ffmpeg keyframes)
+       ─▶ resolve entities per house area (evidence-backed site graph)
+       ─▶ plan scope ─▶ analyse per checklist segment ─▶ code validation ─▶ Skeptic review
+       ─▶ publish in one revision-checked transaction ─▶ live events over SSE
+```
+
+- **Proposals and publishing.** The model only proposes. Code checks option IDs, cardinality, attachment types,
+  citations and exact quotes. A separate Skeptic call judges each proposal against the original evidence. Only
+  supported proposals are published as `filled`; everything else is published as `missing`, `conflict` or
+  `needs_human`, with a reason and a next step.
+- **Human decisions.** A professional's correction is never overwritten. When new contradicting evidence
+  arrives, the item is reopened for review. A homeowner's input stays a report until a professional accepts it.
+- **Incremental runs.** A correction or new evidence re-analyses only the checklist segments it touches. Every
+  other answer stays byte-identical, and nothing is called for it (D22).
+- **Readiness.** Findings for suspected asbestos, meter cabinet replacement and an unknown main fuse block a
+  handover. Approval clears nothing and certifies nothing.
+
+## Evaluation
+
+The three test visits in `evaluation/fixtures/` are built from the provided dataset. V1 is a clear house. V2 is
+high risk: suspected asbestos roof and an old meter cabinet. V3 has conflicts and gaps. Their ground truth was
+written and approved before any scored run.
+
+```bash
+uv run --project backend python evaluation/runner.py --visit V1 --variant C   # full pipeline, live model
+uv run --project backend python evaluation/runner.py --visit V1 --variant A   # one-pass baseline
+uv run --project backend python evaluation/scorer.py evaluation/reports/<report>.json
+```
+
+Results, with their denominators and failures, are in [docs/evaluation.md](docs/evaluation.md).
+
+## Limitations, stated plainly
+
+- **Test data.** The three test visits are fictional prototype evidence, not production accuracy. The photos are
+  the challenge's AI-generated images.
+- **Test clips.** The walkthrough clips are not real footage. Neither available API key offers video
+  generation, so each clip is built with ffmpeg from dataset photos, with slow pans and zooms and narration
+  from macOS `say` (D25). Real handheld motion, blur and ambient sound are untested.
+- **Domain rules.** The domain triggers (asbestos, meter cabinet, main fuse) are conservative heuristics that
+  still need validation by a Reonic expert. The copilot never certifies safety, compliance or hazardous
+  material.
+- **Latency.** gemini-4-neon needs about 20 s per photo and about 60 s per 50 transcript segments. A full visit
+  takes minutes; progress streams live.
+- **Access model.** Single-process app with seeded professional accounts and invite links for homeowners. This
+  is not a production identity or security setup.

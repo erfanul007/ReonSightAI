@@ -1,0 +1,1940 @@
+{
+  "visit": "V1",
+  "variant": "C",
+  "site_id": "01a22359-38b4-76ef-bece-f657471da3b0",
+  "run_status": "completed",
+  "error": null,
+  "model": "gemini-4-neon",
+  "model_calls": 8,
+  "seconds": 163.5,
+  "prompt_versions": {
+    "video": "video@1",
+    "vision": "vision@1",
+    "planner": "planner@1",
+    "baseline": "baseline@1",
+    "checklist": "checklist@2",
+    "transcript": "transcript@1",
+    "entity_resolution": "entity_resolution@1"
+  },
+  "commit": "7e4dfda",
+  "fixture_version": "3",
+  "keyframes": {
+    "video-01@8s": "01a2235c-c2b6-701f-9668-c137d7b4e8e4",
+    "video-01@17s": "01a2235c-c317-74db-a9af-e5ffaa2f1db2"
+  },
+  "evidence_sources": {
+    "01a22359-391a-77bc-a9cd-4aedfb91ac2d": "photo-05",
+    "01a22359-3941-72aa-8828-11ff59731c4a": "transcript-01",
+    "01a22359-38fc-77a4-accd-72e9cc8f454f": "photo-03",
+    "01a2235c-c2b6-701f-9668-c137d7b4e8e4": "video-01@8s",
+    "01a2235c-c317-74db-a9af-e5ffaa2f1db2": "video-01@17s",
+    "01a22359-38db-729f-9644-05b6ac6d286c": "photo-01",
+    "01a22359-38ec-764c-a942-eed5479c97e1": "photo-02",
+    "01a22359-398e-76f0-8c08-307717aedbc7": "video-01",
+    "01a22359-3939-7521-89a8-c0f6a09dd0e5": "photo-07",
+    "01a22359-390b-773e-9e93-3bcf0353b4a9": "photo-04",
+    "01a22359-392a-75db-96c5-0c27a20e8388": "photo-06"
+  },
+  "reference_integrity": {
+    "resolvable": 92,
+    "total": 92
+  },
+  "answers": {
+    "02312763-1094-45f4-89a8-7df62a843f2e": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No meter number is present in site knowledge, and existing meter photos (photo-01, photo-04) have unreadable labels due to blur, glare, and cropping.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "025b3032-678d-4113-828c-ac733e37f1cf": {
+      "status": "needs_human",
+      "value": null,
+      "confidence": 0.5,
+      "source_kind": null,
+      "reason": "Documented image quality issues prevent certifying the photo quality checks: photo-04 has glare and unreadable labels, photo-01 and photo-06 are blurry and cut off, photo-03 and photo-05 are cut off, and photo-03 and photo-07 have unreadable labels.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "04111cdb-40ae-4417-a193-33ded8e28e7d": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge provides the customer's date of birth.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "05b94107-b12a-45c5-9682-a538d7f8a6e4": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "0c08e347-ba0f-481b-875a-622e45450818": {
+      "status": "needs_human",
+      "value": null,
+      "confidence": 0.2,
+      "source_kind": "visual_observation",
+      "reason": "Image evidence for photo-02 lists an existing PV system and solar thermal panels as visible subjects, whereas site knowledge assertions for photo-02 (a1, a26-a31) do not confirm any PV system on the subject building's roof; it is ambiguous whether the visible panels belong to the subject building or a neighbouring roof.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "148134d0-069e-402e-8098-3799af32c279": {
+      "status": "needs_human",
+      "value": null,
+      "confidence": 0.2,
+      "source_kind": null,
+      "reason": "Existing electrical and meter photos have documented quality issues: glare and unreadable labels on photo-04, blur, subject cut off, and unreadable labels on photo-01, and unreadable labels on photo-07; required photos (readable meter readings, closed service connection box, power of attorney) are also incomplete.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "1aa2942f-cf3c-4dbc-bd41-354d75390a11": {
+      "status": "needs_human",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "842e9534-7f80-452a-b4af-4f8159b44e9a": [
+            "01a22359-38ec-764c-a942-eed5479c97e1"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "photo-02 shows the main street-facing cross-gabled roof surface, covering, and roof features (a26-a31). Additional photos of the other roof slopes are still needed. Skeptic: photo-02 shows the street-facing pitched roof slope and front cross-gable edges while omitting the rear and other roof slopes, supporting the missing status for full roof documentation. However, neither photo-02 nor any other provided source indicates whether this street-facing slope is designated as a roof surface to cover rather than not to cover.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0": {
+      "status": "missing",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "a154952f-5a94-4b6b-b528-904b8e5683f7": [
+            "01a2235c-c2b6-701f-9668-c137d7b4e8e4"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Keyframe video-01@8s shows the existing wall-mounted boiler, floor-standing cylindrical tank, red expansion vessel, yellow pipe, and boiler room pipework (a16). Skeptic: Keyframe video-01@8s shows the existing heating system (wall-mounted boiler, red expansion vessel, pipework, and floor-standing hot water tank, identified in video-01 @5s), while all boiler labels are unreadable and no nameplate photo is provided. Filling the current heating system slot and marking status as missing due to the absent nameplate photo is supported.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@8s",
+          "evidence_id": "01a2235c-c2b6-701f-9668-c137d7b4e8e4"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "1de0a7b5-efbc-484b-8b99-b7894753754a": {
+      "status": "needs_human",
+      "value": null,
+      "confidence": 0.4,
+      "source_kind": "visual_observation",
+      "reason": "Visual observation a1 states that no solar thermal system is visible on the shown roof surfaces in photo-02, which does not verify all roof planes of the building. Furthermore, photo-02 lists existing solar thermal among detected subjects, leaving an unresolved ambiguity.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "2541a74d-d6fb-4c29-b866-1a159bdac688": {
+      "status": "needs_human",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "99f5a523-c637-4204-a0f9-2b7cf5a1cb3f": [
+            "01a22359-390b-773e-9e93-3bcf0353b4a9",
+            "01a22359-38db-729f-9644-05b6ac6d286c"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "photo-04 shows an electricity meter with its display and nameplate and photo-01 shows an electricity meter, though both have quality issues (glare, blur, cut-off framing, unreadable labels) and require a clear retake showing the readable meter number and 1.8.0 reading. Skeptic: Photo-01 shows a close-up of a Ferraris electricity meter with a clearly readable kWh reading (27519.4), but no meter serial number is visible in the frame. Photo-04 shows an open meter cabinet from a distance where both the meter reading and meter number are unreadable, so the full requirement for a readable meter number and reading is not met.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22359-38db-729f-9644-05b6ac6d286c"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-04",
+          "evidence_id": "01a22359-390b-773e-9e93-3bcf0353b4a9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "28e68255-1c6f-4cec-93a1-f13444060f26": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge specifies the location of the electricity meter(s).",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "3a610b58-00e9-4a9f-8250-dfde30075803": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertions are provided to verify and record other customer wishes. Although the visit plan notes possible wishes such as a 10 kWh battery with backup/island mode, keeping the gas cooker connection, and uncertainty regarding future EV charging, no verified assertions are present in site knowledge.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "3f99f655-a4fe-4fc8-87d0-411c9d5083c7": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the provided site knowledge confirms whether a new electricity meter needs to be applied for.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "409f7ad8-414c-4014-9461-a28450eae8d7": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "493519fa-c6eb-463f-bc3b-1585317f8716": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the provided site knowledge confirms whether § 14a EnWG Module 1 or Module 2 has been selected.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "4a8e978c-35ba-49ef-b311-dc0b423a03d7": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "4de79312-09c1-4786-af04-56ff91d32a12": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No measurements of the narrowest or lowest passage (doorways, stairs, corridors, or boiler room ceiling height) along the route to the boiler room are documented in the site knowledge.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "4e92c68d-178d-421d-bfe0-e730784e6feb": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertion confirms meter merging or records meter numbers, and meter labels in photo-01 and photo-04 are unreadable.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "562091a5-de37-4c4a-93a9-500f85b53a52": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the provided site knowledge specifies whether the connection to the control box will use EEBUS (digital) or a relay contact.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "56a5c6e3-8b48-4181-9015-1ba7b54b6282": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the provided site knowledge establishes the exact location of the electricity meter(s) in the building.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge specifies whether Module 1 or Module 2 under § 14a EnWG is selected.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "5dd345d5-89fc-4db5-a60c-31599a7fdf5c": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "401c890e-5d90-461d-98ee-d9b7073abbb9": [
+            "01a22359-38fc-77a4-accd-72e9cc8f454f"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Shows the exterior wall below the basement window with a hand-drawn white '+' marking above the light-well grate and an existing circular wall penetration to the right. Skeptic: Photo-03 shows an exterior plastered wall with a white hand-drawn '+' mark below a basement window and an existing circular wall penetration with passing pipe and cable to the right, matching the exterior wall penetration image slot.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "6c27d96c-a094-4a04-a792-66b929c22029": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertions are provided regarding the customer's desired PV system size in kWp.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "6e3005da-1499-4a57-91de-79d6f15719b5": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the provided site knowledge states the customer's date of birth.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "7715652d-e2de-475b-9653-781ce74620f3": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "8386b490-4831-4fd2-b8b1-2b2029872d15": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "a21f5534-2048-4635-9a47-4786677b58da": [
+            "01a22359-392a-75db-96c5-0c27a20e8388"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "photo-06 shows a close-up view of the profiled wavy interlocking roof tiles along the pitched roof eaves (a32-a34), though with blur and cropping. Skeptic: photo-06 is a close-up photograph taken from a ladder at the eaves showing multiple courses of weathered grey-brown interlocking roof tiles clearly in focus in the foreground, supporting the filled roof tile photo slot.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "8725cdfd-dd2a-4a6f-8de6-a927291132ab": {
+      "status": "conflict",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "c2cc9f8f-e808-45d9-aae5-762d7e284408": [
+            "01a22359-390b-773e-9e93-3bcf0353b4a9"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Visual evidence shows photo-04 captures the electricity meter display and nameplate, though glare makes the labels unreadable so a clear retake is still required. Skeptic: Photo-04 shows an open metal meter cabinet on a white brick wall containing an old black electromechanical meter next to four white ceramic screw-in fuses on a brown mounting plate; the meter registers and meter number on the faceplate are blurry and unreadable, and no 1.8.0 digital readout is visible. This contradicts the claim that photo-04 provides a readable meter 1.8.0 number and reading.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-04",
+          "evidence_id": "01a22359-390b-773e-9e93-3bcf0353b4a9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "8d990f28-3dc4-43fc-9476-e34b06c5bb4f": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion records the electricity meter number, and the meter photos (photo-01, photo-04) have unreadable labels due to blur and glare.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "95a7efc3-2acd-4307-a42a-d973f618f6bc": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "a26318e2-382e-40e9-a795-680e89ef7f04"
+      },
+      "confidence": 0.95,
+      "source_kind": "visual_observation",
+      "reason": "The subject building is reported as a detached house (a21) currently used as a single-family house (a24) after conversion from three former flats into one house (a23), consistent with visual observation of a detached residential building (a1). Skeptic: Photo-02 shows a detached residential house with one visible front entrance, and transcript-01 (#78, #143, #145) confirms it is a detached house that was historically three flats but was converted into one house occupied only by the current residents.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Okay. Detached house.",
+            "segment": 78
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "It used to be three flats. When we bought it we turned it into one house.",
+            "segment": 143
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Yes. Just us.",
+            "segment": 145
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "9b1143a1-f60c-4c6a-8344-c20a9f6817ee": {
+      "status": "needs_human",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5": [
+            "01a22359-390b-773e-9e93-3bcf0353b4a9",
+            "01a22359-38db-729f-9644-05b6ac6d286c"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "photo-04 shows the open meter cabinet enclosure, mounting board, electricity meter, fuses, free meter space, and wiring; photo-01 shows a closer view of the electricity meter, meter mounting plate, electrical wiring, and screw-in fuses. Skeptic: Visual observation: photo-04 clearly shows an open grey metal meter cabinet on a brick wall with the door open, revealing an analog meter on a brown board, four ceramic fuses in a 2x2 grid, and internal wiring. photo-01 is a tight close-up of an old Ferraris analog meter (27519.4 kWh) on a metal plate beside three vertical ceramic fuses; it does not show the cabinet door or overall enclosure and shows a different meter and fuse layout than photo-04. Thus photo-04 supports the 'Open meter cabinet' slot, while photo-01 only partially fits and may depict a different assembly.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22359-38db-729f-9644-05b6ac6d286c"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-04",
+          "evidence_id": "01a22359-390b-773e-9e93-3bcf0353b4a9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "9e18fc3f-02f8-4064-bc94-9179ee9393de": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": "d9a266f2-2f5e-451f-abf5-cf68bcb8cda5"
+      },
+      "confidence": 0.5,
+      "source_kind": null,
+      "reason": "Visual observation in photo-01 shows screw-in fuses on the meter mounting plate, indicating meter cabinet replacement is likely, while photo-04 shows the meter cabinet interior with glare and unreadable labels and site knowledge contains no supporting assertions. Selected Not sure for specialist confirmation. Skeptic: Visual observation: photo-04 shows an older open grey metal meter cabinet with an analog meter on a brown board, four screw-in ceramic fuses, and loose wiring; photo-01 shows a close-up of an old Ferraris analog meter (27519.4 kWh) and three vertical ceramic fuses. Although the equipment looks outdated, deciding whether meter cabinet replacement is required depends on electrical and grid-operator compliance standards and requires a qualified electrician; p1 also cites no evidence and proposes 'Not sure' (needs_human).",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "9e6950c6-70b7-4121-acb7-f4a348826585": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertions are provided regarding the desired timeline for carrying out the PV project.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "a2aa5384-bca5-49f5-8528-3055955fa440": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.2,
+      "source_kind": "visual_observation",
+      "reason": "Visual observations from photo-05 show an adjacent neighbouring building directly behind the wooden boundary fence across the side lawn and another two-story house in the background near the staked-out candidate location, but no measured distance in metres is provided and the outdoor unit location is only inferred.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "1d850399-40ad-4972-ac1e-cdada9ff973c": [
+            "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Shows the four wooden stakes marking a candidate outdoor heat pump footprint on the level side-corridor lawn next to the building corner, along with surrounding walls, boundary fence, and neighbouring buildings. Skeptic: Photo-05 shows a staked rectangular footprint on a grass lawn next to a house corner wall together with the surrounding side corridor, fence, and neighbouring houses, matching the outdoor location and surroundings image slot.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "adf45a2f-3f33-4c4f-a737-c1ea25e40034": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No meter cabinet number is available in site knowledge, and labels and nameplates in photo-01 and photo-04 are unreadable due to blur, glare, and cut-off framing.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "aeea755f-d220-41f8-9175-f22d35fbc349": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "Site knowledge contains no assertions describing additional domestic hot water supply details such as tank volume, condition, circulation pump, or decentralized water heaters.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "b3d365c5-3e1b-44f1-a790-d3f8cb089a81": {
+      "status": "needs_human",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "806a352f-7026-44bc-9101-d8dc8f9bd449": [
+            "01a22359-38ec-764c-a942-eed5479c97e1",
+            "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "photo-02 shows the front yard scaffolding area and right-side access, and photo-05 shows the ground surface along the building corner, side wall base, and side passage. Skeptic: photo-02 shows a front street view of a white plastered house with a planted front yard and a glimpse of a right-side gate, and photo-05 shows a grassy side passage along a light beige textured-plaster building. Marking 'Scaffolding area on every side of the house that needs it' as filled is broader than the evidence because the remaining sides (rear and opposite side) are not shown, and visual differences between photo-02 and photo-05 leave it unconfirmed that both depict the same house.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in site knowledge confirms how domestic hot water is supplied. Keyframe video-01@8s shows a floor-standing cylindrical tank in the boiler room, but its purpose is unconfirmed and it is unknown whether any instantaneous water heaters are also used.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "b5e75f13-f2fc-4213-8877-e749616d3f8e": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertions are provided indicating whether the customer wants smart energy management.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "b9ff8b42-c19f-4c29-977e-0a5eaaf41984": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertions are provided on whether the customer has received a competing offer.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0": {
+      "status": "filled",
+      "value": {
+        "text": "Candidate outdoor site (photo-05): four wooden stakes mark a rectangular footprint on level grass lawn beside a mostly blank corner wall along an open side corridor bordered by a weathered wooden privacy fence with ivy; narrow gravel strip, small wall outlet/box, outdoor tap with hose reel, windows, and downspout are along the adjacent side wall. An adjacent neighbouring building is visible directly behind the fence and another house in the background (exact distances unmeasured; final unit placement to be confirmed). Exterior wall penetration area (photo-03): white hand-drawn '+' mark on the plaster wall centered below a recessed basement window and directly above a galvanized metal light-well grate (minor surface rust); an existing circular wall penetration to the right of the window has cracked plaster edges and unsealed space around passing lines; lower wall/plinth shows weathering, hairline cracks, and moisture or dirt staining.",
+        "type": "Freetext"
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Summarizes visual observations relevant to outdoor heat pump siting, surroundings, neighbouring buildings, and the marked exterior wall penetration area from photo-05 and photo-03 while noting unconfirmed siting and unmeasured distances. Skeptic: Photo-05 shows four wooden stakes marking a rectangle on a level grass lawn beside a mostly blank house corner wall along a side corridor with a weathered ivy-covered wooden fence, a narrow gravel strip, small wall outlet/box, tap with hose reel, windows, downspout, a neighbouring building visible behind the fence, and another house in the background, without distance measurements or confirmed placement. Photo-03 shows a white hand-drawn '+' mark centered below a recessed basement window and above a galvanized metal light-well grate with minor edge rust, an existing circular penetration to the right with cracked plaster and unsealed space around a black cable and copper pipe, and weathered, cracked, stained lower plinth. All details match photo-03 and photo-05.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "bbb6898c-dffd-44d9-8e06-a42e5643d9de": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge confirms how many active meters are installed or whether meters need merging.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.2,
+      "source_kind": "visual_observation",
+      "reason": "No assertion confirms whether scaffolding can be safely erected on all required sides of the house. Only the front yard/right-side access (photo-02) and one cut-off side passage (photo-05) are shown, while potential constraints include overhead utility lines visible in photo-02, a basement light-well grate and steps (a7, a9), and a close boundary fence/neighboring building (a14, a39).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "c492d8da-7a50-4054-b0ee-6a3420847abf": {
+      "status": "needs_human",
+      "value": {
+        "text": "Reported: detached single-family house (formerly three flats, converted into one house), 3 floors plus basement, approx. 250 m2 living space, built in 1958 or 1959 (uncertain). Observed: plastered facade with weathering, staining, and minor hairline cracks near the plinth; cross-gabled pitched roof with weathered dark grey-brown interlocking roof tiles (inferred concrete) showing moss/lichen, 2 skylights, 1 chimney, and 1 roof vent/pipe. Exterior access/scaffolding notes: basement light-well grate and entrance steps, narrow gravel strip along side wall, adjacent neighboring building close behind boundary fence, and overhead utility lines visible near the street-facing facade in photo-02.",
+        "type": "Freetext"
+      },
+      "confidence": 0.85,
+      "source_kind": "visual_observation",
+      "reason": "Consolidates reported building attributes and visual exterior/roof observations relevant to PV and scaffolding planning. Skeptic: Most reported items match transcript-01 (#61, #63, #67, #78, #143) and individual visual details match photo-02 (white plastered cross-gabled house, 2 skylights, 1 chimney, 1 small vent/pipe), photo-03 (stained plaster, hairline cracks, light-well grate, entrance steps), photo-05 (narrow gravel strip, neighboring building behind fence), and photo-06 (weathered interlocking tiles with moss/lichen). However, in photo-02 the overhead utility lines are occluded by the white front gable and chimney, placing them behind the house rather than near the street-facing facade, and merging photo-02, photo-03, photo-05, and photo-06 into one building description overlooks unresolved visual discrepancies (white plaster and 1.5-storey profile in photo-02 vs light beige textured plaster and two full wall storeys in photo-05, grey vs brown gutters in photo-02 vs photo-06).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Fifties, I think. Fifty-eight, fifty-nine.",
+            "segment": 61
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two hundred fifty square metres.",
+            "segment": 63
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Three. Three plus the basement.",
+            "segment": 67
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Okay. Detached house.",
+            "segment": 78
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "It used to be three flats. When we bought it we turned it into one house.",
+            "segment": 143
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Yes. Just us.",
+            "segment": 145
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "c53e0089-f574-4d16-87e6-12e4046ac946": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "c72e7218-9c14-4299-84a9-f85a80aee8dc": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge identifies the current meter type or whether a meter change is required, and meter nameplates in photo-01 and photo-04 are unreadable due to blur and glare.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": "60547455-9b00-432e-81f4-38548958e783"
+      },
+      "confidence": 0.65,
+      "source_kind": "visual_observation",
+      "reason": "Visual observation shows dark grey-brown profiled wavy interlocking roof tiles with a granular surface (a27, a32), inferred to be concrete (a33), which is consistent with Frankfurt pan tiles; however, photo-06 is blurred and cropped and does not definitively confirm the exact tile profile or manufacturer marking. Skeptic: photo-06 shows weathered, rough-textured, grey-brown double-wave interlocking tiles near the eaves, and photo-02 shows dark profiled tiles across the street-facing roof. While visually consistent with concrete Frankfurt pan tiles, an angled exterior view without tile dimensions, underside inspection, or manufacturer markings cannot definitively distinguish Frankfurt pan tiles from other similar double-wave concrete profiles.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "ddae4772-80e2-452f-b0a7-d32d8fc084e9": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "e38f2040-5ad2-462f-8bc6-6a44b1dc9762": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge states whether the building is listed under heritage protection.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "f2e029d6-2700-460b-b79b-1c1789c52e39": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "The customer reported purchasing the building and converting it from three flats into a single-family house occupied solely by them. Skeptic: In transcript-01, Speaker 2 states they bought the house and converted it from three flats into one (#143) and says 'Yes. Just us.' (#145). While this indicates purchase and likely sole occupancy, the question preceding #145 is absent and neither line explicitly confirms current ownership or primary-residence status.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "It used to be three flats. When we bought it we turned it into one house.",
+            "segment": 143
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Yes. Just us.",
+            "segment": 145
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "f2efc498-c270-4a19-8943-9f390c5c98c6": {
+      "status": "needs_human",
+      "value": {
+        "text": "Existing boiler room contains a white wall-mounted gas boiler with yellowing on the front casing (brand, model, and rating plate unreadable visually; verbally reported as a 2004 'vaion' gas boiler), alongside a floor-standing cylindrical tank, red expansion vessel, pipework, and a yellow pipe connected to the boiler (video-01@8s). Reportedly the existing boiler was undersized from the start and struggles to warm the house, which has radiators only (no underfloor heating) supplemented by a wood-burning tiled stove in the living room. The household also cooks with gas, so retaining the gas supply for cooking must be planned when removing the gas boiler. A 16 kW or 19 kW heat pump is under consideration (calculating with 19 kW).",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "visual_observation",
+      "reason": "Summarizes visual observations of the boiler room equipment and reported heating/gas constraints relevant to indoor heat pump installation. Skeptic: Keyframe video-01@8s shows a boiler room with a white wall-mounted boiler with yellowing on the front casing and unreadable labels, a red wall-mounted expansion vessel, a floor-standing cylindrical tank, copper and insulated pipework, and a yellow pipe running down the left and horizontally beneath the boiler toward the copper pipe on the right. Most of p2 matches video-01@8s, video-01 (2004 'vaion' gas boiler), and transcript-01 (#12, #49, #59, #75, #77, #87), but video-01@8s does not clearly show the yellow pipe connected to the boiler, and transcript-01 #49 only states they currently cook with gas rather than proving gas supply retention must be planned (alternatives are not ruled out).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "But we also cook with gas.",
+            "segment": 49
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Only radiators.",
+            "segment": 59
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The old boiler is really struggling.",
+            "segment": 12
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Problem is, the gas boiler doesn't manage to get the house properly warm.",
+            "segment": 75
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "It was a bit undersized from the start.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@8s",
+          "evidence_id": "01a2235c-c2b6-701f-9668-c137d7b4e8e4"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 8.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22359-398e-76f0-8c08-307717aedbc7"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 5.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22359-398e-76f0-8c08-307717aedbc7"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "We have the tiled stove in the living room as well, wood, that helps.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That means either a sixteen or a nineteen kilowatt unit, and I'll calculate with the nineteen.",
+            "segment": 87
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No assertion in the site knowledge specifies whether the control box connection uses EEBUS (digital) or a relay contact.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "f730f804-c238-4e42-aa2e-a58745297225": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No site knowledge assertion confirms an existing PV system on the subject building or provides its kWp, inverter type, or installation year.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "faf31360-166e-49e0-b2e1-0448c2138fc5": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "Site knowledge records a cross-gabled pitched roof (a26, a35) but contains no roof pitch measurement or reported angle.",
+      "evidence": [],
+      "applicability": "shown"
+    }
+  },
+  "findings": [
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Unconfirmed battery storage and backup power scope",
+      "item_ids": [
+        "3a610b58-00e9-4a9f-8250-dfde30075803"
+      ],
+      "fingerprint": "missing:unconfirmed battery storage and backup power scope|acc5c8f619b375b8",
+      "established": false,
+      "evidence": []
+    },
+    {
+      "kind": "missing",
+      "severity": "high",
+      "blocks_readiness": false,
+      "title": "Incomplete scaffolding area photo coverage across required house sides",
+      "item_ids": [
+        "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+        "b3d365c5-3e1b-44f1-a790-d3f8cb089a81"
+      ],
+      "fingerprint": "missing:incomplete scaffolding area photo coverage across required h|0f6cbdfacbff498a",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ]
+    },
+    {
+      "kind": "conflict",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Unconfirmed existing PV/solar thermal and building storey count in photo-02",
+      "item_ids": [
+        "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+        "c492d8da-7a50-4054-b0ee-6a3420847abf"
+      ],
+      "fingerprint": "existing_installation|1ba503e942fc75a6",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Three. Three plus the basement.",
+            "segment": 67
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Roof obstacles and weathered tile condition observed",
+      "item_ids": [
+        "c492d8da-7a50-4054-b0ee-6a3420847abf"
+      ],
+      "fingerprint": "roof_obstacles|5092025a80540142",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Roof obstacles, valley geometry, and overhead lines on street-facing roof",
+      "item_ids": [
+        "1aa2942f-cf3c-4dbc-bd41-354d75390a11"
+      ],
+      "fingerprint": "roof_obstacles|901d1b86e9d901d9",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing photos of opposite roof slopes and excluded roof surfaces",
+      "item_ids": [
+        "1aa2942f-cf3c-4dbc-bd41-354d75390a11"
+      ],
+      "fingerprint": "missing:missing photos of opposite roof slopes and excluded roof sur|901d1b86e9d901d9",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ]
+    },
+    {
+      "kind": "quality",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Roof tile close-up photo is blurred and cut off",
+      "item_ids": [
+        "8386b490-4831-4fd2-b8b1-2b2029872d15",
+        "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b"
+      ],
+      "fingerprint": "quality:roof tile close up photo is blurred and cut off|914b6c870a50f099",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Weathered roof tiles with moss and lichen growth",
+      "item_ids": [
+        "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b"
+      ],
+      "fingerprint": "risk:weathered roof tiles with moss and lichen growth|2c3b2a4b82fb617a",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Fifties, I think. Fifty-eight, fifty-nine.",
+            "segment": 61
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-06",
+          "evidence_id": "01a22359-392a-75db-96c5-0c27a20e8388"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": true,
+      "title": "Main fuse rating not readable or documented",
+      "item_ids": [
+        "9e18fc3f-02f8-4064-bc94-9179ee9393de"
+      ],
+      "fingerprint": "main_fuse_unknown|79aa4bb8294f6a45",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": false,
+      "title": "Unverified transport path and boiler room clearances for indoor unit and tank",
+      "item_ids": [
+        "4de79312-09c1-4786-af04-56ff91d32a12",
+        "7715652d-e2de-475b-9653-781ce74620f3"
+      ],
+      "fingerprint": "indoor_access_risk|6a4c45ecefcbc258",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That means either a sixteen or a nineteen kilowatt unit, and I'll calculate with the nineteen.",
+            "segment": 87
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Existing heating system nameplate missing and unreadable",
+      "item_ids": [
+        "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0"
+      ],
+      "fingerprint": "missing:existing heating system nameplate missing and unreadable|736e02f59c0313bb",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@8s",
+          "evidence_id": "01a2235c-c2b6-701f-9668-c137d7b4e8e4"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 8.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22359-398e-76f0-8c08-307717aedbc7"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 5.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22359-398e-76f0-8c08-307717aedbc7"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "high",
+      "blocks_readiness": false,
+      "title": "Planned indoor unit standing location not documented",
+      "item_ids": [
+        "7715652d-e2de-475b-9653-781ce74620f3"
+      ],
+      "fingerprint": "missing:planned indoor unit standing location not documented|5f1a59f8a9ce437f",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@8s",
+          "evidence_id": "01a2235c-c2b6-701f-9668-c137d7b4e8e4"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 8.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22359-398e-76f0-8c08-307717aedbc7"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "high",
+      "blocks_readiness": false,
+      "title": "Planned interior wall penetration from boiler room not documented",
+      "item_ids": [
+        "409f7ad8-414c-4014-9461-a28450eae8d7"
+      ],
+      "fingerprint": "missing:planned interior wall penetration from boiler room not docum|93cb52dd6f692ca6",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Gas supply retention needed for cooking when removing gas boiler",
+      "item_ids": [
+        "f2efc498-c270-4a19-8943-9f390c5c98c6"
+      ],
+      "fingerprint": "risk:gas supply retention needed for cooking when removing gas bo|2f36ae7ea4f45022",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "But we also cook with gas.",
+            "segment": 49
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Radiator-only distribution with historically undersized boiler",
+      "item_ids": [
+        "f2efc498-c270-4a19-8943-9f390c5c98c6"
+      ],
+      "fingerprint": "risk:radiator only distribution with historically undersized boil|2f36ae7ea4f45022",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Only radiators.",
+            "segment": 59
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The old boiler is really struggling.",
+            "segment": 12
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Problem is, the gas boiler doesn't manage to get the house properly warm.",
+            "segment": 75
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "It was a bit undersized from the start.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "We have the tiled stove in the living room as well, wood, that helps.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That means either a sixteen or a nineteen kilowatt unit, and I'll calculate with the nineteen.",
+            "segment": 87
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": false,
+      "title": "Unmeasured close proximity to adjacent neighbouring building for high-capacity heat pump",
+      "item_ids": [
+        "a2aa5384-bca5-49f5-8528-3055955fa440",
+        "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9"
+      ],
+      "fingerprint": "outdoor_noise_distance|69a2728b3bcc3f09",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Your house needs nineteen kilowatts.",
+            "segment": 273
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Unconfirmed outdoor unit placement and undocumented exterior pipe route",
+      "item_ids": [
+        "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+        "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+        "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0"
+      ],
+      "fingerprint": "missing:unconfirmed outdoor unit placement and undocumented exterior|a8afff80e2e63aab",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Marked core-hole sits above basement light-well grate near existing unsealed penetration",
+      "item_ids": [
+        "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+        "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0"
+      ],
+      "fingerprint": "risk:marked core hole sits above basement light well grate near e|818cb68ef1dff90d",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        }
+      ]
+    },
+    {
+      "kind": "quality",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Cropped framing in outdoor location and wall penetration photos",
+      "item_ids": [
+        "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+        "5dd345d5-89fc-4db5-a60c-31599a7fdf5c"
+      ],
+      "fingerprint": "quality:cropped framing in outdoor location and wall penetration pho|eafbfc4cbaac1a07",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22359-38fc-77a4-accd-72e9cc8f454f"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22359-391a-77bc-a9cd-4aedfb91ac2d"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": true,
+      "title": "Main fuse rating unknown and closed service connection box photo missing",
+      "item_ids": [
+        "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
+      ],
+      "fingerprint": "main_fuse_unknown|d766291584938474",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-07",
+          "evidence_id": "01a22359-3939-7521-89a8-c0f6a09dd0e5"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Roof obstacles and overhead utility lines visible on street-facing roof",
+      "item_ids": [],
+      "fingerprint": "roof_obstacles|e3b0c44298fc1c14",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22359-38ec-764c-a942-eed5479c97e1"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing customer data, power of attorney, and § 14a EnWG planning details",
+      "item_ids": [
+        "04111cdb-40ae-4417-a193-33ded8e28e7d",
+        "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+        "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+        "28e68255-1c6f-4cec-93a1-f13444060f26",
+        "c53e0089-f574-4d16-87e6-12e4046ac946"
+      ],
+      "fingerprint": "missing:missing customer data power of attorney and 14a enwg plannin|1de54b3df20c12a0",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": true,
+      "title": "Likely meter cabinet replacement required",
+      "item_ids": [
+        "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+        "56a5c6e3-8b48-4181-9015-1ba7b54b6282"
+      ],
+      "fingerprint": "meter_cabinet_replacement|ba666566fa974515",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That means either a sixteen or a nineteen kilowatt unit, and I'll calculate with the nineteen.",
+            "segment": 87
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing power of attorney document and administrative metering inputs",
+      "item_ids": [
+        "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+        "6e3005da-1499-4a57-91de-79d6f15719b5",
+        "493519fa-c6eb-463f-bc3b-1585317f8716",
+        "562091a5-de37-4c4a-93a9-500f85b53a52",
+        "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+        "3f99f655-a4fe-4fc8-87d0-411c9d5083c7"
+      ],
+      "fingerprint": "missing:missing power of attorney document and administrative meteri|2e4c2f755d2adb95",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Heat pump capacity undecided on underheated radiator-only building with gas cooking",
+      "item_ids": [],
+      "fingerprint": "risk:heat pump capacity undecided on underheated radiator only bu|e3b0c44298fc1c14",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "But we also cook with gas.",
+            "segment": 49
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Only radiators.",
+            "segment": 59
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Problem is, the gas boiler doesn't manage to get the house properly warm.",
+            "segment": 75
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "It was a bit undersized from the start.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 5.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22359-398e-76f0-8c08-307717aedbc7"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "We have the tiled stove in the living room as well, wood, that helps.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That means either a sixteen or a nineteen kilowatt unit, and I'll calculate with the nineteen.",
+            "segment": 87
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22359-3941-72aa-8828-11ff59731c4a"
+        }
+      ]
+    }
+  ],
+  "clarifications": [
+    {
+      "kind": "single_choice",
+      "question": "What PV system size (in kWp) do you have in mind for your property?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Do you want smart energy management for your PV system?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "When would you like the PV project to be carried out?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Have you already received a competing offer for the PV system?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "free_text",
+      "question": "Do you have any other specific wishes for the PV system (such as battery storage, backup/island power mode, excluding solar thermal, or future EV charging)? If none or unsure, please state 'None' or 'Unknown'.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "confirm_observation",
+      "question": "Photo photo-02 shows an existing PV system and existing solar thermal panels. Does photo-02 depict the subject building or a neighbouring building, and does any existing PV or solar thermal installation exist on the subject property?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Is the building listed under heritage protection?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take clear, ground-level photos of every side of the house where scaffolding will be needed (including the rear/garden side and both side passages), showing the full wall base, ground surface, and nearby fences or obstacles.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Confirm whether scaffolding can be safely erected on all required roof sides, verifying safe clearance from the overhead utility lines visible in photo-02, ground stability around the basement light-well grate, and available width along the side passages.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please provide overview or drone photos of all remaining roof surfaces (including rear/opposite slopes) and indicate which surfaces are to be covered with PV and which are not to be covered.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please provide a sharp, uncropped close-up photo of a roof tile (and the underside of a spare tile if available) to confirm whether the tiles are Frankfurt pan tiles.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Please measure and confirm the roof pitch in degrees from on-site measurement or building plans.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Are there any existing solar PV or solar thermal panels installed on your house roof?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Based on the existing meter cabinet with screw-in fuses (photo-01) and the interior layout (photo-04), does the meter cabinet need to be replaced?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please provide sharp, glare-free photos of the entire open meter cabinet, close-ups of the meter cabinet and electricity meter identification numbers, and readable fuse labels in the fuse enclosure.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "free_text",
+      "question": "If listed on your electricity bill or utility documents, what is the meter cabinet or electricity meter number? Please reply Unknown if you do not have it, and do not open any electrical enclosures.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "multiple_choice",
+      "question": "How is domestic hot water currently supplied in the house (select all that apply)?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "free_text",
+      "question": "Is there anything else relevant about your hot water supply (such as tank size, age, circulation pump, or separate water heaters in any rooms)? Reply 'Unknown' if not sure.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Photograph the floor-standing cylindrical tank in the boiler room and its nameplate to verify whether it is a hot water storage tank and record its capacity and condition.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Review photo-02 and inspect all roof planes of the subject building to resolve whether an existing solar thermal system is present; if present, take outside photos of the collectors.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Please measure and record the width and height (in cm) of the narrowest doorway, stairwell turn, and lowest ceiling height along the transport path into the boiler room to verify delivery and installation clearances.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Could you provide a clear close-up photo of the visible nameplate/rating label on the outside of the current gas boiler (without opening any covers), or let us know if it is not visible?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take photos of the boiler room clearly marking the planned standing location and clearances for the new heat pump indoor unit and storage tank.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take an interior photo inside the boiler room clearly marking the planned wall penetration point to the outside, including any nearby pipes, wiring, or windows.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Should the gas connection remain active for your gas cooker after the existing gas boiler is removed?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "What is the measured distance from the confirmed heat pump outdoor unit location to the nearest neighbouring building?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "confirm_observation",
+      "question": "Is the rectangular area marked with four wooden stakes on the side lawn (photo-05) the agreed final location for the heat pump outdoor unit?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Confirm whether the exterior core hole will be drilled at the white '+' mark below the basement window above the light-well grate (photo-03), check waterproofing and light-well clearance, and confirm the exterior pipe route to the outdoor unit.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please provide wider, uncropped photos showing the full staked outdoor unit area with distance to the fence and neighbouring building, plus the full exterior wall and pipe route from the wall penetration to the outdoor unit (or indicate if unavailable/unknown).",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Is there currently an existing PV system (including balcony solar) installed on your house?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "free_text",
+      "question": "Please provide the customer's date of birth and upload the signed power of attorney (including IBAN, BIC, bank, and account holder), or indicate if not yet available.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please upload sharp, glare-free photos of all electricity meters showing readable meter numbers and 1.8.0 readings (plus 2.8.0 if present), and a photo of the closed service connection box with its sticker visible.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Please confirm the meter location, whether existing meters need merging or a meter change, whether the meter cabinet with screw-in fuses requires replacement, and the main fuse rating.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Which § 14a EnWG reduced grid fee option and control box connection method are planned?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "free_text",
+      "question": "Please provide the customer's date of birth for the application forms (or reply 'Unknown / will provide later').",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please upload a clear photo or scan of the signed power of attorney document including IBAN, BIC, bank name, and account holder (or let us know if not yet available).",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please capture a sharp, glare-free close-up photo of each electricity meter showing the readable meter number and 1.8.0 reading, plus a wider photo showing the meter cabinet location and clear fuse labels.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Which § 14a EnWG reduced grid fee option is selected for the heat pump?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Which control box connection method will be used for the heat pump?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Does a new electricity meter need to be applied for?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "confirm_observation",
+      "question": "Does photo-02 (showing solar PV and solar thermal panels on a roof) show your house or a neighbouring building?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Please inspect the screw-in fuse meter mounting plate (photo-01), meter cabinet (photo-04), and fuse enclosure (photo-07) to determine the main fuse rating and whether a full meter cabinet replacement is required.",
+      "target_role": "professional"
+    }
+  ],
+  "readiness": {
+    "ready": false,
+    "blocking_finding_ids": [
+      "01a2236a-a20f-7165-a931-570f791936c7",
+      "01a2236a-a227-7485-8a7a-1a58b20f6911",
+      "01a2236a-a231-77a5-9601-9cdeaffd1289"
+    ],
+    "unresolved_required_item_ids": [
+      "6c27d96c-a094-4a04-a792-66b929c22029",
+      "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+      "9e6950c6-70b7-4121-acb7-f4a348826585",
+      "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+      "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+      "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+      "adf45a2f-3f33-4c4f-a737-c1ea25e40034",
+      "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+      "aeea755f-d220-41f8-9175-f22d35fbc349",
+      "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+      "4de79312-09c1-4786-af04-56ff91d32a12",
+      "7715652d-e2de-475b-9653-781ce74620f3",
+      "409f7ad8-414c-4014-9461-a28450eae8d7",
+      "a2aa5384-bca5-49f5-8528-3055955fa440"
+    ]
+  }
+}

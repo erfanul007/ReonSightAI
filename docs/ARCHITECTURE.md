@@ -41,7 +41,7 @@ AI → build speed. Prefer existing libraries; abstractions only at real boundar
 | Backend | Python 3.14, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
 | Pipeline | LangGraph `StateGraph` without a checkpointer ([D2](decisions.md)); `google-genai` SDK |
 | Database | PostgreSQL 18 in Docker Compose; SQLAlchemy 2, psycopg 3, Alembic |
-| Graph traversal | NetworkX `MultiDiGraph`, built per request from PostgreSQL |
+| Graph traversal | NetworkX `MultiDiGraph`, built per request from PostgreSQL; entity resolution per house area ([D26](decisions.md)) |
 | Background work | FastAPI background task / `asyncio` task in the app process, per-site `asyncio.Lock` |
 | Auth | pwdlib (Argon2), PyJWT, HttpOnly cookie ([D3](decisions.md)) |
 | Images | Pillow (decode, limits, previews) |
@@ -114,7 +114,7 @@ The dataset is in [`data/data_reonic_big_hack/`](../data/data_reonic_big_hack/) 
 | File | Shape | Notes |
 | --- | --- | --- |
 | `checklist.types.ts` | TypeScript contract for checklists | Authoritative; mirrored as Pydantic models ([D6](decisions.md)). `CONTEXT.md` mentions `schema.json`; it does not exist. |
-| `checklist.example.en.json` | `{type: "h360Offer", blocks: [...]}` | 5 blocks, 76 items, UUID item IDs, no `conditionalAction` used. Two blocks share the name "Step 1 - Grid operator registration". |
+| `checklist.example.en.json` | `{type: "h360Offer", blocks: [...]}` | 4 blocks, 76 items, UUID item IDs, no `conditionalAction` used. Two blocks share the name "Step 1 - Grid operator registration". |
 | `transcript-{1,2,3}.json` | `{meetingName, segments: [{timeSeconds, speaker, text}]}` | Speakers are `Speaker 1`/`Speaker 2`; no segment IDs, so the segment's array index is its ID. Role (consultant/homeowner) is inferred and marked inferred. |
 | `Hackathon Images/*.jpeg` | 48 Gemini-generated photos | Opaque names (`Gemini_Generated_Image_…`), contrary to the brief. Not linked to the transcripts. |
 | Video uploads (ours) | MP4/MOV/WebM, ≤ 2 min, ≤ 200 MB | Not in the dataset; test clips are generated ([D14](decisions.md)). Evidence locator `{video_id, t_seconds}`; keyframes stored as derived photos with `derived_from = {video_id, t_seconds}`. |
@@ -334,7 +334,7 @@ Domain packages own their rules; routes stay thin; provider SDKs only inside `in
 ## 14. Gate and build order
 
 **Gate:** `make gate` = `ruff check` + `ruff format --check` + `pytest -m "not live"` (unit + integration against the
-Compose PostgreSQL) + `pnpm lint && pnpm test && pnpm build`. It never calls a live model or paid API. Details in
+Compose PostgreSQL) + `pnpm lint && pnpm test && pnpm build` (frontend half only once `frontend/package.json` exists). It never calls a live model or paid API. Details in
 [TESTING §2](TESTING.md#2-the-gate).
 
 | Phase | Delivers | Done when |

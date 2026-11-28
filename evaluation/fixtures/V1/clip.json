@@ -1,0 +1,28 @@
+{
+  "output": "inputs/videos/video-01.mp4",
+  "voice": "Samantha",
+  "shots": [
+    {
+      "photo": "Gemini_Generated_Image_lzqddulzqddulzqd.jpeg",
+      "seconds": 14
+    },
+    {
+      "photo": "Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg",
+      "seconds": 10
+    }
+  ],
+  "narration": [
+    {
+      "t_seconds": 1,
+      "text": "This is the boiler room in the basement."
+    },
+    {
+      "t_seconds": 5,
+      "text": "This is the old Vaillant gas boiler from two thousand four, and the hot water tank next to it holds about a hundred and sixty litres."
+    },
+    {
+      "t_seconds": 15,
+      "text": "Here on the inside of the basement wall is where the pipe for the heat pump would go through."
+    }
+  ]
+}

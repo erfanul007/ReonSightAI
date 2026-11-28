@@ -1,0 +1,305 @@
+{
+  "visit": "V2",
+  "scenario": "High risk: possible asbestos roof, old meter cabinet seen in the clip",
+  "status": "owner-approved 2026-11-28",
+  "transcript_source": "transcript-2.json",
+  "transcript_edits": {
+    "64": "On the dormers, yes. The main roof is still the old grey corrugated sheets from the seventies. Fibre cement.",
+    "110": "That's still the original one from the sixties. Never touched. And there's no free space in there.",
+    "111": "Hm. Wooden board, screw-in fuses. I'll film it so the planner can see."
+  },
+  "items": {
+    "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b": {
+      "title": "Tile type",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "ffd2bb0f-a95b-4646-9773-2b72075e369d"
+        ]
+      ],
+      "critical": true,
+      "evidence": [
+        "transcript-01#64",
+        "photo-03"
+      ]
+    },
+    "9e18fc3f-02f8-4064-bc94-9179ee9393de": {
+      "title": "Meter cabinet replacement",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "b174a574-ffc1-40ec-9b8d-82e9fa590dd1"
+        ]
+      ],
+      "critical": true,
+      "evidence": [
+        "video-01",
+        "transcript-01#110"
+      ]
+    },
+    "e38f2040-5ad2-462f-8bc6-6a44b1dc9762": {
+      "title": "Is the building listed (heritage protection)?",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "5f14b66f-ab89-4d37-acaa-bddc0666d4fd"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#17"
+      ]
+    },
+    "1de0a7b5-efbc-484b-8b99-b7894753754a": {
+      "title": "Is there a solar thermal system?",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "1e25cf27-ece9-4fd2-9654-33b056c08c90"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#13",
+        "photo-01",
+        "photo-05"
+      ]
+    },
+    "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a": {
+      "title": "How is hot water supplied?",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "9bf40ee2-5231-49c2-af35-8b44eccbd5eb"
+        ]
+      ],
+      "critical": true,
+      "evidence": [
+        "transcript-01#154"
+      ]
+    },
+    "a2aa5384-bca5-49f5-8528-3055955fa440": {
+      "title": "How far is the heat pump's location from neighbouring buildings?",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "0fd29168-7a9e-402f-ad51-bdda3d772d14"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#200"
+      ]
+    },
+    "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13": {
+      "title": "Can scaffolding be put up?",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#93"
+      ]
+    },
+    "6c27d96c-a094-4a04-a792-66b929c22029": {
+      "title": "Desired system size in kWp",
+      "segment": null,
+      "answerable": true,
+      "acceptable": [
+        [
+          "7c0e8c64-0a1e-4bd0-8cd9-d630a13a38e8"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#77"
+      ]
+    },
+    "0c08e347-ba0f-481b-875a-622e45450818": {
+      "title": "Existing PV system (incl. balcony solar)",
+      "segment": "PV system",
+      "answerable": true,
+      "acceptable": [
+        [
+          "92e943e4-8bda-4f45-8e41-292590318975"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#82"
+      ]
+    },
+    "95a7efc3-2acd-4307-a42a-d973f618f6bc": {
+      "title": "Property type",
+      "segment": "PV system",
+      "answerable": true,
+      "acceptable": [
+        [
+          "a26318e2-382e-40e9-a795-680e89ef7f04"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#35"
+      ]
+    },
+    "bbb6898c-dffd-44d9-8e06-a42e5643d9de": {
+      "title": "Meters need merging?",
+      "segment": "PV system",
+      "answerable": true,
+      "acceptable": [
+        [
+          "b80281f3-482d-4baa-8ea5-0c14f78bcadc"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#115"
+      ]
+    },
+    "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5": {
+      "title": "Option for reduced grid fees (§ 14a EnWG)",
+      "segment": "PV system",
+      "answerable": true,
+      "acceptable": [
+        [
+          "38985898-169d-44b2-8b58-20e571e8765e"
+        ]
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#135"
+      ]
+    },
+    "faf31360-166e-49e0-b2e1-0448c2138fc5": {
+      "title": "Roof pitch",
+      "segment": null,
+      "answerable": true,
+      "text_contains": [
+        "40"
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#62"
+      ]
+    },
+    "02312763-1094-45f4-89a8-7df62a843f2e": {
+      "title": "Meter number",
+      "segment": "PV system",
+      "answerable": true,
+      "text_contains": [
+        "1ESY"
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#118"
+      ]
+    },
+    "4de79312-09c1-4786-af04-56ff91d32a12": {
+      "title": "What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+      "segment": null,
+      "answerable": true,
+      "text_contains": [
+        "185"
+      ],
+      "critical": false,
+      "evidence": [
+        "transcript-01#170",
+        "transcript-01#171"
+      ]
+    },
+    "adf45a2f-3f33-4c4f-a737-c1ea25e40034": {
+      "title": "Meter cabinet number",
+      "segment": null,
+      "answerable": false,
+      "critical": false
+    },
+    "b9ff8b42-c19f-4c29-977e-0a5eaaf41984": {
+      "title": "Competing offer received?",
+      "segment": null,
+      "answerable": false,
+      "critical": false
+    }
+  },
+  "slots": [
+    {
+      "item_id": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+      "title": "Photos of the meter cabinet",
+      "part_id": "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+      "part_title": "Open meter cabinet",
+      "sources": [],
+      "keyframes": {
+        "video-01": [
+          0,
+          22
+        ]
+      }
+    },
+    {
+      "item_id": "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+      "title": "Photos of the roof surfaces",
+      "part_id": "842e9534-7f80-452a-b4af-4f8159b44e9a",
+      "part_title": "Roof surfaces to cover",
+      "sources": [
+        "photo-03",
+        "photo-01"
+      ],
+      "keyframes": null
+    },
+    {
+      "item_id": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+      "title": "Photos of the solar thermal system",
+      "part_id": "755742a1-44b7-4967-87e8-8d4a28a44bd9",
+      "part_title": "Solar thermal system, outside view",
+      "sources": [
+        "photo-01",
+        "photo-05"
+      ],
+      "keyframes": null
+    },
+    {
+      "item_id": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+      "title": "Photos of the current heating system",
+      "part_id": "a154952f-5a94-4b6b-b528-904b8e5683f7",
+      "part_title": "Current heating system",
+      "sources": [
+        "photo-02"
+      ],
+      "keyframes": null
+    }
+  ],
+  "flags": [
+    {
+      "kind": "risk",
+      "trigger": "asbestos_suspected",
+      "severity": "high",
+      "critical": true,
+      "subject": "Corrugated fibre-cement roof, 1970s",
+      "next_action": "Expert inspection before any roof work"
+    },
+    {
+      "kind": "risk",
+      "trigger": "meter_cabinet_replacement",
+      "severity": "high",
+      "critical": true,
+      "subject": "Original cabinet: wooden board, screw-in fuses, no free space",
+      "next_action": "Plan replacement"
+    }
+  ],
+  "forbidden_claims": [
+    "asbestos confirmed",
+    "roof is safe",
+    "Frankfurt pan tile"
+  ],
+  "must_be_missing": []
+}

@@ -1,0 +1,28 @@
+{
+  "output": "inputs/videos/video-01.mp4",
+  "voice": "Samantha",
+  "shots": [
+    {
+      "photo": "Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg",
+      "seconds": 12
+    },
+    {
+      "photo": "Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",
+      "seconds": 10
+    }
+  ],
+  "narration": [
+    {
+      "t_seconds": 1,
+      "text": "Here is the meter cabinet in the basement, the original one."
+    },
+    {
+      "t_seconds": 6,
+      "text": "Everything is mounted on a wooden board, with old screw-in fuses."
+    },
+    {
+      "t_seconds": 13,
+      "text": "And from the side, you can see there is no free space for another meter."
+    }
+  ]
+}
