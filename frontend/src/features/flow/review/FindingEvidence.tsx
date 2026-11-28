@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import type { Evidence, EvidenceRef, Finding, SiteSnapshot } from '@/api/types'
 import { formatTime } from '@/lib/utils'
 import { findSegment, nearestStill, speakerLine, stillCaption } from '../evidence-drawer/evidenceView'
@@ -23,6 +24,8 @@ export function FindingEvidence({
   finding: Finding
   onOpen: (target: EvidenceTarget) => void
 }) {
+  const [expanded, setExpanded] = useState(false)
+  const listId = useId()
   const byId = new Map(snapshot.evidence.map((entry) => [entry.id, entry]))
   const visuals: (Cited & { key: string })[] = []
   const quotes: (Cited & { key: string })[] = []
@@ -61,15 +64,44 @@ export function FindingEvidence({
         )}
       </div>
       {hidden.length > 0 && (
-        <button
-          type="button"
-          onClick={() => onOpen({ id: hidden[0].cite.evidenceId, t: hidden[0].cite.tSeconds, seg: hidden[0].cite.segmentIndex })}
-          className="text-sm text-primary underline-offset-4 hover:underline"
-        >
-          {hidden.length === 1 ? 'One more source' : `${hidden.length} more sources`}
-        </button>
+        <div>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            onClick={() => setExpanded((value) => !value)}
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            {expanded ? 'Fewer sources' : hidden.length === 1 ? 'One more source' : `${hidden.length} more sources`}
+          </button>
+          {expanded && (
+            <ul id={listId} aria-label="More sources" className="mt-2 space-y-2">
+              {hidden.map((source) => (
+                <li key={source.key}>
+                  <OtherSource cite={source.cite} evidence={source.evidence} onOpen={onOpen} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </div>
+  )
+}
+
+/** A remaining citation as one plain line; it opens the drawer at its own time or line. */
+function OtherSource({ cite, evidence, onOpen }: Cited & { onOpen: (target: EvidenceTarget) => void }) {
+  const segment = findSegment(evidence, cite.segmentIndex)?.segment
+  const where = segment ? speakerLine(segment) : cite.tSeconds != null ? `at ${formatTime(cite.tSeconds)}` : ''
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen({ id: evidence.id, t: cite.tSeconds, seg: cite.segmentIndex })}
+      className="block w-full text-left text-sm text-foreground underline-offset-4 hover:underline"
+    >
+      {evidence.label}
+      {where && <span className="text-muted-foreground tabular"> · {where}</span>}
+    </button>
   )
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act as act_, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation } from 'react-router'
 import { api } from '@/api'
@@ -9,6 +9,17 @@ import { demoSnapshot } from '@/api/mock/fixture'
 import { ReviewStep } from './ReviewStep'
 
 const motion = vi.hoisted(() => ({ reduced: false }))
+const mode = vi.hoisted(() => ({ http: false }))
+// `HTTP_MODE` is read when a card renders, so a getter lets one test switch to live data.
+vi.mock('@/api/http/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/api/http/client')>()
+  return {
+    ...actual,
+    get HTTP_MODE() {
+      return mode.http
+    },
+  }
+})
 vi.mock('motion/react', async (importOriginal) => ({
   ...(await importOriginal<typeof import('motion/react')>()),
   useReducedMotion: () => motion.reduced,
@@ -18,6 +29,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   motion.reduced = false
+  mode.http = false
 })
 
 const clone = () => structuredClone(demoSnapshot) as SiteSnapshot
@@ -35,7 +47,7 @@ function Live({ siteId }: { siteId: string }) {
 function renderReview(snapshot = clone(), url = '/sites/site-demo/review') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   qc.setQueryData(keys.snapshot(snapshot.site.id), snapshot)
-  return render(
+  const view = render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[url]}>
         <Live siteId={snapshot.site.id} />
@@ -43,6 +55,7 @@ function renderReview(snapshot = clone(), url = '/sites/site-demo/review') {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  return { ...view, qc }
 }
 
 const heading = () => screen.getByRole('heading', { level: 2 }).textContent
@@ -80,9 +93,9 @@ describe('ReviewStep', () => {
     expect(new Set(seen.slice(0, 3))).toEqual(new Set([titles['fnd-asbestos'], titles['fnd-meter'], titles['fnd-main-fuse']]))
     expect(seen[3]).not.toBe(seen[2])
     // A blocker is marked in words; a non-blocker is not.
-    fireEvent.click(screen.getByRole('button', { name: 'Previous finding' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Previous finding' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Previous finding' }))
+    fireEvent.click(screen.getByRole('button', { name: '← Previous' }))
+    fireEvent.click(screen.getByRole('button', { name: '← Previous' }))
+    fireEvent.click(screen.getByRole('button', { name: '← Previous' }))
     expect(screen.getByText('Blocks planning')).toBeTruthy()
   })
 
@@ -259,5 +272,223 @@ describe('ReviewStep', () => {
     expect(screen.getByText('7 of 7')).toBeTruthy()
     // Undecided: the card's own action is the primary, so Continue waits as a secondary.
     expect(screen.getByRole('button', { name: 'Continue to checklist →' }).getAttribute('data-variant')).toBe('secondary')
+  })
+
+  describe('a decision is made on what was reviewed (4)', () => {
+    const bump = (qc: QueryClient, revision: number) =>
+      qc.setQueryData(keys.snapshot('site-demo'), { ...clone(), revision })
+
+    it('keeps the note, says the finding changed and needs a second confirm with the new revision', async () => {
+      const { qc } = renderReview(clone(), '/sites/site-demo/review?f=fnd-asbestos')
+      const revision = clone().revision
+      fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+      fireEvent.change(screen.getByLabelText('How was this resolved?'), { target: { value: 'Lab result: asbestos-free.' } })
+      const act = vi.spyOn(api, 'actOnFinding').mockResolvedValue(withState(clone(), 'fnd-asbestos', 'accepted'))
+
+      act_(() => bump(qc, revision + 1))
+      expect(await screen.findByText('This finding changed while you were writing. Review it again.')).toBeTruthy()
+      expect((screen.getByLabelText('How was this resolved?') as HTMLTextAreaElement).value).toBe('Lab result: asbestos-free.')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm again' }))
+      expect(act).not.toHaveBeenCalled()
+      expect(screen.queryByText(/changed while you were writing/)).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+      await waitFor(() => expect(act).toHaveBeenCalledTimes(1))
+      expect(act.mock.calls[0][3]).toBe(revision + 1)
+    })
+
+    it('also guards a dismissal', async () => {
+      const { qc } = renderReview(clone(), '/sites/site-demo/review?f=fnd-penetration')
+      const revision = clone().revision
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+      fireEvent.change(screen.getByLabelText('Why does this not apply?'), { target: { value: 'Already measured.' } })
+      const act = vi.spyOn(api, 'actOnFinding').mockResolvedValue(withState(clone(), 'fnd-penetration', 'dismissed'))
+      act_(() => bump(qc, revision + 1))
+      fireEvent.click(await screen.findByRole('button', { name: 'Confirm again' }))
+      expect(act).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm dismiss' }))
+      await waitFor(() => expect(act).toHaveBeenCalledTimes(1))
+      expect(act.mock.calls[0][3]).toBe(revision + 1)
+    })
+
+    it('clears the note when switching between Resolve and Dismiss', () => {
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-asbestos')
+      fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+      fireEvent.change(screen.getByLabelText('How was this resolved?'), { target: { value: 'Written for resolve.' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+      expect((screen.getByLabelText('Why does this not apply?') as HTMLTextAreaElement).value).toBe('')
+      fireEvent.change(screen.getByLabelText('Why does this not apply?'), { target: { value: 'Written for dismiss.' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+      expect((screen.getByLabelText('How was this resolved?') as HTMLTextAreaElement).value).toBe('')
+    })
+  })
+
+  describe('"I don\'t know" is not progress (8)', () => {
+    const unknownAnswer = () => {
+      const after = clone()
+      after.revision += 1
+      after.clarifications = after.clarifications.map((c) => (c.id === 'clr-main-fuse' ? { ...c, state: 'unknown' as const } : c))
+      return after
+    }
+
+    it('says "Marked as unknown" and stays on the finding while the snapshot still shows it open', async () => {
+      const after = unknownAnswer()
+      vi.spyOn(api, 'getSnapshot').mockResolvedValue(after)
+      const answer = vi.spyOn(api, 'answerClarification').mockResolvedValue(after)
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-main-fuse')
+      fireEvent.click(screen.getByLabelText('I don’t know'))
+      fireEvent.click(screen.getByRole('button', { name: 'Save answer' }))
+      await waitFor(() => expect(answer).toHaveBeenCalledWith('site-demo', 'clr-main-fuse', 'unknown'))
+      expect(await screen.findByText('Marked as unknown.')).toBeTruthy()
+      expect(screen.getByText('Decided')).toBeTruthy()
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      expect(screen.getByText('Marked as unknown.')).toBeTruthy()
+      expect(heading()).toBe(clone().findings.find((f) => f.id === 'fnd-main-fuse')!.title)
+      // Next, now the one primary, moves on.
+      expect(document.querySelectorAll('button[data-variant="primary"]').length).toBe(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Next →' }))
+      expect(screen.queryByText('Marked as unknown.')).toBeNull()
+    }, 10_000)
+
+    it('advances once the returned snapshot shows the finding closed', async () => {
+      const after = unknownAnswer()
+      after.findings = after.findings.map((f) => (f.id === 'fnd-main-fuse' ? { ...f, state: 'resolved' as const } : f))
+      vi.spyOn(api, 'getSnapshot').mockResolvedValue(after)
+      vi.spyOn(api, 'answerClarification').mockResolvedValue(after)
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-main-fuse')
+      fireEvent.click(screen.getByLabelText('I don’t know'))
+      fireEvent.click(screen.getByRole('button', { name: 'Save answer' }))
+      expect(await screen.findByText('Marked as unknown.')).toBeTruthy()
+      await waitFor(() => expect(screen.queryByText('Marked as unknown.')).toBeNull(), { timeout: 3000 })
+    })
+
+    it('words an unknown homeowner answer as unknown, not as an answer', () => {
+      const snapshot = clone()
+      snapshot.clarifications = snapshot.clarifications.map((c) => (c.id === 'clr-hp-photo' ? { ...c, state: 'unknown' as const } : c))
+      renderReview(snapshot, '/sites/site-demo/review?f=fnd-hp-photo')
+      expect(screen.getByText('Marked as unknown by the homeowner.')).toBeTruthy()
+      expect(screen.queryByText('The homeowner answered.')).toBeNull()
+    })
+  })
+
+  describe('more sources (9)', () => {
+    it('lists every remaining citation, each opening the drawer at its own place', () => {
+      const snapshot = clone()
+      const meter = snapshot.findings.find((f) => f.id === 'fnd-meter')!
+      meter.evidence = [
+        { evidenceId: 'video-01', sourceKind: 'seen', tSeconds: 35 },
+        { evidenceId: 'transcript-1', sourceKind: 'said', segmentIndex: 10 },
+        { evidenceId: 'transcript-1', sourceKind: 'said', segmentIndex: 20 },
+        { evidenceId: 'transcript-1', sourceKind: 'said', segmentIndex: 30 },
+        { evidenceId: 'transcript-1', sourceKind: 'said', segmentIndex: 40 },
+      ]
+      renderReview(snapshot, '/sites/site-demo/review?f=fnd-meter')
+      fireEvent.click(screen.getByRole('button', { name: '2 more sources' }))
+      const list = screen.getByRole('list', { name: 'More sources' })
+      const sources = within(list).getAllByRole('button')
+      expect(sources.length).toBe(2)
+      fireEvent.click(sources[1])
+      expect(decodeURIComponent(screen.getByTestId('loc').textContent!)).toContain('sel=evidence:transcript-1:s40')
+    })
+  })
+
+  describe('Ask homeowner in live mode (10)', () => {
+    it('is not offered without an open homeowner request; the professional step is', () => {
+      mode.http = true
+      const snapshot = clone()
+      snapshot.clarifications = snapshot.clarifications.filter((c) => c.respondent !== 'homeowner')
+      renderReview(snapshot, '/sites/site-demo/review?f=fnd-hp-photo')
+      expect(screen.queryByRole('button', { name: 'Ask homeowner' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+    })
+
+    it('does not create a request that the backend cannot store, only the invite for an open one', async () => {
+      mode.http = true
+      const snapshot = clone()
+      expect(snapshot.clarifications.find((c) => c.id === 'clr-hp-photo')?.state).toBe('open')
+      const act = vi.spyOn(api, 'actOnFinding')
+      vi.spyOn(api, 'createInvitation').mockResolvedValue({
+        token: 't', siteId: 'site-demo', url: 'http://localhost/invite/t', expiresAt: '2030-01-01T00:00:00Z',
+      })
+      renderReview(snapshot, '/sites/site-demo/review?f=fnd-hp-photo')
+      fireEvent.click(screen.getByRole('button', { name: 'Ask homeowner' }))
+      expect(await screen.findByText('http://localhost/invite/t')).toBeTruthy()
+      expect(act).not.toHaveBeenCalled()
+      expect(screen.queryByText('Open it in a normal window of the same browser.')).toBeNull()
+    })
+
+    it('shows Fix answer where the consultant can act', () => {
+      mode.http = true
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-meter')
+      expect(screen.getByRole('button', { name: 'Fix answer' })).toBeTruthy()
+    })
+  })
+
+  describe('one Next (14)', () => {
+    it('has no arrow buttons: Next is the footer, Previous a quiet link, and ←/→ still move', () => {
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-meter')
+      expect(screen.queryByRole('button', { name: 'Next finding' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Previous finding' })).toBeNull()
+      expect(screen.getAllByRole('button', { name: /^Next/ }).length).toBe(1)
+      expect(screen.getByRole('button', { name: '← Previous' }).getAttribute('data-variant')).toBe('link')
+    })
+
+    it('hides Previous on the first finding', () => {
+      renderReview()
+      expect(screen.queryByRole('button', { name: '← Previous' })).toBeNull()
+    })
+
+    it('keeps exactly one primary in every decision state', async () => {
+      motion.reduced = true
+      const primaries = () => document.querySelectorAll('button[data-variant="primary"]').length
+      const { qc } = renderReview(clone(), '/sites/site-demo/review?f=fnd-asbestos')
+      expect(primaries()).toBe(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+      expect(primaries()).toBe(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+      expect(primaries()).toBe(1)
+      fireEvent.change(screen.getByLabelText('Why does this not apply?'), { target: { value: 'x' } })
+      act_(() => qc.setQueryData(keys.snapshot('site-demo'), { ...clone(), revision: clone().revision + 1 }))
+      await screen.findByText(/changed while you were writing/)
+      expect(primaries()).toBe(1)
+      decide('fnd-asbestos', 'dismissed')
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm again' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm dismiss' }))
+      await screen.findByText(/^Dismissed\./)
+      expect(primaries()).toBe(1)
+      expect(screen.getByRole('button', { name: 'Next →' }).getAttribute('data-variant')).toBe('primary')
+    })
+  })
+
+  describe('focus after a decision (15)', () => {
+    it('moves focus to the outcome line, then to the next finding title when the card goes', async () => {
+      decide('fnd-penetration', 'accepted')
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-penetration')
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+      const outcome = await screen.findByText('Confirmed.')
+      await waitFor(() => expect(document.activeElement).toBe(outcome))
+      await waitFor(() => expect(screen.queryByText('Confirmed.')).toBeNull(), { timeout: 3000 })
+      const title = screen.getByRole('heading', { level: 2 })
+      expect(title.getAttribute('tabindex')).toBe('-1')
+      await waitFor(() => expect(document.activeElement).toBe(title))
+    })
+
+    it('keeps focus on the outcome line while the card stays (reduced motion)', async () => {
+      motion.reduced = true
+      decide('fnd-penetration', 'accepted')
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-penetration')
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+      const outcome = await screen.findByText('Confirmed.')
+      await waitFor(() => expect(document.activeElement).toBe(outcome))
+    })
+
+    it('does not take focus when the user moved with Next', () => {
+      renderReview(clone(), '/sites/site-demo/review?f=fnd-meter')
+      const next = screen.getByRole('button', { name: 'Next →' })
+      next.focus()
+      fireEvent.click(next)
+      expect(document.activeElement).toBe(next)
+    })
   })
 })

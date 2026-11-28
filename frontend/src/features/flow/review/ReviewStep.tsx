@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Finding, SiteSnapshot } from '@/api/types'
@@ -21,7 +20,7 @@ const CLOSED_LABELS: Record<Finding['state'], string> = {
   resolved: 'Closed by new evidence',
 }
 
-type Outcome = { id: string; text: string; nextId: string | null }
+type Outcome = { id: string; text: string; position: number }
 
 /** Step 3: one finding at a time, blockers first. The index lives in the URL (`?f=`). */
 export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
@@ -31,6 +30,8 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
   const drawer = useEvidenceDrawer()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [showClosed, setShowClosed] = useState(false)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const shownId = useRef<string | null>(null)
 
   const siteId = snapshot.site.id
   const open = orderOpenFindings(snapshot)
@@ -40,6 +41,11 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
   const current = deciding && requested === deciding.id ? deciding : (open.find((f) => f.id === requested) ?? open[0])
   const activeOutcome = outcome && current?.id === outcome.id ? outcome : null
   const index = current ? open.findIndex((f) => f.id === current.id) : -1
+  // The neighbour that takes the decided finding's place, whether or not the snapshot has closed it yet.
+  const rest = outcome ? open.filter((f) => f.id !== outcome.id) : open
+  const outcomeNextId = outcome ? (rest[outcome.position] ?? rest[0])?.id ?? null : null
+  // "I don't know" saves an answer but leaves the finding open: only a closed finding moves on by itself.
+  const closedNow = Boolean(deciding && deciding.state !== 'open')
 
   const pointAt = useCallback(
     (id: string | null) =>
@@ -64,13 +70,23 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
 
   // After a decision: hold the one-line outcome for a beat, then move on. Reduced motion never auto-advances.
   useEffect(() => {
-    if (!activeOutcome || reducedMotion) return
-    const timer = setTimeout(() => goTo(activeOutcome.nextId), BEAT_MS)
+    if (!activeOutcome || reducedMotion || !closedNow) return
+    const timer = setTimeout(() => goTo(outcomeNextId), BEAT_MS)
     return () => clearTimeout(timer)
-  }, [activeOutcome, reducedMotion, goTo])
+  }, [activeOutcome, reducedMotion, closedNow, outcomeNextId, goTo])
+
+  // A card that took focus with it when it went away (decision, Previous) hands focus to the next title.
+  useEffect(() => {
+    const previous = shownId.current
+    shownId.current = current?.id ?? null
+    if (!previous || !current || previous === current.id) return
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    bodyRef.current?.querySelector<HTMLElement>('[data-finding-title]')?.focus()
+  }, [current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const previousId = index > 0 ? open[index - 1].id : null
-  const nextId = activeOutcome ? activeOutcome.nextId : index >= 0 && index < open.length - 1 ? open[index + 1].id : null
+  const nextId = activeOutcome ? outcomeNextId : index >= 0 && index < open.length - 1 ? open[index + 1].id : null
 
   // ←/→ move between findings unless the user is typing or the drawer is open.
   useEffect(() => {
@@ -86,14 +102,13 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
   }, [previousId, nextId, activeOutcome, drawer, goTo])
 
   const decided = (finding: Finding, text: string) => {
-    const rest = open.filter((f) => f.id !== finding.id)
     const position = open.findIndex((f) => f.id === finding.id)
     // The URL may not name this finding yet (first card of a fresh visit); pin it so the outcome line stays on screen.
     pointAt(finding.id)
-    setOutcome({ id: finding.id, text, nextId: (rest[position] ?? rest[0])?.id ?? null })
+    setOutcome({ id: finding.id, text, position })
   }
 
-  const finished = !current || (activeOutcome !== null && activeOutcome.nextId === null && open.every((f) => f.id === current.id))
+  const finished = !current || (activeOutcome !== null && outcomeNextId === null && open.every((f) => f.id === current.id))
   // One blue primary per screen: the card's own action while it is undecided, the footer once it was decided.
   const decidedNow = !current || activeOutcome !== null
   const toChecklist = () => navigate(stepPath(siteId, 'checklist'))
@@ -118,19 +133,16 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
       }
     >
       {current ? (
-        <div className="space-y-3">
+        <div ref={bodyRef} className="space-y-3">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span aria-live="polite" className="tabular">
               {activeOutcome ? 'Decided' : `${index + 1} of ${open.length}`}
             </span>
-            <span className="-mr-2 flex items-center">
-              <IconStep label="Previous finding" disabled={!previousId || Boolean(activeOutcome)} onClick={() => previousId && goTo(previousId)}>
-                <ChevronLeft className="size-4" aria-hidden />
-              </IconStep>
-              <IconStep label="Next finding" disabled={!nextId} onClick={() => nextId && goTo(nextId)}>
-                <ChevronRight className="size-4" aria-hidden />
-              </IconStep>
-            </span>
+            {previousId && !activeOutcome && (
+              <Button variant="link" className="text-muted-foreground hover:text-foreground" onClick={() => goTo(previousId)}>
+                ← Previous
+              </Button>
+            )}
           </div>
           <FindingCard
             key={current.id}
@@ -170,29 +182,5 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
 
       <EvidenceDrawer snapshot={snapshot} />
     </FlowLayout>
-  )
-}
-
-function IconStep({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string
-  disabled: boolean
-  onClick: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-background hover:text-foreground disabled:opacity-30"
-    >
-      {children}
-    </button>
   )
 }

@@ -146,6 +146,8 @@ function PhotoView({ evidence }: { evidence: Evidence }) {
 
 function VideoView({ evidence, t }: { evidence: Evidence; t?: number }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  // The clip that failed to play; a new clip gets a fresh player.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   useEffect(() => {
     const video = videoRef.current
     if (!video || t == null) return
@@ -163,16 +165,30 @@ function VideoView({ evidence, t }: { evidence: Evidence; t?: number }) {
     }
   }, [t, evidence.id])
 
-  if (evidence.url) {
+  if (evidence.url && failedSrc !== evidence.url) {
     return (
       <div className="space-y-2">
-        <video ref={videoRef} controls preload="metadata" src={evidence.url} className="max-h-72 w-full rounded-lg bg-black" />
+        <video
+          ref={videoRef}
+          controls
+          preload="metadata"
+          src={evidence.url}
+          onError={() => setFailedSrc(evidence.url ?? null)}
+          className="max-h-72 w-full rounded-lg bg-black"
+        />
         {t != null && <p className="text-sm text-muted-foreground tabular">Plays from {formatTime(t)}</p>}
       </div>
     )
   }
   const still = nearestStill(evidence, t)
-  if (!still) return <p className="text-sm text-muted-foreground">No clip or still is available for this video yet.</p>
+  const reason = evidence.url ? 'The clip could not be played.' : 'The clip itself is not available here.'
+  if (!still) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {evidence.url ? `${reason} No still is available for this video.` : 'No clip or still is available for this video yet.'}
+      </p>
+    )
+  }
   return (
     <figure className="space-y-2">
       <img
@@ -180,9 +196,8 @@ function VideoView({ evidence, t }: { evidence: Evidence; t?: number }) {
         alt={`${evidence.label}, still at ${formatTime(still.tSeconds)}`}
         className="max-h-80 w-full rounded-lg bg-background object-contain"
       />
-      <figcaption className="text-sm text-muted-foreground tabular">
-        {stillCaption(still.tSeconds, t)}. The clip itself is not available here.
-      </figcaption>
+      <figcaption className="text-sm text-muted-foreground tabular">{stillCaption(still.tSeconds, t)}</figcaption>
+      <p className="text-sm text-muted-foreground">{reason}</p>
     </figure>
   )
 }

@@ -37,7 +37,7 @@ const overflow = (page: Page) =>
   page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }))
 
 const card = (page: Page) => page.getByRole('article')
-const nextFinding = (page: Page) => page.getByRole('button', { name: 'Next finding' })
+const nextFinding = (page: Page) => page.getByRole('button', { name: 'Next →' })
 
 const counter = (page: Page) => page.getByText(/^\d+ of \d+$/)
 

@@ -102,4 +102,30 @@ describe('EvidenceDrawer', () => {
     expect(screen.getByText(/From homeowner/)).toBeTruthy()
     expect(screen.getByText('The fuse box is in the cellar.')).toBeTruthy()
   })
+
+  it('falls back to the nearest still, with its real time, when the clip fails to play', () => {
+    const snapshot = clone()
+    const video = snapshot.evidence.find((e) => e.id === 'video-01') as Evidence
+    video.url = '/clip.mp4'
+    video.keyframes = [{ tSeconds: 12, url: '/a.jpg', evidenceId: 'photo-a' }, { tSeconds: 42, url: '/b.jpg', evidenceId: 'photo-b' }]
+    renderDrawer(snapshot, '/sites/site-demo/review?sel=evidence:video-01:t35')
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Plays from 0:35')).toBeTruthy()
+    fireEvent.error(dialog.querySelector('video')!)
+    expect(dialog.querySelector('video')).toBeNull()
+    expect(within(dialog).queryByText(/Plays from/)).toBeNull()
+    expect(within(dialog).getByText('Still at 0:42 · cited at 0:35')).toBeTruthy()
+    expect(within(dialog).getByText('The clip could not be played.')).toBeTruthy()
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/b.jpg')
+  })
+
+  it('says so when the clip fails and there is no still either', () => {
+    const snapshot = clone()
+    const video = snapshot.evidence.find((e) => e.id === 'video-01') as Evidence
+    video.url = '/clip.mp4'
+    video.keyframes = []
+    renderDrawer(snapshot, '/sites/site-demo/review?sel=evidence:video-01:t35')
+    fireEvent.error(screen.getByRole('dialog').querySelector('video')!)
+    expect(screen.getByText(/The clip could not be played\. No still is available/)).toBeTruthy()
+  })
 })
