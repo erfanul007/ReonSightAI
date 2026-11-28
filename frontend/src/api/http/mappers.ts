@@ -1,0 +1,223 @@
+import type * as UI from '../types'
+import { apiUrl, evidencePath } from './client'
+import type * as Wire from './schema'
+
+const SOURCE_KINDS: Record<Wire.Source, UI.SourceKind> = {
+  visual_observation: 'seen',
+  reported: 'said',
+  inferred: 'inferred',
+  external: 'external',
+  human: 'confirmed',
+}
+
+type MapId = (id: string) => string
+
+export function fromAnswer(value: Wire.AnswerValue, evidenceId: MapId): UI.AnswerValue {
+  switch (value.type) {
+    case 'Radio': return { type: 'radio', partId: value.part_id }
+    case 'Checkbox': return { type: 'checkbox', partIds: value.part_ids }
+    case 'Freetext': return { type: 'text', text: value.text }
+    case 'Image': return { type: 'image', slots: mapSlots(value.slots, evidenceId) }
+  }
+}
+
+export function toAnswer(value: UI.AnswerValue, evidenceId: MapId): Wire.AnswerValue {
+  switch (value.type) {
+    case 'radio': return { type: 'Radio', part_id: value.partId }
+    case 'checkbox': return { type: 'Checkbox', part_ids: value.partIds }
+    case 'text': return { type: 'Freetext', text: value.text }
+    case 'image': return { type: 'Image', slots: mapSlots(value.slots, evidenceId) }
+  }
+}
+
+function mapSlots(slots: Record<string, string[]>, evidenceId: MapId) {
+  return Object.fromEntries(Object.entries(slots).map(([part, ids]) => [part, ids.map(evidenceId)]))
+}
+
+export function evidenceRef(ref: Wire.EvidenceRef, source: Wire.Source | null, evidenceId: MapId): UI.EvidenceRef {
+  const locator = ref.locator
+  const id = evidenceId(ref.evidence_id)
+  const base = {
+    evidenceId: id === ref.evidence_id ? ref.source_id || id : id,
+    sourceKind: source ? SOURCE_KINDS[source] : locator.type === 'transcript_segment' ? 'said' : 'seen',
+  } satisfies UI.EvidenceRef
+  switch (locator.type) {
+    case 'transcript_segment': return { ...base, segmentIndex: locator.segment, quote: locator.quote }
+    case 'video_time': return { ...base, tSeconds: locator.t_seconds }
+    case 'whole_image': return base
+  }
+}
+
+export const neutralId = (e: Wire.Evidence) => e.source_id || e.id
+
+export function mapEvidence(rows: Wire.Evidence[]): UI.Evidence[] {
+  const ids = new Map(rows.map((row) => [row.id, neutralId(row)]))
+  const keyframes = new Map<string, UI.Keyframe[]>()
+  for (const row of rows) {
+    if (!row.derived_from || row.kind !== 'keyframe') continue
+    const video = row.derived_from.evidence_id
+    const frames = keyframes.get(video) ?? []
+    frames.push({
+      evidenceId: neutralId(row),
+      tSeconds: row.derived_from.t_seconds,
+      url: apiUrl(evidencePath(row.site_id, row.id)),
+    })
+    keyframes.set(video, frames)
+  }
+  for (const frames of keyframes.values()) frames.sort((a, b) => a.tSeconds - b.tSeconds)
+
+  return rows.map((row) => {
+    const url = apiUrl(evidencePath(row.site_id, row.id))
+    const kind = row.kind === 'keyframe' ? 'photo' : row.kind
+    const derived = row.derived_from
+    return {
+      id: neutralId(row),
+      kind,
+      label: row.filename ?? neutralId(row),
+      area: null,
+      processing: row.processing === 'pending' ? 'uploaded' : row.processing,
+      contributor: row.uploaded_by === 'homeowner' ? 'homeowner' : 'professional',
+      addedAt: row.created_at,
+      url: kind === 'photo' || kind === 'video' ? url : undefined,
+      thumbUrl: kind === 'photo' ? url : keyframes.get(row.id)?.[0]?.url,
+      durationSeconds: row.duration_seconds ?? undefined,
+      keyframes: keyframes.get(row.id),
+      derivedFrom: derived ? { videoId: ids.get(derived.evidence_id) ?? derived.evidence_id, tSeconds: derived.t_seconds } : undefined,
+    }
+  })
+}
+
+export function mapRun(run: Wire.Run | null): UI.Run {
+  const status = run?.status
+  return {
+    id: run?.id ?? '',
+    status: status === 'queued' ? 'running' : status === 'interrupted' ? 'failed' : status ?? 'idle',
+    stage: null,
+    processedSources: 0,
+    totalSources: 0,
+    startedAt: run?.started_at ?? null,
+    finishedAt: run?.finished_at ?? null,
+    error: run?.error ?? undefined,
+  }
+}
+
+export function mapSite(site: Wire.Site): UI.SiteSummary {
+  return {
+    id: site.id, name: site.name, address: site.address ?? '', lastUpdated: site.created_at,
+    isDemo: false, visitLabel: 'Site visit', scope: [], answered: 0, applicable: 0, openActions: 0,
+  }
+}
+
+const ENTITY_AREAS: Record<UI.EntityType, UI.AreaId> = {
+  roof: 'roof', meter_cabinet: 'electrical', house_connection: 'electrical', heating_system: 'heating',
+  hot_water_tank: 'heating', heat_pump_location: 'outdoor', wall_opening: 'overview',
+  battery_location: 'electrical', inverter_location: 'electrical', other: 'overview',
+}
+
+function mapEntity(row: Wire.SiteGraph['entities'][number], evidenceId: MapId): UI.Entity {
+  const type = Object.hasOwn(ENTITY_AREAS, row.type) ? row.type as UI.EntityType : 'other'
+  return {
+    id: row.id, type, label: row.label, area: ENTITY_AREAS[type], zone: row.zone ?? 'unplaced',
+    existing: false,
+    itemIds: row.item_ids, findingIds: row.finding_ids,
+    assertions: row.attributes.map((attr) => ({
+      key: attr.name,
+      label: attr.name,
+      value: typeof attr.value === 'string' ? attr.value : JSON.stringify(attr.value) ?? '',
+      sourceKind: SOURCE_KINDS[attr.source_kind],
+      confidence: 0,
+      evidence: attr.evidence.map((ref) => evidenceRef(ref, attr.source_kind, evidenceId)),
+    })),
+  }
+}
+
+function mapFinding(
+  row: Wire.Finding, evidenceId: MapId, areas: Map<string, UI.AreaId>, homeownerFindings: Set<string | null>,
+): UI.Finding {
+  return {
+    id: row.id, kind: row.kind === 'missing' ? 'gap' : row.kind, severity: row.severity,
+    certainty: row.established ? 'established' : 'suspected',
+    title: row.title, whyItMatters: row.detail, nextStep: row.next_action ?? '',
+    actor: homeownerFindings.has(row.id) ? 'homeowner' : 'consultant',
+    area: row.entity_ids.map((id) => areas.get(id)).find((area) => area && area !== 'overview') ?? 'overview',
+    entityIds: row.entity_ids, itemIds: row.item_ids,
+    evidence: row.evidence.map((ref) => evidenceRef(ref, row.source_kind, evidenceId)),
+    blocksReadiness: row.blocks_readiness, state: row.state,
+  }
+}
+
+export function mapClarification(row: Wire.Clarification, evidenceId: MapId): UI.Clarification {
+  let control: UI.ClarificationControl = { type: 'text' }
+  if (row.kind === 'request_photo') {
+    control = { type: 'upload', accept: 'photo' }
+  } else if (row.options.length) {
+    control = { type: 'choice', options: row.options.map((option) => option.text) }
+  }
+
+  const response = row.response
+  const labels = response?.choice_ids.map((id) => row.options.find((option) => option.id === id)?.text ?? id)
+  const answer = response?.evidence_ids.length ? response.evidence_ids.map(evidenceId)
+    : labels?.length ? labels.join(', ') : response?.text ?? undefined
+  return {
+    id: row.id, findingId: row.finding_id, question: row.question, control, respondent: row.target_role,
+    state: response?.unknown ? 'unknown' : row.state === 'dismissed' ? 'answered' : row.state,
+    answer,
+  }
+}
+
+type SnapshotRows = {
+  site: Wire.SiteDetail
+  checklist: Wire.ChecklistView
+  evidence: Wire.Evidence[]
+  graph: Wire.SiteGraph
+  findings: Wire.Finding[] | null
+  clarifications: Wire.Clarification[]
+}
+
+export function mapSnapshot(rows: SnapshotRows): UI.SiteSnapshot {
+  const ids = new Map(rows.evidence.map((e) => [e.id, neutralId(e)]))
+  const evidenceId = (id: string) => ids.get(id) ?? id
+  const answers: Record<string, UI.ItemAnswer> = Object.fromEntries(rows.checklist.items.map((row) => {
+    // Keep visibility for display rows without counting them as answerable.
+    const answer: UI.ItemAnswer = {
+      itemId: row.item_id, value: row.value ? fromAnswer(row.value, evidenceId) : null,
+      status: row.status ?? 'needs_human', applicability: row.applicability ?? 'pending', review: row.review_state,
+      confidence: row.confidence ?? 0, reason: row.reason ?? '', nextStep: row.next_action ?? undefined,
+      evidence: row.evidence.map((ref) => evidenceRef(ref, row.source_kind, evidenceId)), changedInRevision: -1,
+    }
+    return [row.item_id, answer]
+  }))
+  const shown = rows.checklist.items.filter((row) => row.status !== null && row.applicability === 'shown')
+  const answered = shown.filter((row) => row.status === 'filled').length
+  const applicable = shown.length
+  const entities = rows.graph.entities.map((row) => mapEntity(row, evidenceId))
+  const areas = new Map(entities.map((entity) => [entity.id, entity.area]))
+  const homeownerFindings = new Set(rows.clarifications.filter((row) => row.target_role === 'homeowner').map((row) => row.finding_id))
+  const findings = (rows.findings ?? []).map((row) => mapFinding(row, evidenceId, areas, homeownerFindings))
+  const open = findings.filter((finding) => finding.state === 'open')
+  const ready = rows.site.readiness ?? rows.checklist.readiness
+  const blockers = [...new Set([
+    ...ready.blocking_finding_ids,
+    ...open.filter((finding) => finding.blocksReadiness).map((finding) => finding.id),
+  ])]
+  const missingRequired = ready.unresolved_required_item_ids
+
+  return {
+    site: { ...mapSite(rows.site), answered, applicable, openActions: open.length },
+    revision: rows.site.revision,
+    checklist: rows.checklist.template,
+    answers,
+    evidence: mapEvidence(rows.evidence),
+    entities,
+    findings,
+    clarifications: rows.clarifications.map((row) => mapClarification(row, evidenceId)),
+    run: mapRun(rows.site.latest_run),
+    readiness: {
+      ready: rows.findings !== null && ready.ready && blockers.length === 0 && missingRequired.length === 0,
+      blockers, missingRequired, answered, applicable,
+    },
+  }
+}
+
+export const transcriptSegments = (transcript: Wire.Transcript['segments']): UI.TranscriptSegment[] =>
+  transcript.map((segment, index) => ({ ...segment, index, role: 'unknown' }))

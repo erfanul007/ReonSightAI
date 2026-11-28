@@ -1,0 +1,222 @@
+import type { Api, Evidence, SiteSnapshot } from './types'
+import { getJson, HttpError, postJson, request, sitePath, evidencePath } from './http/client'
+import { mapClarification, mapEvidence, mapRun, mapSite, mapSnapshot, neutralId, toAnswer, transcriptSegments } from './http/mappers'
+import { invitedSite } from './http/invitation'
+import type * as Wire from './http/schema'
+import { subscribeToEvents } from './http/sse'
+
+const activeChecklists = new Map<string, { id: string; revision: number }>()
+const evidenceIds = new Map<string, Map<string, string>>()
+
+function listEvidence(siteId: string) {
+  return getJson<Wire.Evidence[]>(sitePath(siteId) + '/evidence')
+}
+
+function listClarifications(siteId: string) {
+  return getJson<Wire.Clarification[]>(sitePath(siteId) + '/clarifications')
+}
+
+async function optionalRead<T>(pending: Promise<T>): Promise<T | null> {
+  try {
+    return await pending
+  } catch (error) {
+    // These collection routes were published before their implementations.
+    if (error instanceof HttpError && error.status === 501 && error.code === 'not_implemented') return null
+    throw error
+  }
+}
+
+function checklistId(site: Wire.SiteDetail, index: Wire.ChecklistView[]) {
+  const id = site.checklist_id ?? index[0]?.id
+  if (!id) throw new Error('This site does not have a checklist yet.')
+  return id
+}
+
+async function readSnapshot(siteId: string, retry = true): Promise<SiteSnapshot> {
+  const path = sitePath(siteId)
+  const site = getJson<Wire.SiteDetail>(path)
+  const index = getJson<Wire.ChecklistView[]>(path + '/checklists')
+  const [detail, checklist, evidence, graph, findings, clarifications] = await Promise.all([
+    site,
+    Promise.all([site, index]).then(([detail, index]) =>
+      getJson<Wire.ChecklistView>(path + '/checklists/' + encodeURIComponent(checklistId(detail, index))),
+    ),
+    listEvidence(siteId),
+    optionalRead(getJson<Wire.SiteGraph>(path + '/graph')),
+    optionalRead(getJson<Wire.Finding[]>(path + '/findings')),
+    optionalRead(listClarifications(siteId)),
+  ])
+  if (detail.revision !== checklist.revision) {
+    if (retry) return readSnapshot(siteId, false)
+    throw new HttpError(409, 'revision_conflict', 'The site changed while loading. Reload the workspace.')
+  }
+
+  activeChecklists.set(siteId, { id: checklist.id, revision: detail.revision })
+  evidenceIds.set(siteId, new Map(evidence.map((row) => [row.id, neutralId(row)])))
+  const snapshot = mapSnapshot({
+    site: detail, checklist, evidence, graph: graph ?? { entities: [], relationships: [] },
+    findings, clarifications: clarifications ?? [],
+  })
+  await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item)))
+  return snapshot
+}
+
+async function loadEvidenceContent(row: Wire.Evidence, item: Evidence) {
+  if (row.kind === 'note') {
+    item.text = await (await request(evidencePath(row.site_id, row.id))).text()
+  } else if (row.kind === 'transcript') {
+    const content = await getJson<Wire.Transcript>(evidencePath(row.site_id, row.id))
+    item.segments = transcriptSegments(content.segments)
+  }
+}
+
+function upload(siteId: string, value: File | string, clarificationId?: string) {
+  const body = new FormData()
+  if (typeof value === 'string') body.set('note', value)
+  else body.set('file', value)
+  if (clarificationId) body.set('clarification_id', clarificationId)
+  return getJson<Wire.Evidence>(sitePath(siteId) + '/evidence', { method: 'POST', body })
+}
+
+function transcriptFile(text: string) {
+  // Reonic JSON is passed through. Pasted plain text has no speaker or timestamp metadata.
+  let content = text
+  try {
+    JSON.parse(text)
+  } catch {
+    content = JSON.stringify({ segments: [{ timeSeconds: 0, speaker: '', text }] })
+  }
+  return new File([content], 'transcript.json', { type: 'application/json' })
+}
+
+async function wireEvidenceIds(siteId: string) {
+  const evidence = await listEvidence(siteId)
+  const ids = new Map(evidence.flatMap((row) => [[neutralId(row), row.id], [row.id, row.id]]))
+  return (id: string) => {
+    const uuid = ids.get(id)
+    if (!uuid) throw new Error('Evidence ' + id + ' is no longer available on this site.')
+    return uuid
+  }
+}
+
+async function respond(siteId: string, clarificationId: string, answer: string | string[]) {
+  const path = sitePath(siteId) + '/clarifications/' + encodeURIComponent(clarificationId) + '/response'
+  let body: Wire.ClarificationResponse
+  if (answer === 'unknown') {
+    body = { unknown: true }
+  } else if (Array.isArray(answer)) {
+    body = { evidence_ids: answer.map(await wireEvidenceIds(siteId)) }
+  } else {
+    const clarification = (await listClarifications(siteId)).find((row) => row.id === clarificationId)
+    if (!clarification) throw new Error('This clarification is no longer available.')
+    const option = clarification.options.find((option) => option.text === answer)
+    body = option ? { choice_ids: [option.id] } : { text: answer }
+  }
+  await postJson(path, body)
+}
+
+export const httpApi: Api = {
+  async listSites() {
+    return (await getJson<Wire.Site[]>('/sites')).map(mapSite)
+  },
+
+  getSnapshot: readSnapshot,
+
+  async uploadEvidence(siteId, input) {
+    const files = Array.isArray(input) ? input : [input.kind === 'note' ? input.text : transcriptFile(input.text)]
+    const rows: Wire.Evidence[] = []
+    // The backend accepts only one file per request.
+    for (const file of files) rows.push(await upload(siteId, file))
+    const result = mapEvidence(rows)
+    await Promise.all(result.map((item, index) => loadEvidenceContent(rows[index], item)))
+    return result
+  },
+
+  async startRun(siteId) {
+    return mapRun(await postJson<Wire.Run>(sitePath(siteId) + '/runs'))
+  },
+
+  async reviewAnswer(siteId, itemId, cmd, expectedRevision) {
+    const path = sitePath(siteId)
+    let checklist = activeChecklists.get(siteId)
+    if (checklist?.revision !== expectedRevision) {
+      const [site, index] = await Promise.all([
+        getJson<Wire.SiteDetail>(path), getJson<Wire.ChecklistView[]>(path + '/checklists'),
+      ])
+      if (site.revision !== expectedRevision) {
+        throw new HttpError(409, 'revision_conflict', 'The site has changed. Reload the workspace.')
+      }
+      checklist = { id: checklistId(site, index), revision: site.revision }
+    }
+    const body: { expected_revision: number; note?: string; value?: Wire.AnswerValue } = {
+      expected_revision: expectedRevision, note: 'note' in cmd ? cmd.note : undefined,
+    }
+    if (cmd.action === 'correct') {
+      const resolve = cmd.value.type === 'image' ? await wireEvidenceIds(siteId) : (id: string) => id
+      body.value = toAnswer(cmd.value, resolve)
+    }
+    await postJson(path + '/checklists/' + encodeURIComponent(checklist.id) +
+      '/items/' + encodeURIComponent(itemId) + ':' + cmd.action, body)
+    return readSnapshot(siteId)
+  },
+
+  async actOnFinding(siteId, findingId, cmd, expectedRevision) {
+    if (cmd.action === 'request_evidence') {
+      throw new Error('Requesting evidence from a finding is not supported by the backend yet.')
+    }
+    await postJson(sitePath(siteId) + '/findings/' + encodeURIComponent(findingId) + ':' + cmd.action, {
+      expected_revision: expectedRevision, note: cmd.note,
+    })
+    return readSnapshot(siteId)
+  },
+
+  async answerClarification(siteId, clarificationId, answer) {
+    await respond(siteId, clarificationId, answer)
+    return readSnapshot(siteId)
+  },
+
+  async createInvitation(siteId) {
+    const invite = await postJson<Wire.Invite>(sitePath(siteId) + '/invites', {})
+    const token = new URL(invite.url).pathname.split('/').at(-1)
+    if (!token) throw new Error('The backend did not return an invitation token.')
+    return { token: decodeURIComponent(token), siteId, url: invite.url, expiresAt: invite.expires_at }
+  },
+
+  async getInvitation(token) {
+    const siteId = await invitedSite(token)
+    const [site, clarifications] = await Promise.all([
+      getJson<Wire.SiteDetail>(sitePath(siteId)), listClarifications(siteId),
+    ])
+    return {
+      siteName: site.name,
+      askedBy: 'your installer',
+      requests: clarifications.filter((row) => row.target_role === 'homeowner')
+        .map((row) => mapClarification(row, (id) => id)),
+    }
+  },
+
+  async submitInvitation(token, clarificationId, answer) {
+    const siteId = await invitedSite(token)
+    if (Array.isArray(answer)) {
+      for (const file of answer) await upload(siteId, file, clarificationId)
+    } else {
+      await respond(siteId, clarificationId, answer)
+    }
+  },
+
+  async exportHandover(siteId) {
+    const path = sitePath(siteId) + '/handovers'
+    const handovers = await getJson<Wire.Handover[]>(path)
+    let handover = handovers.reduce<Wire.Handover | undefined>(
+      (latest, candidate) => !latest || candidate.revision >= latest.revision ? candidate : latest, undefined,
+    )
+    if (!handover) {
+      const snapshot = await readSnapshot(siteId)
+      if (!snapshot.readiness.ready) throw new Error('This site is blocked. The backend can only export an approved handover.')
+      handover = await postJson<Wire.Handover>(path, { expected_revision: snapshot.revision })
+    }
+    return (await request(path + '/' + encodeURIComponent(handover.id) + '/export')).blob()
+  },
+
+  subscribe: subscribeToEvents((siteId, id) => evidenceIds.get(siteId)?.get(id) ?? id),
+}
