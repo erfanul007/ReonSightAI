@@ -265,20 +265,54 @@ describe('HTTP Api', () => {
     const path = sitePath + '/handovers'
     const fetch = mockFetch((url, init) => url === path && !init.method ? json([]) : undefined)
     const draft = JSON.parse(await (await httpApi.exportHandover(siteId)).text())
-    expect(draft).toMatchObject({ draft: true, approved: false })
+    expect(draft).toMatchObject({ draft: true, approved: false, revision: fixture.site.revision })
     expect(draft).toHaveProperty('answers')
     expect(draft).toHaveProperty('readiness')
     expect(fetch.mock.calls.filter(([, init]) => init.method === 'POST')).toHaveLength(0)
   })
 
-  it('downloads the newest approved handover as a JSON blob', async () => {
+  it('exports a ready site as a draft when it has no approval, using GET only', async () => {
     const path = sitePath + '/handovers'
-    mockFetch((url) => {
-      if (url === path) return json([{ id: photo.id, revision: 3 }, { id: note.id, revision: 4 }])
-      if (url === path + '/' + note.id + '/export') return json({ handover_id: note.id })
+    const fetch = mockFetch((url) => {
+      if (url === path) return json([])
+      if (url === sitePath) return json({
+        ...fixture.site,
+        readiness: { ready: true, blocking_finding_ids: [], unresolved_required_item_ids: [] },
+      })
+      if (url === sitePath + '/findings') return json([])
+    })
+    const draft = JSON.parse(await (await httpApi.exportHandover(siteId)).text())
+    expect(draft).toMatchObject({ draft: true, approved: false, readiness: { ready: true } })
+    expect(fetch.mock.calls.every(([, init]) => (init.method ?? 'GET') === 'GET')).toBe(true)
+  })
+
+  it('exports the current draft when an older approved handover exists', async () => {
+    const path = sitePath + '/handovers'
+    const fetch = mockFetch((url) => {
+      if (url === path) return json([{ id: photo.id, revision: fixture.site.revision - 1 }])
+    })
+    const draft = JSON.parse(await (await httpApi.exportHandover(siteId)).text())
+    expect(draft).toMatchObject({
+      draft: true, approved: false, revision: fixture.site.revision, readiness: { ready: false },
+    })
+    expect(fetch.mock.calls.every(([url, init]) => !url.endsWith('/export') && (init.method ?? 'GET') === 'GET')).toBe(true)
+  })
+
+  it('downloads the latest approval for the current revision as a JSON blob', async () => {
+    const path = sitePath + '/handovers'
+    const revision = fixture.site.revision
+    const exported = { handover_id: note.id, manifest: { revision } }
+    const fetch = mockFetch((url) => {
+      if (url === path) return json([
+        { id: photo.id, revision },
+        { id: note.id, revision },
+        { id: 'different-revision', revision: revision + 1 },
+      ])
+      if (url === path + '/' + note.id + '/export') return json(exported)
     })
     const result = await httpApi.exportHandover(siteId)
     expect(result.type).toBe('application/json')
-    expect(await result.text()).toBe(JSON.stringify({ handover_id: note.id }))
+    expect(await result.text()).toBe(JSON.stringify(exported))
+    expect(fetch.mock.calls.every(([, init]) => (init.method ?? 'GET') === 'GET')).toBe(true)
   })
 })

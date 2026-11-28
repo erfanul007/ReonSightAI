@@ -10,7 +10,7 @@ export function ChecklistValue({
   value: AnswerValue | null | undefined
   evidenceById: Map<string, Evidence>
 }) {
-  if (item.type === 'Signature') return 'Signed by a person'
+  if (item.type === 'Signature') return 'Requires a human signature'
 
   if (item.type === 'Radio' && value?.type === 'radio') {
     return item.parts.find((part) => part.id === value.partId)?.text ?? 'No answer yet'

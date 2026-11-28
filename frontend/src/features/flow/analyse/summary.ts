@@ -3,13 +3,19 @@ import { openFindings } from '../steps'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-/** One sentence for the end of a run, built only from what the snapshot holds. */
+/** End-of-run summary built only from what the snapshot holds. */
 export function summarise(snapshot: SiteSnapshot): string {
   const components = snapshot.entities.length
   const open = openFindings(snapshot)
   const blocking = open.filter((f) => f.blocksReadiness).length
   const found = components === 0 ? 'Found no components yet' : `Found ${plural(components, 'component', 'components')}`
-  if (open.length === 0) return `${found}. Nothing is left to check.`
+  if (open.length === 0) {
+    const missing = snapshot.readiness.missingRequired.length
+    const remaining = missing > 0
+      ? ` ${plural(missing, 'required checklist item still needs an answer', 'required checklist items still need answers')}.`
+      : ''
+    return `${found}. No findings to review.${remaining}`
+  }
   const toCheck = plural(open.length, 'thing', 'things') + ' to check'
   if (blocking === 0) return `${found} and ${toCheck}. None of them block planning.`
   if (open.length === 1) return `${found} and 1 thing to check, and it blocks planning.`

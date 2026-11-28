@@ -18,6 +18,7 @@ export function AnalyseStep({ snapshot }: { snapshot: SiteSnapshot }) {
   const [house, setHouse] = useState(canDrawHouse)
   const { run } = snapshot
   const hasEvidence = snapshot.evidence.length > 0
+  const housePanel = <HousePanel snapshot={snapshot} showSchematic={house} onFail={() => setHouse(false)} />
 
   const go = (step: Parameters<typeof stepPath>[1]) => () => navigate(stepPath(siteId, step))
   const begin = () => start.mutate()
@@ -32,10 +33,10 @@ export function AnalyseStep({ snapshot }: { snapshot: SiteSnapshot }) {
     house ? (
       <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>{left}</div>
-        <HousePanel snapshot={snapshot} onFail={() => setHouse(false)} />
+        {housePanel}
       </div>
     ) : (
-      <div className="max-w-3xl">{left}</div>
+      <div className="max-w-3xl space-y-5">{left}{housePanel}</div>
     )
 
   if (run.status === 'running') {
@@ -56,7 +57,7 @@ export function AnalyseStep({ snapshot }: { snapshot: SiteSnapshot }) {
           </div>
         }
       >
-        {withHouse(<Stages run={run} />)}
+        {withHouse(<Stages run={run} evidence={snapshot.evidence} />)}
       </FlowLayout>
     )
   }
@@ -88,7 +89,7 @@ export function AnalyseStep({ snapshot }: { snapshot: SiteSnapshot }) {
             Some sources could not be read, so this picture may be incomplete.
           </p>
         )}
-        {house ? <HousePanel snapshot={snapshot} onFail={() => setHouse(false)} /> : null}
+        {housePanel}
       </FlowLayout>
     )
   }

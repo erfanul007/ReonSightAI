@@ -52,7 +52,7 @@ export function FlowLayout({
       </header>
 
       <main className={cn('mx-auto w-full flex-1 px-6 py-7', wide ? 'max-w-5xl' : 'max-w-3xl')}>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+        <h1 tabIndex={-1} className="text-2xl font-semibold tracking-tight text-foreground outline-none!">{title}</h1>
         {lead && <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{lead}</p>}
         <div className="mt-5">{children}</div>
       </main>

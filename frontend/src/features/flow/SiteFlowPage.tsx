@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { useRunEvents, useSnapshot } from '@/api/hooks'
 import { Button } from '@/components/Button'
@@ -21,6 +22,17 @@ export function SiteFlowPage() {
   const { siteId = '', step } = useParams()
   const { data: snapshot, error, refetch, isFetching } = useSnapshot(siteId)
   useRunEvents(siteId)
+  const content = useRef<HTMLDivElement>(null)
+  const previousStep = useRef<string | null>(null)
+  const path = snapshot && isStepId(step) ? stepPath(siteId, step) : null
+
+  useLayoutEffect(() => {
+    if (!path) return
+    if (previousStep.current && previousStep.current !== path) {
+      content.current?.querySelector('h1')?.focus()
+    }
+    previousStep.current = path
+  }, [path])
 
   if (!snapshot) {
     return (
@@ -42,5 +54,5 @@ export function SiteFlowPage() {
 
   if (!isStepId(step)) return <Navigate to={stepPath(snapshot.site.id, defaultStep(snapshot))} replace />
   const Step = STEP_COMPONENTS[step]
-  return <Step snapshot={snapshot} />
+  return <div ref={content} className="contents"><Step snapshot={snapshot} /></div>
 }
