@@ -51,5 +51,5 @@ Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interfa
 | D1 | Claude Sonnet 5.5 | `feat/fe-flow-collect` | steps 1 Collect + 2 Analyse | merged |
 | D2 | Claude Sonnet 5.5 | `feat/fe-flow-review` | step 3 Review (one finding at a time) + evidence drawer | merged |
 | D3 | Codex · GPT-6.2 Sol | `feat/fe-flow-checklist` | steps 4 Checklist + 5 Handover, Sites page | merged |
-| E2 | Claude Sonnet 5.5 | `feat/fe-flow-polish` | polish (one primary per screen, quiet 3D, fewer links), e2e, remove old dashboard | running |
-| R2 | Codex · GPT-6.2 Sol | — | cross-provider review | todo |
+| E2 | Claude Sonnet 5.5 | `feat/fe-flow-polish` | polish (one primary per screen, quiet 3D, fewer links), e2e, remove old dashboard | merged |
+| R2 | Codex · GPT-6.2 Sol | — | cross-provider review | running |
