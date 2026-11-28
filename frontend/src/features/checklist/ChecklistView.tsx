@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import type { AreaId, Finding, SiteSnapshot } from '@/api/types'
-import { useWorkspaceState } from '@/lib/selection'
+import type { Finding, SiteSnapshot } from '@/api/types'
+import { type ChecklistFilter, useWorkspaceState } from '@/lib/selection'
 import { cn } from '@/lib/utils'
 import { ChecklistItemRow } from './ChecklistItemRow'
 import {
   AREA_LABELS,
-  type ChecklistFilter,
-  getItemApplicability,
+  buildItemLookup,
+  getItemVisibility,
   isAnswerableItem,
   isItemAnswered,
   matchesFilter,
@@ -23,19 +23,19 @@ const FILTERS: { id: ChecklistFilter; label: string }[] = [
 ]
 
 export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
-  const { area, setArea } = useWorkspaceState()
-  const [filter, setFilterState] = useState<ChecklistFilter>('all')
+  const { area, setArea, filter, setFilter: setFilterParam, selection, select } = useWorkspaceState()
+  const selectedItemId = selection?.kind === 'item' ? selection.id : null
+  const scrollToSelected = useCallback((row: HTMLDivElement | null) => {
+    if (selectedItemId) row?.scrollIntoView?.({ block: 'nearest' })
+  }, [selectedItemId])
   // Rows the user just acted on stay visible under the active filter, so a correction is confirmed in place
   // instead of the row vanishing because it no longer "needs attention".
   const [pinnedIds, setPinnedIds] = useState<ReadonlySet<string>>(() => new Set())
   const setFilter = (next: ChecklistFilter) => {
-    setFilterState(next)
+    setFilterParam(next)
     setPinnedIds(new Set())
   }
   const pinItem = (itemId: string) => setPinnedIds((prev) => (prev.has(itemId) ? prev : new Set(prev).add(itemId)))
-  const visibleInFilter = (item: Parameters<typeof matchesFilter>[0]) =>
-    pinnedIds.has(item.id) || matchesFilter(item, snapshot.answers[item.id], filter)
-
   // Never animate revision highlights on initial hydration (UI_UX §6).
   const [initialRevision] = useState(() => snapshot.revision)
 
@@ -61,36 +61,31 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
     return map
   }, [snapshot.findings])
 
-  // Compute filter counts across all answerable items (or current area if selected).
-  const filterCounts = useMemo(() => {
-    let all = 0
-    let attention = 0
-    let missing = 0
-    let conflict = 0
-    for (const block of snapshot.checklist.blocks) {
-      for (const seg of block.segments) {
-        if (area !== 'overview' && segmentArea(block.name, seg.name) !== area) continue
-        for (const item of seg.items) {
-          all += 1
-          const ans = snapshot.answers[item.id]
-          if (isAnswerableItem(item)) {
-            if (needsAttention(ans)) attention += 1
-            if (ans?.status === 'missing' && ans.applicability !== 'hidden') missing += 1
-            if (ans?.status === 'conflict' && ans.applicability !== 'hidden') conflict += 1
+  const itemLookup = useMemo(() => buildItemLookup(snapshot.checklist), [snapshot.checklist])
+  const filterCounts = { all: 0, attention: 0, missing: 0, conflict: 0 }
+  const blocks = snapshot.checklist.blocks.map((block) => block.segments
+    .map((segment, segmentIndex) => {
+      const inArea = area === 'overview' || segmentArea(block.name, segment.name) === area
+      const hasSelectedItem = segment.items.some((item) => item.id === selectedItemId)
+      const rows = segment.items.map((item) => {
+        const visibility = getItemVisibility(item, segment, block, snapshot.answers)
+        const answer = snapshot.answers[item.id]
+        if (inArea) {
+          for (const { id } of FILTERS) {
+            if (matchesFilter(item, answer, id, visibility.applicability)) filterCounts[id]++
           }
         }
-      }
-    }
-    return { all, attention, missing, conflict }
-  }, [snapshot.checklist.blocks, snapshot.answers, area])
+        return { item, answer, ...visibility }
+      })
+      const visibleRows = rows.filter(({ item, answer, applicability }) =>
+        item.id === selectedItemId ||
+        (inArea && (pinnedIds.has(item.id) || matchesFilter(item, answer, filter, applicability))),
+      )
+      return { segment, segmentIndex, rows, visibleRows, inArea, hasSelectedItem }
+    })
+    .filter(({ inArea, visibleRows }) => (inArea && filter === 'all') || visibleRows.length > 0))
 
-  const toggleBlock = (idx: number) =>
-    setCollapsedBlocks((prev) => ({ ...prev, [idx]: !prev[idx] }))
-
-  const toggleSegment = (key: string) =>
-    setCollapsedSegments((prev) => ({ ...prev, [key]: !prev[key] }))
-
-  const activeAreaLabel = AREA_LABELS[(area as AreaId) ?? 'overview'] ?? area
+  const activeAreaLabel = AREA_LABELS[area]
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 p-5">
@@ -154,20 +149,11 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
 
       <div className="space-y-4">
         {snapshot.checklist.blocks.map((block, blockIndex) => {
-          const matchingSegments = block.segments
-            .map((segment, segmentIndex) => ({ segment, segmentIndex }))
-            .filter(({ segment }) => area === 'overview' || segmentArea(block.name, segment.name) === area)
-            .map(({ segment, segmentIndex }) => {
-              const items = segment.items.filter(visibleInFilter)
-              return { segment, segmentIndex, items }
-            })
-            .filter((entry) => filter === 'all' || entry.items.length > 0)
+          const matchingSegments = blocks[blockIndex]
+          if (matchingSegments.length === 0 && (area !== 'overview' || filter !== 'all')) return null
 
-          if (matchingSegments.length === 0 && (area !== 'overview' || filter !== 'all')) {
-            return null
-          }
-
-          const isBlockOpen = !collapsedBlocks[blockIndex]
+          const hasSelectedItem = matchingSegments.some((segment) => segment.hasSelectedItem)
+          const isBlockOpen = hasSelectedItem || !collapsedBlocks[blockIndex]
 
           return (
             <section
@@ -177,7 +163,10 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
               <button
                 type="button"
                 aria-expanded={isBlockOpen}
-                onClick={() => toggleBlock(blockIndex)}
+                onClick={() => {
+                  if (hasSelectedItem) select(null)
+                  setCollapsedBlocks((prev) => ({ ...prev, [blockIndex]: isBlockOpen }))
+                }}
                 className="relative flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-background/60"
               >
                 <span
@@ -200,24 +189,22 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
 
               {isBlockOpen && (
                 <div className="space-y-3 border-t border-border bg-background/40 p-3">
-                  {matchingSegments.map(({ segment, segmentIndex, items }) => {
+                  {matchingSegments.map(({ segment, segmentIndex, rows, visibleRows, hasSelectedItem }) => {
                     const segKey = `${blockIndex}-${segmentIndex}`
-                    const isSegOpen = !collapsedSegments[segKey]
+                    const isSegOpen = hasSelectedItem || !collapsedSegments[segKey]
 
                     let applicableCount = 0
                     let answeredCount = 0
                     const issueKeys = new Set<string>()
 
-                    for (const item of segment.items) {
-                      const app = getItemApplicability(item, segment, block, snapshot.answers)
-                      const ans = snapshot.answers[item.id]
+                    for (const { item, answer, applicability } of rows) {
                       const findingsForItem = openFindingsByItemId.get(item.id) ?? []
                       for (const f of findingsForItem) issueKeys.add(`finding:${f.id}`)
 
-                      if (isAnswerableItem(item) && app === 'shown') {
+                      if (isAnswerableItem(item) && applicability === 'shown') {
                         applicableCount += 1
-                        if (isItemAnswered(ans)) answeredCount += 1
-                        if (needsAttention(ans) && findingsForItem.length === 0) {
+                        if (isItemAnswered(answer)) answeredCount += 1
+                        if (needsAttention(answer) && findingsForItem.length === 0) {
                           issueKeys.add(`item:${item.id}`)
                         }
                       }
@@ -230,7 +217,10 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
                         <button
                           type="button"
                           aria-expanded={isSegOpen}
-                          onClick={() => toggleSegment(segKey)}
+                          onClick={() => {
+                            if (hasSelectedItem) select(null)
+                            setCollapsedSegments((prev) => ({ ...prev, [segKey]: isSegOpen }))
+                          }}
                           className="flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-background/50"
                         >
                           <div className="flex items-center gap-2">
@@ -256,26 +246,24 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
 
                         {isSegOpen && (
                           <div className="space-y-2.5 border-t border-border/70 p-3">
-                            {items.map((item) => {
-                              const ans = snapshot.answers[item.id]
-                              const app = getItemApplicability(item, segment, block, snapshot.answers)
-                              const highlightChanged =
-                                snapshot.revision > initialRevision &&
-                                ans?.changedInRevision === snapshot.revision
-
+                            {visibleRows.map(({ item, answer, applicability, dependsOn }) => {
+                              const controller = dependsOn ? itemLookup.get(dependsOn)?.item : undefined
+                              const controllerLabel = controller && 'title' in controller ? controller.title : dependsOn
                               return (
-                                <ChecklistItemRow
-                                  key={item.id}
-                                  siteId={snapshot.site.id}
-                                  item={item}
-                                  answer={ans}
-                                  applicability={app}
-                                  evidenceById={evidenceById}
-                                  openFindings={openFindingsByItemId.get(item.id) ?? []}
-                                  highlightChanged={highlightChanged}
-                                  revision={snapshot.revision}
-                                  onActed={pinItem}
-                                />
+                                <div key={item.id} ref={item.id === selectedItemId ? scrollToSelected : undefined}>
+                                  <ChecklistItemRow
+                                    siteId={snapshot.site.id}
+                                    item={item}
+                                    answer={answer}
+                                    applicability={applicability}
+                                    dependsOn={controllerLabel}
+                                    evidenceById={evidenceById}
+                                    openFindings={openFindingsByItemId.get(item.id) ?? []}
+                                    highlightChanged={snapshot.revision > initialRevision && answer?.changedInRevision === snapshot.revision}
+                                    revision={snapshot.revision}
+                                    onActed={pinItem}
+                                  />
+                                </div>
                               )
                             })}
                           </div>
@@ -289,17 +277,11 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
           )
         })}
 
-        {filter !== 'all' &&
-          snapshot.checklist.blocks.every((block) =>
-            block.segments.every((seg) => {
-              if (area !== 'overview' && segmentArea(block.name, seg.name) !== area) return true
-              return seg.items.every((item) => !visibleInFilter(item))
-            }),
-          ) && (
-            <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">
-              No checklist items match the current filter.
-            </div>
-          )}
+        {filter !== 'all' && blocks.every((segments) => segments.length === 0) && (
+          <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">
+            No checklist items match the current filter.
+          </div>
+        )}
       </div>
     </div>
   )

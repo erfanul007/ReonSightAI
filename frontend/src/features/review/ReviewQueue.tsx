@@ -164,6 +164,7 @@ export function ReviewQueue({ snapshot }: { snapshot: SiteSnapshot }) {
                                 evidenceById={evidenceById}
                                 linkedClarifications={clarificationsByFindingId.get(finding.id) ?? []}
                                 itemReason={itemReason}
+                                onBlockerAccepted={() => setShowClosed(true)}
                               />
                             )
                           })}
@@ -217,7 +218,9 @@ export function ReviewQueue({ snapshot }: { snapshot: SiteSnapshot }) {
                   </div>
                   {f.resolution ? (
                     <p className="mt-1.5 text-muted-foreground">
-                      Resolution ({f.resolution.by}, {new Date(f.resolution.at).toLocaleString()}):{' '}
+                      {f.resolution.by === 'professional' && f.state !== 'dismissed'
+                        ? 'Resolved by professional · '
+                        : `Resolution (${f.resolution.by}, ${new Date(f.resolution.at).toLocaleString()}): `}
                       <span className="text-foreground">{f.resolution.note || 'Confirmed'}</span>
                     </p>
                   ) : (

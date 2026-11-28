@@ -8,6 +8,7 @@ import { demoSnapshot, FUSE_CLARIFICATION, FUSE_FINDING, HP_CLARIFICATION, HP_FI
 import { mockApi, resetDemo } from './mockApi'
 import { PHOTO_LABELS } from './photoLabels'
 import { PHOTO_FILES } from './photos'
+import { commit, snapshot } from './store'
 
 const demo = demoSnapshot.site.id
 const newSite = 'site-new'
@@ -126,7 +127,17 @@ describe('mock API', () => {
     expect(initial.readiness.missingRequired).toContain(ITEM.meterReplacement)
     expect(initial.readiness.ready).toBe(false)
 
-    const accepted = await advance(mockApi.actOnFinding(demo, 'fnd-asbestos', { action: 'accept' }, initial.revision))
+    for (const cmd of [{ action: 'accept' }, { action: 'accept', note: '   ' }] as const) {
+      await advance(expect(mockApi.actOnFinding(demo, 'fnd-asbestos', cmd, initial.revision))
+        .rejects.toThrow('400 resolution note required'))
+    }
+    const note = 'Roof survey confirmed the marked area is clear.'
+    const accepted = await advance(mockApi.actOnFinding(demo, 'fnd-asbestos', {
+      action: 'accept', note: `  ${note}  `,
+    }, initial.revision))
+    expect(accepted.findings.find(({ id }) => id === 'fnd-asbestos')).toMatchObject({
+      state: 'accepted', resolution: { by: 'professional', note },
+    })
     expect(accepted.readiness.blockers).toEqual(['fnd-meter', FUSE_FINDING])
     expect(accepted.readiness.ready).toBe(false)
     expect(accepted.site.openActions).toBe(initial.site.openActions - 1)
@@ -154,17 +165,30 @@ describe('mock API', () => {
     const run = await advance(mockApi.startRun(demo))
     const planning = await advance(mockApi.getSnapshot(demo))
     expect(planning.run).toMatchObject({ id: run.id, status: 'running', stage: 'planning', processedSources: 0 })
-    expect(planning.answers).toEqual({})
-    expect(planning.findings).toEqual([])
+    expect(planning.answers).toEqual(accepted.answers)
+    expect(planning.findings).toEqual(accepted.findings)
+    expect(planning.entities).toEqual(accepted.entities)
+    expect(planning.clarifications).toEqual(accepted.clarifications)
+    expect(planning.readiness).toEqual(accepted.readiness)
     expect(planning.evidence.every((entry) => entry.processing === 'processing')).toBe(true)
+    expect(planning.evidence.find((entry) => entry.kind === 'video')?.keyframes).toEqual(
+      accepted.evidence.find((entry) => entry.kind === 'video')?.keyframes,
+    )
 
-    await vi.advanceTimersByTimeAsync(14_000)
+    await vi.advanceTimersByTimeAsync(2000)
+    const extracting = await advance(mockApi.getSnapshot(demo), 160)
+    expect(extracting.run).toMatchObject({ status: 'running', stage: 'extracting' })
+    expect(extracting.run.processedSources).toBeGreaterThan(0)
+    expect(extracting.answers).toEqual(accepted.answers)
+    expect(extracting.findings).toEqual(accepted.findings)
+
+    await vi.advanceTimersByTimeAsync(8500)
     const publishing = await advance(mockApi.getSnapshot(demo), 160)
     expect(publishing.run.stage).toBe('publishing')
-    expect(Object.keys(publishing.answers).length).toBeGreaterThan(0)
-    expect(Object.keys(publishing.answers).length).toBeLessThan(answerableItems.length)
+    expect(publishing.answers).toEqual(accepted.answers)
+    expect(publishing.findings).toEqual(accepted.findings)
 
-    await vi.advanceTimersByTimeAsync(5000)
+    await vi.advanceTimersByTimeAsync(8000)
     const complete = await advance(mockApi.getSnapshot(demo))
     const elapsed = Date.parse(complete.run.finishedAt!) - start
     expect(elapsed).toBeGreaterThanOrEqual(12_000)
@@ -177,10 +201,10 @@ describe('mock API', () => {
     expect(replay[0].kind).toBe('analysis.started')
     expect(replay.at(-1)?.kind).toBe('analysis.completed')
     expect(replay.filter(({ kind }) => kind === 'evidence.processed')).toHaveLength(seed.evidence.length)
-    expect(replay.filter(({ kind }) => kind === 'finding.proposed')).toHaveLength(seed.findings.length)
+    expect(replay.filter(({ kind }) => kind === 'finding.proposed')).toHaveLength(0)
     expect(replay.filter(({ kind }) => kind === 'answer.published').length).toBeGreaterThan(1)
     expect([...new Set(replay.flatMap(({ payload }) => payload.stage ?? []))]).toEqual([
-      'planning', 'extracting', 'linking', 'analysing', 'verifying', 'publishing',
+      'planning', 'extracting', 'linking', 'publishing',
     ])
     checkRefs(complete)
 
@@ -243,6 +267,32 @@ describe('mock API', () => {
     expect(runEvents.map(({ cursor }) => cursor)).toEqual([...new Set(runEvents.map(({ cursor }) => cursor))].sort((a, b) => a - b))
     checkRefs(finished)
     unsubscribe()
+  })
+
+  it('adds unpublished findings and answers at their respective replay events', async () => {
+    const published = snapshot(demo)
+    const pendingFinding = published.findings.pop()!
+    const pendingItemId = ITEM.pitch
+    delete published.answers[pendingItemId]
+    commit(published)
+    const events: RunEvent[] = []
+    const stop = mockApi.subscribe(demo, 0, (event) => {
+      events.push(event)
+      if (event.kind === 'finding.proposed' && event.payload.findingId === pendingFinding.id) {
+        const current = snapshot(demo)
+        expect(current.findings).toContainEqual(pendingFinding)
+        expect(current.answers[pendingItemId]).toBeUndefined()
+      }
+      if (event.kind === 'answer.published' && event.payload.itemIds?.includes(pendingItemId)) {
+        expect(snapshot(demo).answers[pendingItemId]?.changedInRevision).toBe(event.revision)
+      }
+    })
+    const run = await advance(mockApi.startRun(demo))
+    await vi.advanceTimersByTimeAsync(19_000)
+    stop()
+    const replay = events.filter((entry) => entry.runId === run.id)
+    expect(replay.filter(({ kind }) => kind === 'finding.proposed').map(({ payload }) => payload.findingId)).toEqual([pendingFinding.id])
+    expect(replay.some(({ kind, payload }) => kind === 'answer.published' && payload.itemIds?.includes(pendingItemId))).toBe(true)
   })
 
   it('handles professional clarifications, finding commands, uploads, and export', async () => {
