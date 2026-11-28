@@ -469,9 +469,12 @@ describe('ReviewStep', () => {
       const outcome = await screen.findByText('Confirmed.')
       await waitFor(() => expect(document.activeElement).toBe(outcome))
       await waitFor(() => expect(screen.queryByText('Confirmed.')).toBeNull(), { timeout: 3000 })
-      const title = screen.getByRole('heading', { level: 2 })
-      expect(title.getAttribute('tabindex')).toBe('-1')
-      await waitFor(() => expect(document.activeElement).toBe(title))
+      await waitFor(() => {
+        const title = screen.getByRole('heading', { level: 2 })
+        expect(title.textContent).not.toBe('Wall penetration marks need matching')
+        expect(title.getAttribute('tabindex')).toBe('-1')
+        expect(document.activeElement).toBe(title)
+      })
     })
 
     it('keeps focus on the outcome line while the card stays (reduced motion)', async () => {
