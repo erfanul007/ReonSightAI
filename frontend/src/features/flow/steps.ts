@@ -17,7 +17,6 @@ export const stepPath = (siteId: string, step: StepId) => `/sites/${encodeURICom
 export const stepIndex = (step: StepId) => STEPS.findIndex((s) => s.id === step)
 
 export const nextStep = (step: StepId): StepId | null => STEPS[stepIndex(step) + 1]?.id ?? null
-export const previousStep = (step: StepId): StepId | null => STEPS[stepIndex(step) - 1]?.id ?? null
 
 export const openFindings = (snapshot: SiteSnapshot) => snapshot.findings.filter((f) => f.state === 'open')
 

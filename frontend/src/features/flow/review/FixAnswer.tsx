@@ -4,7 +4,7 @@ import type { AnswerValue, ItemAnswer } from '@/api/types'
 import { Button } from '@/components/Button'
 import type { CheckboxItem, ChecklistItem, FreetextItem, RadioItem } from '@/lib/checklist.types'
 
-export type EditableItem = RadioItem | CheckboxItem | FreetextItem
+type EditableItem = RadioItem | CheckboxItem | FreetextItem
 
 export const isEditable = (item: ChecklistItem | undefined): item is EditableItem =>
   item?.type === 'Radio' || item?.type === 'Checkbox' || item?.type === 'Freetext'

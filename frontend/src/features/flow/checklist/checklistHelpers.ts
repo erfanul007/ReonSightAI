@@ -1,5 +1,4 @@
-import type { Applicability, AreaId, Checklist, ItemAnswer } from '@/api/types'
-import type { ChecklistFilter } from '@/lib/selection'
+import type { Applicability, Checklist, ItemAnswer } from '@/api/types'
 import type {
   ChecklistBlock,
   ChecklistItem,
@@ -7,31 +6,10 @@ import type {
   ConditionalAction,
 } from '@/lib/checklist.types'
 
-export const ANSWERABLE_TYPES = new Set<ChecklistItem['type']>(['Radio', 'Checkbox', 'Freetext', 'Image'])
+const ANSWERABLE_TYPES = new Set<ChecklistItem['type']>(['Radio', 'Checkbox', 'Freetext', 'Image'])
 
 export function isAnswerableItem(item: ChecklistItem): boolean {
   return ANSWERABLE_TYPES.has(item.type)
-}
-
-/** Map a template segment + block name to a workspace AreaId for sidebar filtering. */
-export function segmentArea(blockName: string, segmentName: string): Exclude<AreaId, 'overview'> {
-  const b = blockName.toLowerCase()
-  const s = segmentName.toLowerCase()
-  if (s.includes('roof')) return 'roof'
-  if (s.includes('meter cabinet') || b.includes('grid operator')) return 'electrical'
-  if (s.includes('indoor')) return 'heating'
-  if (s.includes('outdoor')) return 'outdoor'
-  if (s.includes('basic') || s.includes('building') || s.includes('scaffolding')) return 'requirements'
-  return 'requirements'
-}
-
-export const AREA_LABELS: Record<AreaId, string> = {
-  overview: 'Overview',
-  roof: 'Roof',
-  electrical: 'Electrical',
-  heating: 'Heating',
-  outdoor: 'Outdoor',
-  requirements: 'Requirements',
 }
 
 function evalCondition(
@@ -81,18 +59,6 @@ export function needsAttention(answer: ItemAnswer | undefined): boolean {
   )
 }
 
-export function matchesFilter(
-  item: ChecklistItem,
-  answer: ItemAnswer | undefined,
-  filter: ChecklistFilter,
-  applicability: Applicability,
-): boolean {
-  if (filter === 'all') return true
-  if (!isAnswerableItem(item) || applicability === 'hidden') return false
-  if (filter === 'attention') return applicability === 'pending' || needsAttention(answer)
-  return answer?.status === filter
-}
-
 /** Strip simple template markdown/HTML markers like **<mark>...</mark>** safely into plain text. */
 export function cleanTemplateText(raw: string): string {
   return raw
@@ -101,20 +67,18 @@ export function cleanTemplateText(raw: string): string {
     .trim()
 }
 
-export type ItemLookupEntry = {
+type ItemLookupEntry = {
   item: ChecklistItem
   blockName: string
   segmentName: string
-  area: Exclude<AreaId, 'overview'>
 }
 
 export function buildItemLookup(checklist: Checklist): Map<string, ItemLookupEntry> {
   const map = new Map<string, ItemLookupEntry>()
   for (const block of checklist.blocks) {
     for (const seg of block.segments) {
-      const area = segmentArea(block.name, seg.name)
       for (const item of seg.items) {
-        map.set(item.id, { item, blockName: block.name, segmentName: seg.name, area })
+        map.set(item.id, { item, blockName: block.name, segmentName: seg.name })
       }
     }
   }

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronRight } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { ChevronRight, Pencil } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { keys, useReviewAnswer } from '@/api/hooks'
 import type { AnswerValue, ItemAnswer, SiteSnapshot } from '@/api/types'
 import { Button } from '@/components/Button'
+import { cn } from '@/lib/utils'
 import {
   buildItemLookup,
   cleanTemplateText,
@@ -12,11 +13,15 @@ import {
   isAnswerableItem,
   isItemAnswered,
   needsAttention,
-} from '@/features/checklist/checklistHelpers'
+} from './checklistHelpers'
 import { FlowLayout } from '../FlowLayout'
+import { FooterLink } from '../FooterLink'
 import { stepPath } from '../steps'
 import { ChecklistEditor } from './ChecklistEditor'
 import { ChecklistValue } from './ChecklistValue'
+
+// "Needs you" lists this many items; the rest sit behind one quiet link.
+const VISIBLE_ITEMS = 5
 
 const statusLabels = {
   conflict: 'Conflict',
@@ -41,9 +46,9 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
   const [editor, setEditor] = useState<{ itemId: string; revision: number } | null>(null)
   const [staleRevision, setStaleRevision] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [showAll, setShowAll] = useState(false)
   const [savedItem, setSavedItem] = useState<string | null>(null)
   const savedNote = useRef<HTMLParagraphElement>(null)
-  const editButton = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
     if (savedItem) savedNote.current?.focus()
@@ -73,9 +78,12 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
     seenTitles.add(item.title)
   }
   const count = attentionRows.length
+  const listedRows = showAll
+    ? activeRows
+    : activeRows.filter((row, index) => index < VISIBLE_ITEMS || row.item.id === editor?.itemId)
+  const hiddenCount = activeRows.length - listedRows.length
 
-  const open = (itemId: string, button: HTMLButtonElement) => {
-    editButton.current = button
+  const open = (itemId: string) => {
     setEditor({ itemId, revision })
     setSavedItem(null)
   }
@@ -108,7 +116,7 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
       step="checklist"
       title="Finish the checklist"
       lead={`${readiness.answered} of ${readiness.applicable} answered. ${count} ${count === 1 ? 'item needs' : 'items need'} you.`}
-      back={<Link className="text-sm text-primary hover:underline" to={stepPath(site.id, 'review')}>Back to review</Link>}
+      back={<FooterLink to={stepPath(site.id, 'review')}>← Back to review</FooterLink>}
       primary={
         <Button variant="primary" onClick={() => navigate(stepPath(site.id, 'handover'))}>
           Continue to handover →
@@ -123,18 +131,35 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
         {activeRows.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No items need your input.</p>}
         {activeRows.length > 0 && (
           <ul className="mt-2 divide-y divide-border border-y border-border">
-            {activeRows.map(({ item, answer, applicability }) => {
+            {listedRows.map(({ item, answer, applicability }) => {
               const editing = editor?.itemId === item.id
               const status = answerStatus(answer)
               const title = cleanTemplateText(item.title)
               const context = repeatedTitles.has(item.title) && itemsById.get(item.id)?.segmentName
               return (
-                <li key={item.id} className="py-3">
-                  <div className="flex items-start justify-between gap-4">
+                <li key={item.id} className="group relative py-1.5">
+                  <div className={cn('-mx-3 flex items-start justify-between gap-4 rounded-lg px-3 py-2', !editing && 'group-hover:bg-surface group-focus-within:bg-surface')}>
                     <div className="min-w-0 space-y-0.5">
                       <h3 className="text-sm font-medium">
-                        {title}
-                        {context && <span className="font-normal text-muted-foreground"> · {context}</span>}
+                        {editing ? (
+                          <>
+                            {title}
+                            {context && <span className="font-normal text-muted-foreground"> · {context}</span>}
+                          </>
+                        ) : (
+                          // The whole row is the click target (stretched over it); Enter and Space work as on any button.
+                          <button
+                            type="button"
+                            disabled={Boolean(editor)}
+                            aria-label={`Edit ${title}${context ? ` (${context})` : ''}`}
+                            onClick={() => open(item.id)}
+                            data-edit-item={item.id}
+                            className="text-left font-medium outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-primary"
+                          >
+                            {title}
+                            {context && <span className="font-normal text-muted-foreground"> · {context}</span>}
+                          </button>
+                        )}
                       </h3>
                       <p className="whitespace-pre-wrap break-words text-sm">
                         <ChecklistValue item={item} value={answer?.value} evidenceById={evidenceById} />
@@ -143,15 +168,12 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
                         {[status, answer?.reason || answer?.nextStep].filter(Boolean).join(' · ')}
                       </p>
                     </div>
-                    <Button
-                      variant="link"
-                      hidden={editing}
-                      disabled={Boolean(editor)}
-                      aria-label={`Edit ${title}${context ? ` (${context})` : ''}`}
-                      onClick={(event) => open(item.id, event.currentTarget)}
-                    >
-                      Edit
-                    </Button>
+                    {!editing && (
+                      <Pencil
+                        aria-hidden
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                      />
+                    )}
                   </div>
                   {editing && (
                     <>
@@ -188,7 +210,8 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
                         onSave={save}
                         onCancel={() => {
                           close()
-                          requestAnimationFrame(() => editButton.current?.focus())
+                          // The row's button is back after this render; hand focus to it.
+                          requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-edit-item="${CSS.escape(item.id)}"]`)?.focus())
                         }}
                       />
                     </>
@@ -197,6 +220,11 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
               )
             })}
           </ul>
+        )}
+        {activeRows.length > VISIBLE_ITEMS && (
+          <Button variant="link" className="mt-3 text-muted-foreground hover:text-foreground" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
+            {showAll ? 'Show fewer' : `Show ${hiddenCount} more`}
+          </Button>
         )}
       </section>
 

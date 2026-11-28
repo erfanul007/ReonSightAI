@@ -43,13 +43,7 @@ export function SiteListPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl px-6 py-10">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Sites</h1>
-          <div className="flex flex-col items-center gap-1">
-            <Button disabled aria-describedby="new-site-note">New site</Button>
-            <span id="new-site-note" className="text-xs text-muted-foreground">Coming soon</span>
-          </div>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">Sites</h1>
 
         {isLoading && <p className="mt-6 text-sm text-muted-foreground" role="status">Loading sites…</p>}
         {error && (
@@ -69,10 +63,10 @@ export function SiteListPage() {
                 <li key={site.id}>
                   <Link
                     to={`/sites/${encodeURIComponent(site.id)}`}
-                    className="group flex items-start gap-3 py-4 underline-offset-4"
+                    className="group -mx-3 my-2 flex items-start gap-3 rounded-lg px-3 py-2 hover:bg-surface"
                   >
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <h2 className="text-base font-medium text-primary group-hover:underline">
+                      <h2 className="text-base font-medium text-foreground">
                         {site.name}
                         {site.isDemo && (
                           <span className="ml-1 text-xs font-normal text-muted-foreground"> Demo</span>

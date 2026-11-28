@@ -132,6 +132,28 @@ describe('ReviewStep', () => {
     expect(heading()).not.toBe('Wall penetration marks need matching')
   })
 
+  it('keeps the outcome on screen when the URL did not name the finding yet', async () => {
+    motion.reduced = true
+    decide('fnd-asbestos', 'accepted')
+    renderReview(clone(), '/sites/site-demo/review')
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+    fireEvent.change(screen.getByLabelText('How was this resolved?'), { target: { value: 'Lab result: asbestos-free.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+    expect(await screen.findByText(/^Resolved\./)).toBeTruthy()
+  })
+
+  it('has one blue primary: the footer is secondary until the card was decided, and primary after', async () => {
+    motion.reduced = true
+    decide('fnd-penetration', 'accepted')
+    renderReview(clone(), '/sites/site-demo/review?f=fnd-penetration')
+    expect(screen.getByRole('button', { name: 'Confirm' }).getAttribute('data-variant')).toBe('primary')
+    expect(screen.getByRole('button', { name: 'Next →' }).getAttribute('data-variant')).toBe('secondary')
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    await screen.findByText('Confirmed.')
+    expect(screen.getByRole('button', { name: 'Next →' }).getAttribute('data-variant')).toBe('primary')
+    expect(document.querySelectorAll('button[data-variant="primary"]').length).toBe(1)
+  })
+
   it('does not advance by itself with reduced motion; Next does', async () => {
     motion.reduced = true
     decide('fnd-penetration', 'accepted')
@@ -235,6 +257,7 @@ describe('ReviewStep', () => {
   it('turns the primary into Continue to checklist on the last open finding', () => {
     renderReview(clone(), '/sites/site-demo/review?f=fnd-meter-glare')
     expect(screen.getByText('7 of 7')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Continue to checklist →' })).toBeTruthy()
+    // Undecided: the card's own action is the primary, so Continue waits as a secondary.
+    expect(screen.getByRole('button', { name: 'Continue to checklist →' }).getAttribute('data-variant')).toBe('secondary')
   })
 })

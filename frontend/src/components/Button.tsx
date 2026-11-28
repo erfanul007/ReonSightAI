@@ -27,6 +27,7 @@ export function Button({
   return (
     <button
       type={type}
+      data-variant={variant}
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed',
         SIZES[size],

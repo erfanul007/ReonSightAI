@@ -1,12 +1,12 @@
 // Client-side checks for site media (decision D11): photos, or MP4/MOV/WebM clips up to 2 min and 200 MB.
-export const MAX_FILE_BYTES = 200 * 1024 * 1024
-export const MAX_VIDEO_SECONDS = 120
+const MAX_FILE_BYTES = 200 * 1024 * 1024
+const MAX_VIDEO_SECONDS = 120
 const VIDEO_TYPES = new Set(['video/mp4', 'video/quicktime', 'video/webm'])
 const VIDEO_EXTS = ['.mp4', '.mov', '.webm']
 
 const hasExt = (file: File, exts: string[]) => exts.some((ext) => file.name.toLowerCase().endsWith(ext))
 
-export function checkMediaFile(file: File): { ok: true } | { ok: false; reason: string } {
+function checkMediaFile(file: File): { ok: true } | { ok: false; reason: string } {
   if (file.size > MAX_FILE_BYTES) return { ok: false, reason: `${file.name} is larger than 200 MB.` }
   if (file.type.startsWith('image/')) return { ok: true }
   if (VIDEO_TYPES.has(file.type) || hasExt(file, VIDEO_EXTS)) return { ok: true }
@@ -17,7 +17,7 @@ export function checkMediaFile(file: File): { ok: true } | { ok: false; reason: 
 export const isVideo = (file: File) => file.type.startsWith('video/') || hasExt(file, VIDEO_EXTS)
 
 /** Local duration from metadata. Null when the browser cannot tell; the server checks again. */
-export function readVideoDuration(file: File): Promise<number | null> {
+function readVideoDuration(file: File): Promise<number | null> {
   return new Promise((resolve) => {
     if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return resolve(null)
     const video = document.createElement('video')

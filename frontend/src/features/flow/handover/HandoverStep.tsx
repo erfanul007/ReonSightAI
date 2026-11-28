@@ -1,12 +1,13 @@
-import { useState } from 'react'
-import { CircleAlert } from 'lucide-react'
+import { useId, useState, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { api } from '@/api'
 import type { SiteSnapshot } from '@/api/types'
 import { Button } from '@/components/Button'
 import { cn } from '@/lib/utils'
-import { buildItemLookup, cleanTemplateText } from '@/features/checklist/checklistHelpers'
+import { buildItemLookup, cleanTemplateText } from '../checklist/checklistHelpers'
 import { FlowLayout } from '../FlowLayout'
+import { FooterLink } from '../FooterLink'
 import { stepPath } from '../steps'
 
 const linkClass = 'text-primary underline-offset-4 hover:underline'
@@ -66,7 +67,7 @@ function SiteHandover({ snapshot }: { snapshot: SiteSnapshot }) {
       step="handover"
       title="Hand over for planning"
       lead={status}
-      back={<Link className={`text-sm ${linkClass}`} to={stepPath(site.id, 'checklist')}>Back to checklist</Link>}
+      back={<FooterLink to={stepPath(site.id, 'checklist')}>← Back to checklist</FooterLink>}
       primary={
         <Button variant="primary" disabled={exporting} onClick={() => void download()}>
           {exporting ? 'Exporting…' : ready ? 'Export' : 'Export draft'}
@@ -75,32 +76,36 @@ function SiteHandover({ snapshot }: { snapshot: SiteSnapshot }) {
     >
       {hasBlockers && (
         <ul aria-label="Planning blockers" className="divide-y divide-border border-y border-border">
-          {readiness.blockers.map((id) => {
-            const finding = findingsById.get(id)
-            return (
-              <li key={`finding-${id}`} className="flex items-start gap-3 py-3">
-                <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
-                <div className="min-w-0">
-                  <Link className={`text-sm font-medium ${linkClass}`} to={`${stepPath(site.id, 'review')}?f=${encodeURIComponent(id)}`}>
-                    {finding?.title ?? 'Review blocking finding'}
+          {readiness.blockers.length > 0 && (
+            <BlockerLine
+              summary={`${readiness.blockers.length} ${readiness.blockers.length === 1 ? 'finding' : 'findings'} still block${readiness.blockers.length === 1 ? 's' : ''} planning`}
+              action="Go to review"
+              to={stepPath(site.id, 'review')}
+            >
+              {readiness.blockers.map((id) => (
+                <li key={id}>
+                  <Link className={linkClass} to={`${stepPath(site.id, 'review')}?f=${encodeURIComponent(id)}`}>
+                    {findingsById.get(id)?.title ?? 'Blocking finding'}
                   </Link>
-                  {finding?.nextStep && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{finding.nextStep}</p>}
-                </div>
-              </li>
-            )
-          })}
-          {readiness.missingRequired.map((id) => {
-            const entry = itemsById.get(id)
-            return (
-              <li key={`item-${id}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-3">
-                <CircleAlert aria-hidden className="size-4 shrink-0 self-center text-danger" />
-                <Link className={`text-sm font-medium ${linkClass}`} to={stepPath(site.id, 'checklist')}>
-                  {cleanTemplateText(entry?.item.title ?? 'Check required answer')}
-                </Link>
-                {entry && <span className="text-xs text-muted-foreground">{entry.segmentName}</span>}
-              </li>
-            )
-          })}
+                </li>
+              ))}
+            </BlockerLine>
+          )}
+          {readiness.missingRequired.length > 0 && (
+            <BlockerLine
+              summary={`${readiness.missingRequired.length} required checklist ${readiness.missingRequired.length === 1 ? 'item is' : 'items are'} missing`}
+              action="Go to checklist"
+              to={stepPath(site.id, 'checklist')}
+            >
+              {readiness.missingRequired.map((id) => (
+                <li key={id}>
+                  <Link className={linkClass} to={stepPath(site.id, 'checklist')}>
+                    {cleanTemplateText(itemsById.get(id)?.item.title ?? 'Required answer')}
+                  </Link>
+                </li>
+              ))}
+            </BlockerLine>
+          )}
         </ul>
       )}
       {exportError && (
@@ -113,5 +118,35 @@ function SiteHandover({ snapshot }: { snapshot: SiteSnapshot }) {
         Approval needs the backend · coming soon
       </p>
     </FlowLayout>
+  )
+}
+
+/** One plain line ("3 findings still block planning") with one link to where it is fixed; the list is one click away. */
+function BlockerLine({ summary, action, to, children }: { summary: string; action: string; to: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const listId = useId()
+  return (
+    <li className="py-3">
+      <div className="flex items-center justify-between gap-4">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((value) => !value)}
+          className="inline-flex items-center gap-1.5 rounded-md text-left text-[15px] text-foreground"
+        >
+          <ChevronRight aria-hidden className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} />
+          {summary}
+        </button>
+        <Link className={`shrink-0 text-sm ${linkClass}`} to={to}>
+          {action}
+        </Link>
+      </div>
+      {open && (
+        <ul id={listId} className="mt-2 space-y-1.5 pl-[22px] text-sm">
+          {children}
+        </ul>
+      )}
+    </li>
   )
 }
