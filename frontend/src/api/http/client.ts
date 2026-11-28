@@ -1,3 +1,5 @@
+export const HTTP_MODE = import.meta.env.VITE_API_MODE === 'http'
+
 const BASE = '/api/v1'
 
 export const apiUrl = (path: string) => BASE + path

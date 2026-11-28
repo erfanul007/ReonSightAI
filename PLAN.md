@@ -42,3 +42,14 @@ Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interfa
 - Gemini Hydrogen hit its individual quota mid-task (resets after the deadline); its uncommitted work was
   salvaged, fixed (1 test, 1 lint rule) and merged. Further UI work goes to Claude Sonnet.
 - Local Node is 24 (repo pins 26); Vite 8 runs on both. pnpm 11.24 via corepack.
+
+## Redesign — guided flow (spec: `docs/spec/2026-11-28-frontend-flow.md`)
+
+| ID | Owner | Branch | Scope | Status |
+| --- | --- | --- | --- | --- |
+| S0 | Claude (lead) | `feat/fe-flow` | spec, flow shell (layout, stepper, steps, routes), Button | done |
+| D1 | Claude Sonnet 5.5 | `feat/fe-flow-collect` | steps 1 Collect + 2 Analyse | merged |
+| D2 | Claude Sonnet 5.5 | `feat/fe-flow-review` | step 3 Review (one finding at a time) + evidence drawer | merged |
+| D3 | Codex · GPT-6.2 Sol | `feat/fe-flow-checklist` | steps 4 Checklist + 5 Handover, Sites page | merged |
+| E2 | Claude Sonnet 5.5 | `feat/fe-flow-polish` | polish (one primary per screen, quiet 3D, fewer links), e2e, remove old dashboard | merged |
+| R2 | Codex · GPT-6.2 Sol | — | cross-provider review | running |

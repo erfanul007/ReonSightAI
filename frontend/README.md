@@ -1,73 +1,39 @@
-# React + TypeScript + Vite
+# ReonSight frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite. A guided five-step flow per site: Collect → Analyse → Review → Checklist → Handover,
+plus the invite-scoped homeowner page (`/invite/:token`).
 
-Currently, two official plugins are available:
+## Two data modes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+`VITE_API_MODE` picks the data source:
 
-## React Compiler
+| Mode | Set in | Data |
+| --- | --- | --- |
+| `http` | `.env.production` (every `pnpm build`) | The FastAPI backend at `/api/v1`, same origin |
+| `mock` | `.env.example` (copy to `.env.local` for UI work) | A labelled demo replay in the browser, no backend |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+There is no login: the backend serves one seeded installer (`make seed`), shown in the header.
 
-## Expanding the ESLint configuration
+## Run with the backend
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+From the repo root, with Postgres up and `.env` filled in (see the root README):
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+make migrate seed
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+make dev                      # app + API on http://localhost:8000
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+For hot reload, keep `make dev` running and start Vite in live mode. Vite proxies `/api` to port 8000, so no
+CORS setup is needed:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+cd frontend && VITE_API_MODE=http pnpm dev   # http://localhost:5173
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Checks
+
+```bash
+pnpm lint && pnpm test && pnpm build   # part of `make gate`
+pnpm e2e                               # Playwright journey, mock mode
 ```

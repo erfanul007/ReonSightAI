@@ -1,17 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
-import { getJson } from '@/api/http/client'
+import { getJson, HTTP_MODE } from '@/api/http/client'
 import type { Me } from '@/api/http/schema'
 
+const DEMO_INSTALLER: Me = { role: 'professional', display_name: 'Clara Consultant', email: 'consultant@demo.local' }
+
 export function InstallerProfile() {
-  const { data: user } = useQuery({
-    queryKey: ['installer-profile'],
-    queryFn: () => getJson<Me>('/auth/me'),
-    initialData: import.meta.env.VITE_API_MODE === 'http' ? undefined : {
-      role: 'professional' as const, display_name: 'Clara Consultant', email: 'consultant@demo.local',
-    },
-    enabled: import.meta.env.VITE_API_MODE === 'http',
-  })
-  if (!user || user.role !== 'professional') return null
+  return HTTP_MODE ? <LiveInstallerProfile /> : <ProfileMenu user={DEMO_INSTALLER} />
+}
+
+function LiveInstallerProfile() {
+  const { data: user } = useQuery({ queryKey: ['installer-profile'], queryFn: () => getJson<Me>('/auth/me') })
+  return user ? <ProfileMenu user={user} /> : null
+}
+
+function ProfileMenu({ user }: { user: Me }) {
+  if (user.role !== 'professional') return null
   return (
     <details className="relative text-sm">
       <summary className="cursor-pointer rounded-md px-2 py-1">{user.display_name}</summary>
