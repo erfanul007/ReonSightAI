@@ -29,7 +29,8 @@ Deadline: Sunday 2026-11-29 14:00 CET · cut checkpoints 08:00 / 11:00 · freeze
 | R1 | Codex · GPT-6.2 Sol | — | cross-provider review of `features/**` (read-only findings) | done, 18 findings |
 | E1 | Claude Sonnet 5.5 | `feat/fe-e2e-polish` | Playwright demo-journey e2e, 3D hotspot spacing, inspector conflict layout | merged, 13/13 e2e |
 | A1 | Codex · GPT-6.2 Sol | `feat/fe-http-adapter` | `src/api/http*`, `features/auth`, `/login`, `VITE_API_MODE` switch, Vite `/api` proxy | merged, live smoke passed |
-| M1 | Claude (lead) | `feat/frontend-v1` | merge E1/A1, apply R1 findings, re-run gate | todo |
+| F1a | Claude Sonnet 5.5 | `feat/fe-fixes-ui` | R1 fixes: workspace, inspector, tray, homeowner, 3D labels | merged |
+| F1b | Codex · GPT-6.2 Sol | `feat/fe-fixes-state` | R1 fixes: checklist, review, handover, hooks, URL state, mock run | running |
 
 Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interface.
 
