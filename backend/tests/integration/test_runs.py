@@ -24,7 +24,6 @@ async def setup(db, fake_model):
     await checklists.instantiate(db, site.id, None)
     await db.commit()
     client = f.new_client()
-    await f.login(client)
     yield {"client": client, "site": site, "db": db}
     await runs.wait_idle()
     await client.aclose()
@@ -63,7 +62,6 @@ async def test_run_without_checklist_is_rejected(db, fake_model):
     user = await f.user(db)
     site = await f.site(db, user)
     async with f.new_client() as client:
-        await f.login(client)
         r = await client.post(f"/api/v1/sites/{site.id}/runs")
     assert r.status_code == 409 and r.json()["error"]["code"] == "run_rejected"
 

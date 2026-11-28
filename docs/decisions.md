@@ -159,3 +159,7 @@ the README. Limitation: real handheld motion, blur and ambient sound are not tes
 
 Rejected: one resolution call per visit (timeouts, empty attributes); trusting narrowed Skeptic values without a
 recheck.
+
+### D27 — Fixed installer for the demo
+
+The server resolves Clara Consultant from the seed data. Installer actions retain her database ID. The navbar displays her profile. Homeowner invitations keep their site-scoped session. This supersedes professional login in D3.

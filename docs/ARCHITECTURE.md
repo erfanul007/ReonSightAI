@@ -196,7 +196,7 @@ Versioned REST under `/api/v1`, Pydantic response models, one error format, Open
 
 | Resource | Routes |
 | --- | --- |
-| Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| Auth | `GET /auth/me` |
 | Sites, visits | `/sites`, `/sites/{id}/visits` |
 | Evidence | `/sites/{id}/evidence`, `GET /sites/{id}/evidence/{eid}/content` |
 | Knowledge | `GET /sites/{id}/graph` |
@@ -216,8 +216,8 @@ ID; TanStack Query invalidates affected queries. Polling is the fallback.
 
 ## 9. Authentication, authorization, security
 
-- Seeded professional accounts; Argon2 hashes; short-lived JWT in an HttpOnly, SameSite cookie; origin check on
-  mutations. Vite proxies `/api` in development to stay same-origin.
+- The demo uses the seeded Clara Consultant identity. Anyone with demo access can act as Clara.
+  The server checks the origin on mutations. Vite proxies `/api` in development to stay same-origin.
 - Homeowner: invite link with a random token stored hashed, expiring, single-use, bound to one site and the
   `homeowner` role. Accepting it issues a site-scoped session. No homeowner account.
 
@@ -315,7 +315,7 @@ backend/
     settings.py
     api/              routes, deps, SSE
     db/               SQLAlchemy models, session
-    auth/             login, sessions, invitations
+    auth/             demo installer, homeowner sessions, invitations
     sites/  evidence/  knowledge/  checklists/  findings/  collaboration/
     pipeline/         LangGraph graph, stages, prompts, contracts (see AGENT_WORKFLOWS §9)
     integrations/     gemini, gradium, tavily, vonage
@@ -342,7 +342,7 @@ Compose PostgreSQL) + `pnpm lint && pnpm test && pnpm build` (frontend half only
 | 1 Foundation | Compose Postgres, app + SPA skeleton, Gemini smoke test, checklist import | Image + structured output works with the chosen model ID. |
 | 2 Vertical slice | Ingestion (photos, video, transcript), pipeline, graph, checklist answers, flags, export | Test visit 1 produces supported answers and open issues, including from its video. |
 | 3 Interaction | Evidence inspector, live progress, corrections, re-run | A correction and a new photo update only affected items. |
-| 4 Access | Login, invite link, homeowner page, authorization tests | Homeowner contributes; cross-site access denied. |
+| 4 Access | Fixed installer, invite link, homeowner page, authorization tests | Homeowner contributes; cross-site access denied. |
 | 5 Explorer | Component list + schematic 3D house linked to evidence | Same IDs and evidence as the checklist; WebGL fallback works. |
 | 6 Submission | Evaluation report, security scan, README, recorded demo | P0 acceptance scenarios repeat; limits documented. |
 

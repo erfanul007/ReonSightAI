@@ -26,7 +26,6 @@ async def test_blocked_then_approved_export_and_immutable_snapshot(db, tmp_path,
     async with get_sessionmaker()() as session:
         await runs.start_run(session, site.id)
     await runs.wait_idle()
-    await f.login(client)
     base = f"/api/v1/sites/{site.id}"
 
     detail = (await client.get(base)).json()
@@ -88,6 +87,5 @@ async def test_blocked_then_approved_export_and_immutable_snapshot(db, tmp_path,
 async def test_approve_without_checklist_is_a_clear_409(db, client):
     user = await f.user(db)
     site = await f.site(db, user)
-    await f.login(client)
     r = await client.post(f"/api/v1/sites/{site.id}/handovers", json={"expected_revision": 0})
     assert r.status_code == 409 and r.json()["error"]["code"] == "no_checklist"

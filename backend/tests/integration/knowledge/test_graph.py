@@ -8,7 +8,6 @@ from reonsight.db.session import get_sessionmaker
 from reonsight.pipeline.contracts import GraphPatch, Observation
 from reonsight.pipeline.stages.resolver import ExistingEntity, ObsRef, validate
 from reonsight.runs import service as runs
-from tests.integration import factories as f
 
 from ..pipeline.helpers import batch, build_site, photo_obs, said
 
@@ -213,7 +212,6 @@ async def test_pipeline_persists_graph_idempotently_with_evidence(db, tmp_path, 
     # evidence: photo 1 + 3 video claims x (keyframe + clip second) + transcript 1 + relationship 2 = 10
     assert counts == {"entities": 4, "assertions": 6, "relationships": 1, "assertion_evidence": 10}
 
-    await f.login(client)
     g = (await client.get(f"/api/v1/sites/{site.id}/graph")).json()
     by_type = {e["type"]: e for e in g["entities"]}
     tank = by_type["hot_water_tank"]

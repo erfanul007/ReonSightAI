@@ -1,0 +1,513 @@
+{
+  "sites": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "Fixture house",
+      "address": null,
+      "revision": 4,
+      "input_revision": 2,
+      "created_at": "2026-11-28T09:00:00Z"
+    }
+  ],
+  "site": {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "name": "Fixture house",
+    "address": null,
+    "revision": 4,
+    "input_revision": 2,
+    "created_at": "2026-11-28T09:00:00Z",
+    "checklist_id": "00000000-0000-0000-0000-000000000002",
+    "readiness": {
+      "ready": false,
+      "blocking_finding_ids": [
+        "00000000-0000-0000-0000-000000000009"
+      ],
+      "unresolved_required_item_ids": [
+        "check"
+      ]
+    },
+    "counts": {
+      "filled": 2,
+      "missing": 0,
+      "conflict": 1,
+      "needs_human": 1,
+      "pending": 1
+    },
+    "latest_run": {
+      "id": "00000000-0000-0000-0000-00000000000c",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "input_revision": 2,
+      "mode": "initial",
+      "status": "queued",
+      "model": null,
+      "model_calls": 0,
+      "error": null,
+      "created_at": "2026-11-28T09:00:00Z",
+      "started_at": null,
+      "finished_at": null
+    }
+  },
+  "checklist": {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "revision": 4,
+    "template": {
+      "name": "Fixture site checklist",
+      "type": "h360Request",
+      "blocks": [
+        {
+          "name": "Electrical",
+          "textColor": "#000000",
+          "backgroundColor": "#ffffff",
+          "segments": [
+            {
+              "name": "Electrical",
+              "textColor": "#000000",
+              "backgroundColor": "#ffffff",
+              "items": [
+                {
+                  "id": "radio",
+                  "type": "Radio",
+                  "title": "Inspect cabinet?",
+                  "description": "",
+                  "required": true,
+                  "isDropdown": false,
+                  "parts": [
+                    {
+                      "id": "yes",
+                      "text": "Yes"
+                    }
+                  ]
+                },
+                {
+                  "id": "check",
+                  "type": "Checkbox",
+                  "title": "Checks",
+                  "description": "",
+                  "parts": [
+                    {
+                      "id": "yes",
+                      "text": "Yes",
+                      "required": true
+                    }
+                  ]
+                },
+                {
+                  "id": "text",
+                  "type": "Freetext",
+                  "title": "Notes",
+                  "description": "",
+                  "required": false,
+                  "rows": 2,
+                  "isSingleLine": false
+                },
+                {
+                  "id": "image",
+                  "type": "Image",
+                  "title": "Photo",
+                  "description": "",
+                  "parts": [
+                    {
+                      "id": "cabinet",
+                      "title": "Cabinet",
+                      "description": "",
+                      "required": false,
+                      "maxAttachments": 2,
+                      "allowedAttachmentType": "Image"
+                    }
+                  ]
+                },
+                {
+                  "id": "title",
+                  "type": "Title",
+                  "title": "Site details"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "applicability": {
+      "b0": "shown",
+      "b0.s0": "shown"
+    },
+    "items": [
+      {
+        "item_id": "radio",
+        "item_type": "Radio",
+        "applicability": "shown",
+        "status": "filled",
+        "review_state": "accepted",
+        "value": {
+          "type": "Radio",
+          "part_id": "yes"
+        },
+        "confidence": 0.85,
+        "confidence_label": "high",
+        "source_kind": "visual_observation",
+        "reason": "Cabinet observed.",
+        "next_action": null,
+        "evidence": [
+          {
+            "evidence_id": "00000000-0000-0000-0000-000000000004",
+            "source_id": "photo-07",
+            "locator": {
+              "type": "whole_image"
+            }
+          }
+        ],
+        "finding_ids": [],
+        "updated_by": "ai",
+        "updated_at": "2026-11-28T09:00:00Z"
+      },
+      {
+        "item_id": "check",
+        "item_type": "Checkbox",
+        "applicability": "pending",
+        "status": "conflict",
+        "review_state": "reopened",
+        "value": {
+          "type": "Checkbox",
+          "part_ids": [
+            "yes"
+          ]
+        },
+        "confidence": 0.85,
+        "confidence_label": "high",
+        "source_kind": "visual_observation",
+        "reason": "Cabinet observed.",
+        "next_action": "Confirm cabinet model.",
+        "evidence": [
+          {
+            "evidence_id": "00000000-0000-0000-0000-000000000005",
+            "source_id": "video-01",
+            "locator": {
+              "type": "video_time",
+              "t_seconds": 7.5
+            }
+          }
+        ],
+        "finding_ids": [],
+        "updated_by": "ai",
+        "updated_at": "2026-11-28T09:00:00Z"
+      },
+      {
+        "item_id": "text",
+        "item_type": "Freetext",
+        "applicability": "hidden",
+        "status": "filled",
+        "review_state": "rejected",
+        "value": {
+          "type": "Freetext",
+          "text": "Check the cabinet."
+        },
+        "confidence": 0.85,
+        "confidence_label": "high",
+        "source_kind": "visual_observation",
+        "reason": "Cabinet observed.",
+        "next_action": null,
+        "evidence": [
+          {
+            "evidence_id": "00000000-0000-0000-0000-000000000006",
+            "source_id": "transcript-01",
+            "locator": {
+              "type": "transcript_segment",
+              "segment": 0,
+              "quote": "The cabinet is upstairs."
+            }
+          }
+        ],
+        "finding_ids": [],
+        "updated_by": "ai",
+        "updated_at": "2026-11-28T09:00:00Z"
+      },
+      {
+        "item_id": "image",
+        "item_type": "Image",
+        "applicability": "shown",
+        "status": "needs_human",
+        "review_state": "corrected",
+        "value": {
+          "type": "Image",
+          "slots": {
+            "cabinet": [
+              "00000000-0000-0000-0000-000000000004"
+            ]
+          }
+        },
+        "confidence": 0.85,
+        "confidence_label": "high",
+        "source_kind": "visual_observation",
+        "reason": "Cabinet observed.",
+        "next_action": null,
+        "evidence": [],
+        "finding_ids": [],
+        "updated_by": "ai",
+        "updated_at": "2026-11-28T09:00:00Z"
+      },
+      {
+        "item_id": "title",
+        "item_type": "Title",
+        "applicability": "shown",
+        "status": null,
+        "review_state": "unreviewed",
+        "value": null,
+        "confidence": null,
+        "confidence_label": null,
+        "source_kind": null,
+        "reason": null,
+        "next_action": null,
+        "evidence": [],
+        "finding_ids": [],
+        "updated_by": null,
+        "updated_at": null
+      }
+    ],
+    "readiness": {
+      "ready": false,
+      "blocking_finding_ids": [
+        "00000000-0000-0000-0000-000000000009"
+      ],
+      "unresolved_required_item_ids": [
+        "check"
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "id": "00000000-0000-0000-0000-000000000004",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "visit_id": null,
+      "source_id": "photo-07",
+      "kind": "photo",
+      "filename": "photo.jpg",
+      "content_type": "image/jpeg",
+      "size_bytes": 42,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_seconds": null,
+      "derived_from": null,
+      "clarification_id": null,
+      "uploaded_by": "homeowner",
+      "processing": "processed",
+      "created_at": "2026-11-28T09:00:00Z"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000005",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "visit_id": null,
+      "source_id": "video-01",
+      "kind": "video",
+      "filename": "video.mp4",
+      "content_type": "video/mp4",
+      "size_bytes": 42,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_seconds": 42.5,
+      "derived_from": null,
+      "clarification_id": null,
+      "uploaded_by": "professional",
+      "processing": "pending",
+      "created_at": "2026-11-28T09:00:00Z"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000006",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "visit_id": null,
+      "source_id": "transcript-01",
+      "kind": "transcript",
+      "filename": "transcript.json",
+      "content_type": "application/json",
+      "size_bytes": 42,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_seconds": null,
+      "derived_from": null,
+      "clarification_id": null,
+      "uploaded_by": "professional",
+      "processing": "processed",
+      "created_at": "2026-11-28T09:00:00Z"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000007",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "visit_id": null,
+      "source_id": "keyframe-01",
+      "kind": "keyframe",
+      "filename": "keyframe.jpg",
+      "content_type": "image/jpeg",
+      "size_bytes": 42,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_seconds": null,
+      "derived_from": {
+        "evidence_id": "00000000-0000-0000-0000-000000000005",
+        "t_seconds": 7.5
+      },
+      "clarification_id": null,
+      "uploaded_by": "professional",
+      "processing": "processed",
+      "created_at": "2026-11-28T09:00:00Z"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000008",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "visit_id": null,
+      "source_id": "note-01",
+      "kind": "note",
+      "filename": null,
+      "content_type": "text/plain",
+      "size_bytes": 42,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_seconds": null,
+      "derived_from": null,
+      "clarification_id": null,
+      "uploaded_by": "professional",
+      "processing": "processed",
+      "created_at": "2026-11-28T09:00:00Z"
+    }
+  ],
+  "graph": {
+    "entities": [
+      {
+        "id": "00000000-0000-0000-0000-00000000000a",
+        "type": "meter_cabinet",
+        "label": "Meter cabinet",
+        "zone": "grid_connection",
+        "status": "filled",
+        "attributes": [
+          {
+            "name": "main_fuse_a",
+            "value": 35,
+            "source_kind": "visual_observation",
+            "disputed": false,
+            "evidence": [
+              {
+                "evidence_id": "00000000-0000-0000-0000-000000000004",
+                "source_id": "photo-07",
+                "locator": {
+                  "type": "whole_image"
+                }
+              }
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "00000000-0000-0000-0000-000000000004",
+            "source_id": "photo-07",
+            "locator": {
+              "type": "whole_image"
+            }
+          }
+        ],
+        "item_ids": [
+          "radio"
+        ],
+        "finding_ids": [
+          "00000000-0000-0000-0000-000000000009"
+        ]
+      }
+    ],
+    "relationships": []
+  },
+  "findings": [
+    {
+      "id": "00000000-0000-0000-0000-000000000009",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "kind": "missing",
+      "severity": "high",
+      "blocks_readiness": true,
+      "state": "open",
+      "established": false,
+      "title": "Cabinet photo missing",
+      "detail": "Confirm the dimensions.",
+      "next_action": "Take a photo.",
+      "source_kind": "reported",
+      "item_ids": [
+        "radio"
+      ],
+      "entity_ids": [
+        "00000000-0000-0000-0000-00000000000a"
+      ],
+      "evidence": [
+        {
+          "evidence_id": "00000000-0000-0000-0000-000000000006",
+          "source_id": "transcript-01",
+          "locator": {
+            "type": "transcript_segment",
+            "segment": 0,
+            "quote": "The cabinet is upstairs."
+          }
+        }
+      ],
+      "created_at": "2026-11-28T09:00:00Z",
+      "updated_at": "2026-11-28T09:00:00Z"
+    },
+    {
+      "id": "00000000-0000-0000-0000-00000000000d",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "kind": "quality",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "state": "accepted",
+      "established": true,
+      "title": "Blur confirmed",
+      "detail": "The label is blurry.",
+      "next_action": null,
+      "source_kind": "human",
+      "item_ids": [],
+      "entity_ids": [],
+      "evidence": [],
+      "created_at": "2026-11-28T09:00:00Z",
+      "updated_at": "2026-11-28T09:00:00Z"
+    },
+    {
+      "id": "00000000-0000-0000-0000-00000000000e",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "state": "dismissed",
+      "established": false,
+      "title": "Clearance",
+      "detail": "Enough clearance.",
+      "next_action": null,
+      "source_kind": "inferred",
+      "item_ids": [],
+      "entity_ids": [],
+      "evidence": [],
+      "created_at": "2026-11-28T09:00:00Z",
+      "updated_at": "2026-11-28T09:00:00Z"
+    }
+  ],
+  "clarifications": [
+    {
+      "id": "00000000-0000-0000-0000-00000000000b",
+      "site_id": "00000000-0000-0000-0000-000000000001",
+      "finding_id": "00000000-0000-0000-0000-000000000009",
+      "kind": "single_choice",
+      "question": "Which room is the cabinet in?",
+      "options": [
+        {
+          "id": "hall",
+          "text": "Hall"
+        }
+      ],
+      "target_role": "homeowner",
+      "item_ids": [
+        "radio"
+      ],
+      "state": "open",
+      "response": null,
+      "created_at": "2026-11-28T09:00:00Z"
+    }
+  ],
+  "transcript": {
+    "meetingName": "",
+    "segments": [
+      {
+        "timeSeconds": 1.25,
+        "speaker": "Speaker 2",
+        "text": "The cabinet is upstairs."
+      }
+    ]
+  }
+}

@@ -93,9 +93,17 @@ async def ingest_file(
     staged = await storage.stage(chunks, MAX_UPLOAD_BYTES)
     try:
         kind, fields = await asyncio.to_thread(_classify, staged)
+        # Serialize duplicate detection with source ID allocation for concurrent retries.
+        await session.scalar(select(models.Site.id).where(models.Site.id == site_id).with_for_update())
         existing = await session.scalar(
             select(models.Evidence).where(
-                models.Evidence.site_id == site_id, models.Evidence.sha256 == staged.sha256
+                models.Evidence.site_id == site_id,
+                models.Evidence.sha256 == staged.sha256,
+                models.Evidence.kind == kind,
+                models.Evidence.uploaded_by == actor,
+                models.Evidence.uploaded_by_user_id == user_id,
+                models.Evidence.visit_id == visit_id,
+                models.Evidence.clarification_id == clarification_id,
             )
         )
         if existing is not None:  # same bytes again: idempotent, no new evidence

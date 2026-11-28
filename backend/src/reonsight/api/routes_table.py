@@ -17,8 +17,6 @@ class RouteSpec:
 
 ROUTES: list[RouteSpec] = [
     RouteSpec("GET", "/health", "public"),
-    RouteSpec("POST", "/auth/login", "public"),
-    RouteSpec("POST", "/auth/logout", "public"),
     RouteSpec("GET", "/auth/me", "PH"),
     RouteSpec("GET", "/sites", "P"),
     RouteSpec("POST", "/sites", "P"),

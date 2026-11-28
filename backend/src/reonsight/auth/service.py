@@ -4,16 +4,14 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reonsight.auth.passwords import verify_password
 from reonsight.auth.tokens import Principal, hash_token, new_invite_token
 from reonsight.db.models import Invitation, User
 
+DEMO_EMAIL = "consultant@demo.local"
 
-async def authenticate(session: AsyncSession, email: str, password: str) -> User | None:
-    user = await session.scalar(select(User).where(User.email == email.strip().lower()))
-    if not verify_password(password, user.password_hash if user else None):
-        return None
-    return user
+
+async def demo_user(session: AsyncSession) -> User | None:
+    return await session.scalar(select(User).where(User.email == DEMO_EMAIL))
 
 
 async def create_invite(

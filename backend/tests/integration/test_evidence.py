@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 from pathlib import Path
@@ -24,7 +25,6 @@ async def pro(db):
     a = await f.site(db, user, "A")
     b = await f.site(db, user, "B")
     client = f.new_client()
-    await f.login(client)
     yield {"client": client, "a": a, "b": b}
     await client.aclose()
 
@@ -54,9 +54,14 @@ async def test_photo_upload_assigns_neutral_ids_and_serves_the_original(pro):
 
 
 async def test_same_bytes_twice_is_idempotent(pro):
-    first = (await upload(pro["client"], pro["a"].id, PHOTOS[0])).json()
-    again = (await upload(pro["client"], pro["a"].id, PHOTOS[0])).json()
-    assert again["id"] == first["id"]
+    client, site_id = pro["client"], pro["a"].id
+    first, again = await asyncio.gather(*(upload(client, site_id, PHOTOS[0]) for _ in range(2)))
+    assert first.status_code == again.status_code == 201
+    assert first.json()["id"] == again.json()["id"]
+    visit = (await client.post(f"/api/v1/sites/{site_id}/visits", json={"label": "Follow-up"})).json()
+    followup = await upload(client, site_id, PHOTOS[0], visit_id=visit["id"])
+    assert followup.status_code == 201
+    assert followup.json()["id"] != first.json()["id"]
 
 
 async def test_transcript_video_and_note(pro, clips):
@@ -147,7 +152,6 @@ async def test_body_over_the_app_limit_is_refused_before_the_handler(db):
     site = await f.site(db, user)
     app = create_app(max_body_size=50_000)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-        await f.login(client)
         before = stored_files()
         r = await client.post(
             f"/api/v1/sites/{site.id}/evidence", files={"file": ("a.jpeg", PHOTOS[0].read_bytes())}

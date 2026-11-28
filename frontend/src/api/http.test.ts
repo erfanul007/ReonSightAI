@@ -1,0 +1,284 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { httpApi } from './http'
+import type { AnswerValue } from './types'
+import { evidenceRef, fromAnswer, mapClarification, mapRun, mapSnapshot, toAnswer } from './http/mappers'
+import type * as Wire from './http/schema'
+import answerValues from './http/__fixtures__/answers.json'
+import rawSnapshot from './http/__fixtures__/snapshot.json'
+
+const fixture = rawSnapshot as unknown as {
+  sites: Wire.Site[]
+  site: Wire.SiteDetail
+  checklist: Wire.ChecklistView
+  evidence: Wire.Evidence[]
+  graph: Wire.SiteGraph
+  findings: Wire.Finding[]
+  clarifications: Wire.Clarification[]
+  transcript: Wire.Transcript
+}
+const id = (value: string) => value
+const siteId = fixture.site.id
+const sitePath = '/api/v1/sites/' + siteId
+const checklistPath = sitePath + '/checklists/' + fixture.checklist.id
+const olderChecklist = { ...fixture.checklist, id: '00000000-0000-0000-0000-000000000003' }
+const photo = fixture.evidence[0]
+const note = fixture.evidence[4]
+const requestId = fixture.clarifications[0].id
+const json = (body: unknown, status = 200) => Response.json(body, { status })
+const notBuilt = () => json({ error: { code: 'not_implemented', message: 'This route is part of the contract but not built yet.', details: null } }, 501)
+
+function mockFetch(extra?: (path: string, init: RequestInit) => Response | undefined) {
+  const routes: Record<string, unknown> = {
+    '/api/v1/sites': fixture.sites,
+    [sitePath]: fixture.site,
+    [sitePath + '/checklists']: [olderChecklist, fixture.checklist],
+    [checklistPath]: fixture.checklist,
+    [sitePath + '/graph']: fixture.graph,
+    [sitePath + '/evidence']: fixture.evidence,
+    [sitePath + '/findings']: fixture.findings,
+    [sitePath + '/clarifications']: fixture.clarifications,
+    [sitePath + '/evidence/' + fixture.evidence[2].id + '/content']: fixture.transcript,
+  }
+  const fetch = vi.fn(async (path: string, init: RequestInit) => {
+    const response = extra?.(path, init)
+    if (response) return response
+    if (init.method === 'POST') throw new Error('Unexpected POST ' + path)
+    if (path === sitePath + '/evidence/' + note.id + '/content') return new Response('Read the meter label.')
+    if (Object.hasOwn(routes, path)) return json(routes[path])
+    throw new Error('Unexpected GET ' + path)
+  })
+  vi.stubGlobal('fetch', fetch)
+  return fetch
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  sessionStorage.clear()
+})
+
+describe('OpenAPI mappers', () => {
+  const wire = answerValues as Wire.AnswerValue[]
+  const expected: AnswerValue[] = [
+    { type: 'radio', partId: 'yes' },
+    { type: 'checkbox', partIds: ['yes'] },
+    { type: 'text', text: 'Check the cabinet.' },
+    { type: 'image', slots: { cabinet: ['photo-07'] } },
+    { type: 'radio', partId: null },
+  ]
+  it.each(expected.map((answer, index) => ({ answer, wire: wire[index] })))(
+    'maps $answer.type in both directions',
+    ({ answer, wire }) => {
+      expect(fromAnswer(wire, () => 'photo-07')).toEqual(answer)
+      expect(toAnswer(answer, () => photo.id)).toEqual(wire)
+    },
+  )
+
+  it('maps whole images, video offsets and exact transcript quotes', () => {
+    const rows = fixture.checklist.items.slice(0, 3).map((item) => item.evidence[0])
+    expect(evidenceRef(rows[0], 'visual_observation', id)).toEqual({ evidenceId: 'photo-07', sourceKind: 'seen' })
+    expect(evidenceRef(rows[1], null, id)).toEqual({ evidenceId: 'video-01', sourceKind: 'seen', tSeconds: 7.5 })
+    expect(evidenceRef(rows[2], 'reported', id)).toEqual({
+      evidenceId: 'transcript-01', sourceKind: 'said', segmentIndex: 0, quote: 'The cabinet is upstairs.',
+    })
+    expect(evidenceRef({ ...rows[0], source_id: '' }, 'external', id)).toEqual({ evidenceId: photo.id, sourceKind: 'external' })
+  })
+
+  it('preserves review, applicability, severity, certainty and finding states', () => {
+    const snapshot = mapSnapshot(fixture)
+    expect(Object.values(snapshot.answers).map((answer) => answer.review)).toEqual([
+      'accepted', 'reopened', 'rejected', 'corrected',
+    ])
+    expect(Object.values(snapshot.answers).map((answer) => answer.applicability)).toEqual(['shown', 'pending', 'hidden', 'shown'])
+    expect(snapshot.findings.map(({ severity, state, certainty }) => [severity, state, certainty])).toEqual([
+      ['high', 'open', 'suspected'], ['medium', 'accepted', 'established'], ['info', 'dismissed', 'suspected'],
+    ])
+    expect(snapshot.findings[0]).toMatchObject({ kind: 'gap', blocksReadiness: true, actor: 'homeowner', area: 'electrical' })
+    expect(snapshot.entities[0]).toMatchObject({
+      zone: 'grid_connection', assertions: [{ key: 'main_fuse_a', value: '35', sourceKind: 'seen' }],
+    })
+    expect(mapRun(fixture.site.latest_run).status).toBe('running')
+    expect(mapRun({ ...fixture.site.latest_run!, status: 'interrupted' }).status).toBe('failed')
+    expect(mapRun(null).status).toBe('idle')
+  })
+
+  it('treats never-analysed items as not analysed instead of missing', () => {
+    const items = [...fixture.checklist.items, {
+      ...fixture.checklist.items[0], item_id: 'fresh', status: 'missing' as const, value: null, updated_at: null,
+      confidence: null, confidence_label: null,
+    }]
+    const snapshot = mapSnapshot({ ...fixture, checklist: { ...fixture.checklist, items } })
+    expect(snapshot.answers.fresh).toBeUndefined()
+  })
+
+  it('marks location types as candidates and other entities as existing, with no invented confidence', () => {
+    const base = fixture.graph.entities[0]
+    const graph = { ...fixture.graph, entities: [
+      { ...base, id: 'e-meter', type: 'meter_cabinet' },
+      { ...base, id: 'e-hp', type: 'heat_pump_location' },
+    ] }
+    const snapshot = mapSnapshot({ ...fixture, graph })
+    expect(snapshot.entities.map((e) => [e.id, e.existing])).toEqual([['e-meter', true], ['e-hp', false]])
+    expect(Number.isNaN(snapshot.entities[0].assertions[0].confidence)).toBe(true)
+    expect(snapshot.entities[0].assertions[0].label).toBe('Main fuse a')
+  })
+
+  it("drops the backend's own 'I don't know' option because the UI always offers one", () => {
+    const row = { ...fixture.clarifications[0], kind: 'single_choice', options: [
+      { id: 'o1', text: 'Yes' }, { id: 'o2', text: 'No' }, { id: 'unknown', text: "I don't know" },
+    ] } as Wire.Clarification
+    expect(mapClarification(row, id).control).toEqual({ type: 'choice', options: ['Yes', 'No'] })
+  })
+
+  it('shows the run error without the exception class', () => {
+    expect(mapRun({ ...fixture.site.latest_run!, status: 'failed', error: 'RuntimeError: GEMINI_API_KEY is not set' }).error)
+      .toBe('GEMINI_API_KEY is not set')
+  })
+
+  it('maps choice labels and explicit unknown clarification responses', () => {
+    const row = fixture.clarifications[0]
+    const response: NonNullable<Wire.Clarification['response']> = {
+      choice_ids: ['hall'], unknown: false, text: null, evidence_ids: [],
+      responded_by: 'homeowner', responded_at: fixture.site.created_at,
+    }
+    expect(mapClarification({ ...row, state: 'answered', response }, id))
+      .toMatchObject({ state: 'answered', answer: 'Hall', control: { type: 'choice', options: ['Hall'] } })
+    expect(mapClarification({ ...row, state: 'answered', response: { ...response, unknown: true, choice_ids: [] } }, id).state)
+      .toBe('unknown')
+  })
+})
+
+describe('HTTP Api', () => {
+  it('joins the active checklist, note and transcript content, evidence, graph and open actions', async () => {
+    const fetch = mockFetch()
+    expect(await httpApi.listSites()).toEqual([expect.objectContaining({ id: siteId, address: '' })])
+    const snapshot = await httpApi.getSnapshot(siteId)
+    expect(fetch).toHaveBeenCalledWith(checklistPath, { credentials: 'same-origin' })
+    expect(fetch).not.toHaveBeenCalledWith(sitePath + '/checklists/' + olderChecklist.id, expect.anything())
+    expect(snapshot).toMatchObject({
+      revision: 4,
+      site: { id: siteId, answered: 1, applicable: 2, openActions: 1 },
+      checklist: fixture.checklist.template,
+      readiness: { ready: false, blockers: [fixture.findings[0].id], missingRequired: ['check'], answered: 1, applicable: 2 },
+      answers: { image: { value: { type: 'image', slots: { cabinet: ['photo-07'] } } } },
+      clarifications: [{ id: requestId, control: { type: 'choice', options: ['Hall'] } }],
+      run: { id: fixture.site.latest_run?.id, status: 'running' },
+    })
+    const [mappedPhoto, video, transcript, frame, mappedNote] = snapshot.evidence
+    const photoUrl = sitePath + '/evidence/' + photo.id + '/content'
+    expect(mappedPhoto).toMatchObject({ id: 'photo-07', contributor: 'homeowner', url: photoUrl, thumbUrl: photoUrl })
+    expect(video).toMatchObject({
+      processing: 'uploaded', durationSeconds: 42.5, keyframes: [{ tSeconds: 7.5, evidenceId: 'keyframe-01', url: frame.url }],
+      thumbUrl: frame.url,
+    })
+    expect(frame).toMatchObject({ kind: 'photo', derivedFrom: { videoId: 'video-01', tSeconds: 7.5 } })
+    expect(transcript.segments).toEqual([{ ...fixture.transcript.segments[0], index: 0, role: 'unknown' }])
+    expect(mappedNote.text).toBe('Read the meter label.')
+  })
+
+  it('supports published collection stubs without masking other errors', async () => {
+    const stubs = ['/graph', '/findings', '/clarifications'].map((suffix) => sitePath + suffix)
+    mockFetch((path) => stubs.includes(path) ? notBuilt() : undefined)
+    expect(await httpApi.getSnapshot(siteId)).toMatchObject({
+      entities: [], findings: [], clarifications: [], readiness: { ready: false },
+    })
+    mockFetch((path) => path === sitePath + '/graph' ? json({ error: { code: 'unavailable', message: 'Retry.' } }, 503) : undefined)
+    await expect(httpApi.getSnapshot(siteId)).rejects.toMatchObject({ status: 503, code: 'unavailable', message: 'Retry.' })
+  })
+
+  it('sends revision-checked corrections with backend evidence UUIDs and refetches', async () => {
+    const path = checklistPath + '/items/image:correct'
+    const fetch = mockFetch((url, init) => {
+      if (url !== path) return
+      expect(init.method).toBe('POST')
+      expect(JSON.parse(String(init.body))).toEqual({
+        expected_revision: 4, value: { type: 'Image', slots: { cabinet: [photo.id] } }, note: 'Verified',
+      })
+      return json(fixture.checklist.items[3])
+    })
+    const initial = await httpApi.getSnapshot(siteId)
+    const snapshot = await httpApi.reviewAnswer(siteId, 'image',
+      { action: 'correct', value: { type: 'image', slots: { cabinet: ['photo-07'] } }, note: 'Verified' }, initial.revision)
+    const paths = fetch.mock.calls.map(([url]) => url)
+    expect(paths.indexOf(path)).toBeLessThan(paths.lastIndexOf(checklistPath))
+    expect(snapshot.answers.image.review).toBe('corrected')
+  })
+
+  it('keeps 409 status, code and details and skips refetch after a rejected mutation', async () => {
+    const fetch = mockFetch((url) => url === checklistPath + '/items/radio:accept'
+      ? json({ error: { code: 'stale_revision', message: 'The site changed.', details: { revision: 5 } } }, 409)
+      : undefined)
+    await httpApi.getSnapshot(siteId)
+    fetch.mockClear()
+    await expect(httpApi.reviewAnswer(siteId, 'radio', { action: 'accept' }, 4)).rejects.toMatchObject({
+      status: 409, code: 'stale_revision', message: '409 The site changed.', details: { revision: 5 },
+    })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends note text and individual files as multipart; starts runs without a fabricated request body', async () => {
+    mockFetch((path, init) => {
+      if (init.method !== 'POST') return
+      if (path.endsWith('/runs')) {
+        expect(init.body).toBeUndefined()
+        return json(fixture.site.latest_run, 202)
+      }
+      const fields = init.body as FormData
+      if (fields.has('note')) {
+        expect(fields.get('note')).toBe('Read the meter label.')
+        return json(note, 201)
+      }
+      expect(fields.get('file')).toBeInstanceOf(File)
+      return json(photo, 201)
+    })
+    await expect(httpApi.uploadEvidence(siteId, { kind: 'note', text: 'Read the meter label.' }))
+      .resolves.toEqual([expect.objectContaining({ text: 'Read the meter label.' })])
+    await expect(httpApi.uploadEvidence(siteId, [new File(['1'], 'one.jpg'), new File(['2'], 'two.jpg')]))
+      .resolves.toHaveLength(2)
+    await expect(httpApi.startRun(siteId)).resolves.toMatchObject({ status: 'running' })
+  })
+
+  it('accepts the invitation once, verifies the cookie and forwards option IDs and homeowner uploads', async () => {
+    const token = 'one-use'
+    const accept = '/api/v1/invites/' + token + '/accept'
+    const response = sitePath + '/clarifications/' + requestId + '/response'
+    const me = { role: 'homeowner', site_id: siteId }
+    const fetch = mockFetch((path, init) => {
+      if (path === '/api/v1/auth/me' || path === accept) return json(me)
+      if (path === response) {
+        expect(JSON.parse(String(init.body))).toEqual({ choice_ids: ['hall'] })
+        return json(fixture.clarifications[0])
+      }
+      if (path === sitePath + '/evidence' && init.method === 'POST') {
+        expect((init.body as FormData).get('clarification_id')).toBe(requestId)
+        return json(photo, 201)
+      }
+    })
+    const [first, second] = await Promise.all([httpApi.getInvitation(token), httpApi.getInvitation(token)])
+    expect(first).toEqual(second)
+    expect(first.siteName).toBe(fixture.site.name)
+    await httpApi.submitInvitation(token, requestId, 'Hall')
+    await httpApi.submitInvitation(token, requestId, [new File(['photo'], 'photo.jpg')])
+    expect(fetch.mock.calls.filter(([path]) => path === accept)).toHaveLength(1)
+  })
+
+  it('exports a blocked site as an unapproved draft without creating a handover', async () => {
+    const path = sitePath + '/handovers'
+    const fetch = mockFetch((url, init) => url === path && !init.method ? json([]) : undefined)
+    const draft = JSON.parse(await (await httpApi.exportHandover(siteId)).text())
+    expect(draft).toMatchObject({ draft: true, approved: false })
+    expect(draft).toHaveProperty('answers')
+    expect(draft).toHaveProperty('readiness')
+    expect(fetch.mock.calls.filter(([, init]) => init.method === 'POST')).toHaveLength(0)
+  })
+
+  it('downloads the newest approved handover as a JSON blob', async () => {
+    const path = sitePath + '/handovers'
+    mockFetch((url) => {
+      if (url === path) return json([{ id: photo.id, revision: 3 }, { id: note.id, revision: 4 }])
+      if (url === path + '/' + note.id + '/export') return json({ handover_id: note.id })
+    })
+    const result = await httpApi.exportHandover(siteId)
+    expect(result.type).toBe('application/json')
+    expect(await result.text()).toBe(JSON.stringify({ handover_id: note.id }))
+  })
+})

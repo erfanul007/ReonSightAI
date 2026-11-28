@@ -9,7 +9,6 @@ async def test_create_site_checklist_and_read_it(db):
     await f.user(db)
     await db.commit()
     async with f.new_client() as c:
-        await f.login(c)
         site = (await c.post("/api/v1/sites", json={"name": "House"})).json()
         assert [s["id"] for s in (await c.get("/api/v1/sites")).json()] == [site["id"]]
         visit = await c.post(f"/api/v1/sites/{site['id']}/visits", json={"label": "First visit"})
@@ -33,7 +32,6 @@ async def test_invalid_template_is_rejected(db):
     await f.user(db)
     await db.commit()
     async with f.new_client() as c:
-        await f.login(c)
         site = (await c.post("/api/v1/sites", json={"name": "House"})).json()
         bad = {
             "type": "h360Offer",
@@ -61,7 +59,6 @@ async def test_homeowner_site_detail_hides_readiness(db):
     pro = await f.user(db)
     site = await f.site(db, pro)
     async with f.new_client() as c:
-        await f.login(c)
         await c.post(f"/api/v1/sites/{site.id}/checklists", json={})
         home = await f.homeowner_client(c, site.id)
         detail = (await home.get(f"/api/v1/sites/{site.id}")).json()

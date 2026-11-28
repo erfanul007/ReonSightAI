@@ -17,10 +17,11 @@ Product and design: [PRD](docs/PRD.md) Â· [Architecture](docs/ARCHITECTURE.md) Â
 You need Docker, [uv](https://docs.astral.sh/uv/), ffmpeg and a Gemini API key. Python 3.14 is installed by uv.
 
 ```bash
-cp .env.example .env            # set GEMINI_API_KEY, AI_DEFAULT_MODEL, AUTH_SECRET, SEED_PASSWORD
+cp .env.example .env            # set GEMINI_API_KEY, AI_DEFAULT_MODEL, AUTH_SECRET
 docker compose up -d postgres   # the only container
-make migrate seed               # schema + two demo professionals + a demo site with the Reonic checklist
-make dev                        # API on http://localhost:8000 (OpenAPI at /docs)
+make migrate seed               # schema + one demo installer + a demo site with the Reonic checklist
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+make dev                        # app and API on http://localhost:8000 (OpenAPI at /docs)
 ```
 
 To check that everything works, run `make gate`. It runs Ruff, then pytest against the Compose PostgreSQL with a
@@ -77,5 +78,5 @@ Results, with their denominators and failures, are in [docs/evaluation.md](docs/
   material.
 - **Latency.** gemini-4-neon needs about 20 s per photo and about 60 s per 50 transcript segments. A full visit
   takes minutes; progress streams live.
-- **Access model.** Single-process app with seeded professional accounts and invite links for homeowners. This
+- **Access model.** Anyone with access to the demo can act as Clara Consultant. Homeowner invite sessions remain site-scoped. This
   is not a production identity or security setup.

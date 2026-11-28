@@ -8,7 +8,6 @@ from reonsight.evidence import service as evidence
 from reonsight.runs import service as runs
 from tests.conftest import PHOTOS
 
-from . import factories as f
 from .pipeline.helpers import batch, build_site, photo_obs
 from .pipeline.test_analysis import REPLACEMENT, TILE, part, refs
 from .pipeline.test_publish import judge, script
@@ -65,7 +64,6 @@ async def test_correction_then_new_photo_change_only_affected_items(db, tmp_path
     async with get_sessionmaker()() as session:
         await runs.start_run(session, site.id)
     await settle()
-    await f.login(client)
     detail, before = await snapshot(client, site)
 
     # 1. correct Tile type → only the roof segment is reassessed; the correction is kept and attributed
@@ -136,7 +134,6 @@ async def test_review_commands_and_stale_revision(db, tmp_path, clips, fake_mode
     async with get_sessionmaker()() as session:
         await runs.start_run(session, site.id)
     await settle()
-    await f.login(client)
     detail, items = await snapshot(client, site)
     base = f"/api/v1/sites/{site.id}/checklists/{detail['checklist_id']}/items"
 

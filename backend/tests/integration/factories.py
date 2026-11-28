@@ -4,16 +4,14 @@ import json
 
 import httpx
 
-from reonsight.auth.passwords import hash_password
+from reonsight.auth.service import DEMO_EMAIL
 from reonsight.db.models import User
 from reonsight.main import create_app
 from reonsight.sites import service as sites
 
-PASSWORD = "correct horse battery"
 
-
-async def user(db, email="pro@example.test", name="Pro"):
-    row = User(email=email, display_name=name, password_hash=hash_password(PASSWORD))
+async def user(db, email=DEMO_EMAIL, name="Pro"):
+    row = User(email=email, display_name=name, password_hash="-")
     db.add(row)
     await db.flush()
     return row
@@ -27,12 +25,6 @@ async def site(db, owner, name="House"):
 
 def new_client() -> httpx.AsyncClient:
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test")
-
-
-async def login(client, email="pro@example.test"):
-    response = await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
-    assert response.status_code == 200, response.text
-    return response
 
 
 async def homeowner_client(pro_client, site_id) -> httpx.AsyncClient:

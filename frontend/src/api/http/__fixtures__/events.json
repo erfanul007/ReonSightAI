@@ -1,0 +1,95 @@
+[
+  {
+    "cursor": 31,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "analysis.started",
+    "payload": {
+      "mode": "initial"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 32,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "evidence.processed",
+    "payload": {
+      "evidence_id": "00000000-0000-0000-0000-000000000004",
+      "source_id": "photo-07"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 33,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "finding.proposed",
+    "payload": {
+      "finding_id": "00000000-0000-0000-0000-000000000009"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 34,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": null,
+    "revision": 4,
+    "kind": "finding.reviewed",
+    "payload": {
+      "finding_id": "00000000-0000-0000-0000-000000000009"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 35,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "answer.published",
+    "payload": {
+      "item_ids": [
+        "radio",
+        "image"
+      ],
+      "stage": "publishing"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 36,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "clarification.required",
+    "payload": {
+      "clarification_id": "00000000-0000-0000-0000-00000000000b"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 37,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "analysis.completed",
+    "payload": {
+      "outcome": "completed"
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  },
+  {
+    "cursor": 38,
+    "site_id": "00000000-0000-0000-0000-000000000001",
+    "run_id": "00000000-0000-0000-0000-00000000000c",
+    "revision": 4,
+    "kind": "analysis.failed",
+    "payload": {
+      "error": "Analysis failed."
+    },
+    "created_at": "2026-11-28T09:00:00Z"
+  }
+]

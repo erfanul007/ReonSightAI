@@ -81,7 +81,6 @@ async def test_homeowner_answers_a_photo_request_and_it_stays_a_report(db, tmp_p
         await runs.start_run(session, site.id)
     await runs.wait_idle()
 
-    await f.login(client)
     home = await f.homeowner_client(client, site.id)
     try:
         requests = (await home.get(f"/api/v1/sites/{site.id}/clarifications")).json()
@@ -142,7 +141,6 @@ async def test_homeowner_cannot_answer_a_professional_request(db, tmp_path, fake
         )
         session.add(q)
         await session.commit()
-    await f.login(client)
     home = await f.homeowner_client(client, site.id)
     try:
         r = await home.post(f"/api/v1/sites/{site.id}/clarifications/{q.id}/response", json={"text": "63 A"})

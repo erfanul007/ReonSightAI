@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reonsight.api.errors import ApiError
+from reonsight.auth.service import demo_user
 from reonsight.auth.tokens import COOKIE, Principal, decode
 from reonsight.db.session import get_session
 from reonsight.sites.service import is_member
@@ -19,12 +20,17 @@ def _not_found() -> ApiError:
     return ApiError(404, "not_found", "Not found.")
 
 
-async def get_principal(request: Request) -> Principal:
+async def get_principal(request: Request, session: Session) -> Principal:
     token = request.cookies.get(COOKIE)
     principal = decode(token) if token else None
-    if principal is None:
-        raise ApiError(401, "unauthorized", "Sign in or open your invitation link.")
-    return principal
+    if token and principal is None:
+        raise ApiError(401, "unauthorized", "This session has expired or is invalid.")
+    if principal and principal.role == "homeowner":
+        return principal
+    user = await demo_user(session)
+    if user is None:
+        raise ApiError(503, "demo_user_missing", "Run make seed to prepare the demo installer.")
+    return Principal(role="professional", user_id=user.id)
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]

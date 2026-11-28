@@ -1,0 +1,28 @@
+[
+  {
+    "type": "Radio",
+    "part_id": "yes"
+  },
+  {
+    "type": "Checkbox",
+    "part_ids": [
+      "yes"
+    ]
+  },
+  {
+    "type": "Freetext",
+    "text": "Check the cabinet."
+  },
+  {
+    "type": "Image",
+    "slots": {
+      "cabinet": [
+        "00000000-0000-0000-0000-000000000004"
+      ]
+    }
+  },
+  {
+    "type": "Radio",
+    "part_id": null
+  }
+]

@@ -16,10 +16,8 @@ class Settings(BaseSettings):
     auth_secret: SecretStr
     ai_default_model: str
     gemini_api_key: SecretStr | None = None
-    seed_password: SecretStr | None = None
     # Origins allowed to send mutating requests with the session cookie (Vite dev server included).
     allowed_origins: list[str] = ["http://localhost:8000", "http://localhost:5173"]
-    session_hours: int = 12
 
 
 @lru_cache

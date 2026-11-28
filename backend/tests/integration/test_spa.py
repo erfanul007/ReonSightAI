@@ -2,7 +2,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from reonsight.main import create_app, mount_spa
+from reonsight.main import create_app
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 
@@ -16,9 +16,9 @@ def dist(tmp_path):
     return tmp_path
 
 
-async def test_spa_fallback_assets_and_api_404_stays_json(dist):
+async def test_spa_fallback_assets_and_api_404_stays_json(dist, monkeypatch):
+    monkeypatch.setattr("reonsight.main.SPA_DIST", dist)
     app: FastAPI = create_app()
-    mount_spa(app, dist)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:
         assert (await c.get("/")).text == "<html>app</html>"
         assert (await c.get("/sites/123/checklist")).text == "<html>app</html>"  # client-side route

@@ -3,7 +3,7 @@
 import hashlib
 import secrets
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import UUID
 
 import jwt
@@ -33,10 +33,6 @@ def issue(principal: Principal, expires_at: datetime) -> str:
     if principal.site_id:
         claims["site"] = str(principal.site_id)
     return jwt.encode(claims, get_settings().auth_secret.get_secret_value(), algorithm=_ALGORITHM)
-
-
-def professional_expiry() -> datetime:
-    return datetime.now(UTC) + timedelta(hours=get_settings().session_hours)
 
 
 def decode(token: str) -> Principal | None:

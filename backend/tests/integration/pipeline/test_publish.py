@@ -5,7 +5,6 @@ from reonsight.db import models
 from reonsight.db.session import get_sessionmaker
 from reonsight.integrations.model import ModelUnavailable
 from reonsight.runs import service as runs
-from tests.integration import factories as f
 from tests.integration.factories import parse_sse
 
 from .helpers import batch, build_site, photo_obs
@@ -79,7 +78,6 @@ async def test_v1_like_run_publishes_supported_answers_flags_and_events(
     fake_model.script.update(script(judge()))
     r = await run(site)
     assert r.status == "completed", r.error
-    await f.login(client)
     detail, items, checklist = await view(client, site)
 
     replacement = items[REPLACEMENT.id]
@@ -129,7 +127,6 @@ async def test_unreviewed_and_rejected_proposals_are_never_filled(db, tmp_path, 
     fake_model.script.update(s)
     r = await run(site)
     assert r.status == "partial" and "review b0.s2" in r.error
-    await f.login(client)
     _, items, _ = await view(client, site)
     assert items[CABINET_PHOTOS.id]["status"] == "missing" and items[CABINET_PHOTOS.id]["value"] is None
     # roof review failed: nothing there may be filled

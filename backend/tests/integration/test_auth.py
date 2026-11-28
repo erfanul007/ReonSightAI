@@ -22,10 +22,10 @@ async def world(db):
     outsider = await f.user(db, email="other@example.test")
     a = await f.site(db, pro, "A")
     b = await f.site(db, pro, "B")
+    other_site = await f.site(db, outsider, "Outside")
     pro_client = f.new_client()
-    await f.login(pro_client)
     home = await f.homeowner_client(pro_client, a.id)
-    yield {"pro": pro, "outsider": outsider, "a": a, "b": b, "pro_client": pro_client, "home": home}
+    yield {"pro": pro, "other_site": other_site, "a": a, "b": b, "pro_client": pro_client, "home": home}
     await pro_client.aclose()
     await home.aclose()
 
@@ -43,21 +43,11 @@ async def row_count(db) -> int:
     return total
 
 
-async def test_login_me_logout(world):
-    client = world["pro_client"]
-    me = await client.get("/api/v1/auth/me")
-    assert me.json()["role"] == "professional" and me.json()["email"] == "pro@example.test"
-    assert (await client.post("/api/v1/auth/logout")).status_code == 204
-    assert (await client.get("/api/v1/auth/me")).status_code == 401
-
-
-async def test_wrong_password_and_unknown_user(db):
-    await f.user(db)
-    await db.commit()
+async def test_fixed_installer_without_credentials(world):
     async with f.new_client() as client:
-        for email in ("pro@example.test", "nobody@example.test"):
-            r = await client.post("/api/v1/auth/login", json={"email": email, "password": "wrong"})
-            assert r.status_code == 401 and r.json()["error"]["code"] == "invalid_credentials"
+        me = await client.get("/api/v1/auth/me")
+        assert me.json()["user_id"] == str(world["pro"].id)
+        assert "set-cookie" not in me.headers
 
 
 async def test_tampered_and_expired_cookie_are_rejected(world):
@@ -68,14 +58,6 @@ async def test_tampered_and_expired_cookie_are_rejected(world):
         async with f.new_client() as client:
             client.cookies.set(COOKIE, token)
             assert (await client.get("/api/v1/sites")).status_code == 401
-
-
-async def test_cookie_is_httponly_and_lax(db):
-    await f.user(db)
-    await db.commit()
-    async with f.new_client() as client:
-        cookie = (await f.login(client)).headers["set-cookie"].lower()
-    assert "httponly" in cookie and "samesite=lax" in cookie
 
 
 async def test_foreign_origin_mutation_is_rejected(world):
@@ -93,7 +75,10 @@ async def test_invite_is_single_use(world):
     invite = await world["pro_client"].post(f"/api/v1/sites/{world['a'].id}/invites", json={})
     token = invite.json()["url"].rsplit("/", 1)[-1]
     async with f.new_client() as c:
-        assert (await c.post(f"/api/v1/invites/{token}/accept")).status_code == 200
+        accepted = await c.post(f"/api/v1/invites/{token}/accept")
+        assert accepted.status_code == 200
+        cookie = accepted.headers["set-cookie"].lower()
+        assert "httponly" in cookie and "samesite=lax" in cookie
         assert (await c.post(f"/api/v1/invites/{token}/accept")).status_code == 404
 
 
@@ -148,19 +133,8 @@ async def test_homeowner_access_on_every_route(world, db, route):
     "route", [r for r in ROUTES if "{site_id}" in r.path], ids=lambda r: f"{r.method} {r.path}"
 )
 async def test_non_member_professional_gets_404(world, route):
-    async with f.new_client() as outsider:
-        await f.login(outsider, "other@example.test")
-        r = await outsider.request(route.method, "/api/v1" + fill(route.path, world["a"].id))
+    r = await world["pro_client"].request(route.method, "/api/v1" + fill(route.path, world["other_site"].id))
     assert r.status_code == 404, r.text
-
-
-@pytest.mark.parametrize(
-    "route", [r for r in ROUTES if r.access != "public"], ids=lambda r: f"{r.method} {r.path}"
-)
-async def test_anonymous_gets_401(world, route):
-    async with f.new_client() as anon:
-        r = await anon.request(route.method, "/api/v1" + fill(route.path, world["a"].id))
-    assert r.status_code == 401, r.text
 
 
 async def test_app_base_url_origin_is_always_allowed(world, monkeypatch):
