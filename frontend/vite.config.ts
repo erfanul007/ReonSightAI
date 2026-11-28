@@ -7,5 +7,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { proxy: { '/api': 'http://localhost:8000' } },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', exclude: ['e2e/**', 'node_modules/**'] },
 })
