@@ -7,6 +7,7 @@ import { Button } from '@/components/Button'
 import { EvidenceDrawer } from '../evidence-drawer/EvidenceDrawer'
 import { useEvidenceDrawer } from '../evidence-drawer/useEvidenceDrawer'
 import { FlowLayout } from '../FlowLayout'
+import { FooterLink } from '../FooterLink'
 import { stepPath } from '../steps'
 import { FindingCard } from './FindingCard'
 import { closedFindings, orderOpenFindings, reviewLead } from './order'
@@ -40,9 +41,8 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
   const activeOutcome = outcome && current?.id === outcome.id ? outcome : null
   const index = current ? open.findIndex((f) => f.id === current.id) : -1
 
-  const goTo = useCallback(
-    (id: string | null) => {
-      setOutcome(null)
+  const pointAt = useCallback(
+    (id: string | null) =>
       setParams(
         (previous) => {
           const next = new URLSearchParams(previous)
@@ -51,9 +51,15 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
           return next
         },
         { replace: true },
-      )
-    },
+      ),
     [setParams],
+  )
+  const goTo = useCallback(
+    (id: string | null) => {
+      setOutcome(null)
+      pointAt(id)
+    },
+    [pointAt],
   )
 
   // After a decision: hold the one-line outcome for a beat, then move on. Reduced motion never auto-advances.
@@ -82,10 +88,14 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
   const decided = (finding: Finding, text: string) => {
     const rest = open.filter((f) => f.id !== finding.id)
     const position = open.findIndex((f) => f.id === finding.id)
+    // The URL may not name this finding yet (first card of a fresh visit); pin it so the outcome line stays on screen.
+    pointAt(finding.id)
     setOutcome({ id: finding.id, text, nextId: (rest[position] ?? rest[0])?.id ?? null })
   }
 
   const finished = !current || (activeOutcome !== null && activeOutcome.nextId === null && open.every((f) => f.id === current.id))
+  // One blue primary per screen: the card's own action while it is undecided, the footer once it was decided.
+  const decidedNow = !current || activeOutcome !== null
   const toChecklist = () => navigate(stepPath(siteId, 'checklist'))
 
   return (
@@ -94,25 +104,21 @@ export function ReviewStep({ snapshot }: { snapshot: SiteSnapshot }) {
       step="review"
       title="Check what the copilot found"
       lead={reviewLead(open)}
-      back={
-        <Button variant="link" onClick={() => navigate(stepPath(siteId, 'analyse'))}>
-          ← Back to analyse
-        </Button>
-      }
+      back={<FooterLink to={stepPath(siteId, 'analyse')}>← Back to analyse</FooterLink>}
       primary={
         finished || (!nextId && !activeOutcome) ? (
-          <Button variant="primary" size="lg" onClick={toChecklist}>
+          <Button variant={decidedNow ? 'primary' : 'secondary'} size="lg" onClick={toChecklist}>
             Continue to checklist →
           </Button>
         ) : (
-          <Button variant="primary" size="lg" onClick={() => goTo(nextId)}>
+          <Button variant={decidedNow ? 'primary' : 'secondary'} size="lg" onClick={() => goTo(nextId)}>
             Next →
           </Button>
         )
       }
     >
       {current ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span aria-live="polite" className="tabular">
               {activeOutcome ? 'Decided' : `${index + 1} of ${open.length}`}

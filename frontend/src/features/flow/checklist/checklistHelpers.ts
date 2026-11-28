@@ -6,7 +6,7 @@ import type {
   ConditionalAction,
 } from '@/lib/checklist.types'
 
-export const ANSWERABLE_TYPES = new Set<ChecklistItem['type']>(['Radio', 'Checkbox', 'Freetext', 'Image'])
+const ANSWERABLE_TYPES = new Set<ChecklistItem['type']>(['Radio', 'Checkbox', 'Freetext', 'Image'])
 
 export function isAnswerableItem(item: ChecklistItem): boolean {
   return ANSWERABLE_TYPES.has(item.type)
@@ -67,7 +67,7 @@ export function cleanTemplateText(raw: string): string {
     .trim()
 }
 
-export type ItemLookupEntry = {
+type ItemLookupEntry = {
   item: ChecklistItem
   blockName: string
   segmentName: string

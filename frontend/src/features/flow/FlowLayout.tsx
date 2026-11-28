@@ -46,15 +46,15 @@ export function FlowLayout({
             {HTTP_MODE ? 'Live' : 'Demo replay'}
           </span>
         </div>
-        <div className="pb-4">
+        <div className="pb-3">
           <Stepper snapshot={snapshot} current={step} wide={wide} />
         </div>
       </header>
 
-      <main className={cn('mx-auto w-full flex-1 px-6 py-10', wide ? 'max-w-5xl' : 'max-w-3xl')}>
+      <main className={cn('mx-auto w-full flex-1 px-6 py-7', wide ? 'max-w-5xl' : 'max-w-3xl')}>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-        {lead && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{lead}</p>}
-        <div className="mt-8">{children}</div>
+        {lead && <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{lead}</p>}
+        <div className="mt-5">{children}</div>
       </main>
 
       {(back || primary) && (

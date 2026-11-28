@@ -27,6 +27,8 @@ interface HouseScene3DProps {
   selectedEntityId: string | null
   resetSignal: number
   onSelectEntity: (entityId: string) => void
+  /** Just the schematic: no hotspot buttons, badges or labels, and the camera stays where it is. */
+  quiet?: boolean
 }
 
 const SEVERITY_RING: Record<Severity, string> = {
@@ -42,11 +44,13 @@ function CameraRig({
   selectedEntityId,
   resetSignal,
   reducedMotion,
+  interactive,
 }: {
   placedEntities: PlacedEntity[]
   selectedEntityId: string | null
   resetSignal: number
   reducedMotion: boolean
+  interactive: boolean
 }) {
   const { camera, invalidate } = useThree()
   const controlsRef = useRef<OrbitRef | null>(null)
@@ -140,6 +144,7 @@ function CameraRig({
     <OrbitControls
       ref={controlsRef}
       makeDefault
+      enabled={interactive}
       enableDamping
       dampingFactor={0.08}
       minDistance={4.8}
@@ -671,6 +676,7 @@ export default function HouseScene3D({
   selectedEntityId,
   resetSignal,
   onSelectEntity,
+  quiet = false,
 }: HouseScene3DProps) {
   const prefersReducedMotion = Boolean(useReducedMotion())
   const [pageHidden, setPageHidden] = useState(
@@ -720,7 +726,7 @@ export default function HouseScene3D({
         frameloop={pageHidden ? 'never' : 'demand'}
         dpr={[1, 2]}
         camera={{ position: DEFAULT_CAMERA_POSITION, fov: 38, near: 0.1, far: 100 }}
-        className="size-full touch-none"
+        className={cn('size-full touch-none', quiet && 'pointer-events-none')}
       >
         <color attach="background" args={['#111C2E']} />
         <ambientLight intensity={0.75} />
@@ -739,30 +745,33 @@ export default function HouseScene3D({
           </group>
         ))}
 
-        <HotspotProjectionBridge placedEntities={placedEntities} hotspotRefs={hotspotRefs} />
+        {!quiet && <HotspotProjectionBridge placedEntities={placedEntities} hotspotRefs={hotspotRefs} />}
 
         <CameraRig
           placedEntities={placedEntities}
           selectedEntityId={selectedEntityId}
           resetSignal={resetSignal}
           reducedMotion={prefersReducedMotion}
+          interactive={!quiet}
         />
       </Canvas>
 
       {/* Projected HTML hotspots (React-owned DOM, avoids React 19 StrictMode unmount conflicts) */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {placedEntities.map(({ entity }) => (
-          <HotspotButton
-            key={entity.id}
-            entity={entity}
-            findings={findings}
-            selected={selectedEntityId === entity.id}
-            compact={compact}
-            onSelect={onSelectEntity}
-            registerRef={registerRef}
-          />
-        ))}
-      </div>
+      {!quiet && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {placedEntities.map(({ entity }) => (
+            <HotspotButton
+              key={entity.id}
+              entity={entity}
+              findings={findings}
+              selected={selectedEntityId === entity.id}
+              compact={compact}
+              onSelect={onSelectEntity}
+              registerRef={registerRef}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

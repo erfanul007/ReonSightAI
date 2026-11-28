@@ -130,7 +130,7 @@ export function FindingCard({
   const dismissNeedsNote = panel === 'dismiss' && !note.trim()
 
   return (
-    <article aria-labelledby={`${formId}-title`} className="rounded-xl border border-border bg-surface p-6 sm:p-8">
+    <article aria-labelledby={`${formId}-title`} className="rounded-xl border border-border bg-surface p-5">
       <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
         {finding.blocksReadiness && (
           <span className="inline-flex items-center gap-1.5 font-medium text-danger">
@@ -141,16 +141,16 @@ export function FindingCard({
         <span>{finding.certainty === 'suspected' ? 'Suspected' : 'Established'}</span>
       </p>
 
-      <h2 id={`${formId}-title`} className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+      <h2 id={`${formId}-title`} className="mt-1.5 text-xl font-semibold tracking-tight text-foreground">
         {finding.title}
       </h2>
-      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{finding.whyItMatters}</p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{finding.whyItMatters}</p>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <FindingEvidence snapshot={snapshot} finding={finding} onOpen={onOpenEvidence} />
       </div>
 
-      <p className="mt-6 text-[15px] leading-relaxed text-foreground">
+      <p className="mt-4 text-[15px] leading-relaxed text-foreground">
         <span className="font-medium">Next step</span> <span className="text-muted-foreground">{finding.nextStep}</span>
       </p>
 
@@ -165,7 +165,7 @@ export function FindingCard({
         </p>
       )}
       {openProfessional && (
-        <div className="mt-6">
+        <div className="mt-4">
           <ProfessionalAnswerFields
             clarification={openProfessional}
             state={proAnswer}
@@ -181,7 +181,7 @@ export function FindingCard({
       )}
 
       {panel === 'fix' && fixItem && isEditable(fixItem) && (
-        <div className="mt-6">
+        <div className="mt-4">
           <FixAnswer
             siteId={siteId}
             item={fixItem}
@@ -197,7 +197,7 @@ export function FindingCard({
       )}
 
       {panel === 'ask' && invite && (
-        <div className="mt-6 space-y-1">
+        <div className="mt-4 space-y-1">
           <p className="flex flex-wrap items-center gap-x-3 text-sm text-foreground">
             <code className="break-all">{invite.url}</code>
             <Button variant="link" onClick={() => void copyInvite()}>
@@ -209,7 +209,7 @@ export function FindingCard({
       )}
 
       {(panel === 'resolve' || panel === 'dismiss') && !decided && (
-        <div className="mt-6 space-y-3">
+        <div className="mt-4 space-y-3">
           <label htmlFor={noteId} className="block text-[15px] font-medium text-foreground">
             {panel === 'resolve' ? 'How was this resolved?' : 'Why does this not apply?'}
           </label>
@@ -245,7 +245,7 @@ export function FindingCard({
       )}
 
       {decided ? (
-        <p role="status" className="mt-8 border-t border-border pt-5 text-[15px] text-foreground">
+        <p role="status" className="mt-5 border-t border-border pt-4 text-[15px] text-foreground">
           {outcome}
         </p>
       ) : (
@@ -253,7 +253,7 @@ export function FindingCard({
           role="group"
           aria-label="Finding actions"
           data-testid="finding-actions"
-          className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-5"
+          className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4"
         >
           <Button
             variant="primary"

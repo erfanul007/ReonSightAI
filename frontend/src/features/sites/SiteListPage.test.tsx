@@ -27,7 +27,7 @@ function renderSiteList() {
 }
 
 describe('SiteListPage', () => {
-  it('links the whole site row and shows the quiet new-site control', async () => {
+  it('links the whole site row and is the only control on the page', async () => {
     renderSiteList()
 
     const row = await screen.findByRole('link', { name: /Example property/i })
@@ -36,8 +36,7 @@ describe('SiteListPage', () => {
     expect(row.textContent).toContain('Ready for review · 3 open')
     expect(screen.getByText('Demo')).toBeTruthy()
 
-    const newSiteBtn = screen.getByRole('button', { name: 'New site' })
-    expect(newSiteBtn).toHaveProperty('disabled', true)
-    expect(screen.getByText('Coming soon')).toBeTruthy()
+    // The whole row is the one control: no extra buttons, and the name is plain text.
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
   })
 })

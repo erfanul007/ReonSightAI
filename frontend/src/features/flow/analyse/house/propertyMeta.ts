@@ -72,7 +72,7 @@ const ROW_DEPTH_STEP = 1.4
 const ROW_LIFT_STEP = 0.8
 
 /** Offsets for `count` peers sharing a zone, in layout order: back row first, then rows toward the viewer. */
-export function zoneOffsets(count: number): Vec3[] {
+function zoneOffsets(count: number): Vec3[] {
   if (count <= 1) return [[0, 0, 0]]
   const rows = Math.ceil(count / MAX_COLUMNS)
   const columns = Math.ceil(count / rows)
@@ -137,7 +137,7 @@ export function getEntityOpenFindings(entity: Entity, findings: Finding[]) {
 }
 
 /** Collect unique Evidence items referenced by an entity's assertions or findings. */
-export function collectEntityEvidence(entity: Entity, findings: Finding[], evidenceList: Evidence[]): Evidence[] {
+function collectEntityEvidence(entity: Entity, findings: Finding[], evidenceList: Evidence[]): Evidence[] {
   const byId = new Map(evidenceList.map((e) => [e.id, e]))
   const seen = new Set<string>()
   const out: Evidence[] = []

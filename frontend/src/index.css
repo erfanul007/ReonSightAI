@@ -21,6 +21,10 @@
   --radius-canvas: 18px;
 }
 
+/* Sticky footer: anything scrolled or focused into view stops above it. */
+html {
+  scroll-padding-bottom: 6rem;
+}
 html,
 body,
 #root {

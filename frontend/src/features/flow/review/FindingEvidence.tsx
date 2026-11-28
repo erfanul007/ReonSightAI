@@ -43,17 +43,17 @@ export function FindingEvidence({
   }
 
   return (
-    <div className="space-y-4">
-      <div className={shownVisuals.length > 0 && shownQuotes.length > 0 ? 'grid gap-6 sm:grid-cols-2' : 'space-y-5'}>
+    <div className="space-y-3">
+      <div className={shownVisuals.length > 0 && shownQuotes.length > 0 ? 'grid gap-5 sm:grid-cols-2' : 'space-y-4'}>
         {shownVisuals.length > 0 && (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {shownVisuals.map((visual) => (
               <VisualItem key={visual.key} cite={visual.cite} evidence={visual.evidence} onOpen={onOpen} />
             ))}
           </div>
         )}
         {shownQuotes.length > 0 && (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {shownQuotes.map((quote) => (
               <QuoteItem key={quote.key} cite={quote.cite} evidence={quote.evidence} onOpen={onOpen} />
             ))}
@@ -94,10 +94,10 @@ function VisualItem({ cite, evidence, onOpen }: Visual & { onOpen: (target: Evid
         <img
           src={src}
           alt={evidence.kind === 'video' && still ? `${evidence.label}, still at ${formatTime(still.tSeconds)}` : evidence.label}
-          className="h-44 w-full rounded-lg bg-background object-cover transition-opacity group-hover:opacity-90"
+          className="h-36 w-full rounded-lg bg-background object-cover transition-opacity group-hover:opacity-90"
         />
       )}
-      <span className="mt-2 block text-sm text-foreground">{evidence.label}</span>
+      <span className="mt-1.5 block text-sm text-foreground">{evidence.label}</span>
       {caption && <span className="block text-sm text-muted-foreground tabular">{caption}</span>}
       {cite.note && <span className="block text-sm text-muted-foreground">{cite.note}</span>}
     </button>
