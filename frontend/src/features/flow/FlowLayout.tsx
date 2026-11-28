@@ -47,7 +47,7 @@ export function FlowLayout({
           </span>
         </div>
         <div className="pb-4">
-          <Stepper snapshot={snapshot} current={step} />
+          <Stepper snapshot={snapshot} current={step} wide={wide} />
         </div>
       </header>
 

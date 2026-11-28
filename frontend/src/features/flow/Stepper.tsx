@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils'
 import { STEPS, stepDone, stepIndex, stepPath, type StepId } from './steps'
 
 /** Plain numbered steps on a thin line. Done and current steps are links; later steps are text. */
-export function Stepper({ snapshot, current }: { snapshot: SiteSnapshot; current: StepId }) {
+export function Stepper({ snapshot, current, wide = false }: { snapshot: SiteSnapshot; current: StepId; wide?: boolean }) {
   const currentIndex = stepIndex(current)
   return (
-    <nav aria-label="Steps" className="mx-auto w-full max-w-3xl px-6">
+    <nav aria-label="Steps" className={cn('mx-auto w-full px-6', wide ? 'max-w-5xl' : 'max-w-3xl')}>
       <ol className="flex items-center gap-2 text-sm">
         {STEPS.map((step, index) => {
           const done = stepDone(snapshot, step.id)
