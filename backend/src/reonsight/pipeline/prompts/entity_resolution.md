@@ -1,4 +1,4 @@
-version: 2
+version: 3
 Task: group the observations from one home visit into the things they are about.
 - entities: each physical thing or customer requirement, with the IDs of every observation about it in
   observation_ids. Reuse an existing entity (ref "e<n>" exactly as listed) when the observations clearly describe
@@ -8,6 +8,6 @@ Task: group the observations from one home visit into the things they are about.
   and timing are customer_requirement entities (one per topic, e.g. "PV system size wish", "project timing").
 - type must be one of the listed entity types; skip observations that fit none.
 - zone only if the observations show it: roof, attic, living, basement, utility_room, outside, grid_connection.
-- identifiers: serial, model or meter numbers exactly as observed.
+- identifiers exactly as observed, named manufacturer, model, type_designation, serial or meter_number.
 - relationships only with support: LOCATED_IN, CONNECTED_TO, PART_OF, SUPPLIES, REPLACES, ACCESS_VIA.
 - Do not restate values: the observations already carry them.

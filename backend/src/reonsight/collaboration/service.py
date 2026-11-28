@@ -6,15 +6,30 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from reonsight.api.schemas.clarifications import ClarificationDraft
 from reonsight.db import models
 from reonsight.evidence import service as evidence
+from reonsight.pipeline.validate import clarification_options, is_unsafe
+from reonsight.runs import events
+from reonsight.sites.service import bump_revision
 from reonsight.vocab import Role
+
+
+def _number(text: str) -> float | None:
+    try:
+        return float(text.strip().replace(",", "."))
+    except ValueError:
+        return None
 
 
 class ResponseError(ValueError):
     def __init__(self, message: str, status_code: int = 422):
         super().__init__(message)
         self.status_code = status_code
+
+
+class UnsafeRequest(ResponseError):
+    pass
 
 
 async def respond(
@@ -49,6 +64,8 @@ async def respond(
         row = await session.get(models.Evidence, evidence_id)
         if row is None or row.site_id != site_id or row.clarification_id != q.id:
             raise ResponseError("Attach only files uploaded for this question.")
+    if q.kind == "measurement" and text and not unknown and _number(text) is None:
+        raise ResponseError("Enter a number" + (f" in {q.unit}." if q.unit else "."))
     if not (choice_ids or (text and text.strip()) or unknown or evidence_ids):
         raise ResponseError("Answer, attach a photo, or choose 'I don't know'.")
 
@@ -77,4 +94,43 @@ async def respond(
         "responded_at": datetime.now(UTC).isoformat(),
     }
     q.state = "answered"
+    return q
+
+
+async def create(
+    session: AsyncSession, *, site_id: UUID, draft: ClarificationDraft, finding_id: UUID | None
+) -> models.Clarification:
+    """A professional's request (retake, copilot proposal). Caller has checked the revision under lock."""
+    if draft.target_role == "homeowner" and is_unsafe(draft.question):
+        raise UnsafeRequest(
+            "Never ask a homeowner to open equipment, touch suspect material or climb a roof."
+        )
+    if draft.kind in ("single_choice", "multiple_choice") and not draft.options:
+        raise ResponseError("A choice question needs options.")
+    if finding_id is not None:
+        finding = await session.get(models.Finding, finding_id)
+        if finding is None or finding.site_id != site_id:
+            raise ResponseError("Finding not found on this site.", 404)
+    q = models.Clarification(
+        site_id=site_id,
+        finding_id=finding_id,
+        kind=draft.kind,
+        question=draft.question,
+        options=clarification_options(draft.kind, draft.options),
+        unit=draft.unit if draft.kind == "measurement" else None,
+        target_role=draft.target_role,
+        item_ids=draft.item_ids,
+    )
+    session.add(q)
+    await session.flush()
+    site = await bump_revision(session, site_id)
+    events.add(
+        session,
+        site_id=site_id,
+        run_id=None,
+        revision=site.revision,
+        kind="clarification.required",
+        payload={"clarification_id": str(q.id), "target_role": q.target_role},
+        audience="homeowner" if q.target_role == "homeowner" else "professional",
+    )
     return q

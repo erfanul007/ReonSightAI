@@ -169,9 +169,11 @@ class ProposedClarification(BaseModel):
         "free_text",
         "confirm_observation",
         "professional_review",
+        "measurement",
     ]
     question: str
     options: list[str] = []
+    unit: str | None = None  # measurement only
     target_role: Literal["professional", "homeowner"]
     item_ids: list[str] = []
 
@@ -203,3 +205,28 @@ class ReviewJudgment(BaseModel):
 
 class ReviewBatch(BaseModel):
     judgments: list[ReviewJudgment]
+
+
+# Site copilot (D28). Flat action shape keeps the provider schema small; code builds the typed actions.
+class ProposedAction(BaseModel):
+    type: Literal[
+        "focus_item",
+        "open_evidence",
+        "highlight_entity",
+        "propose_correction",
+        "propose_clarification",
+        "lookup_references",
+    ]
+    item_id: str | None = None
+    source: str | None = None  # a source string exactly as listed in the context
+    entity: str | None = None  # e<n>
+    part_ids: list[str] = []  # propose_correction: Radio (one) / Checkbox
+    text: str | None = None  # propose_correction: Freetext
+    clarification: ProposedClarification | None = None
+
+
+class CopilotProposal(BaseModel):
+    answer: str
+    citations: list[str] = []  # source strings exactly as listed in the context
+    unknowns: list[str] = []
+    actions: list[ProposedAction] = []

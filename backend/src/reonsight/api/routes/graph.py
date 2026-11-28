@@ -4,10 +4,11 @@ from uuid import UUID
 from fastapi import APIRouter
 from sqlalchemy import select
 
+from reonsight.api.routes.references import view
 from reonsight.api.schemas.graph import Attribute, Entity, Relationship, SiteGraph
 from reonsight.auth.deps import ProfessionalSite, Session
 from reonsight.db import models
-from reonsight.knowledge import graph
+from reonsight.knowledge import graph, references
 from reonsight.vocab import EvidenceRef
 
 router = APIRouter(prefix="/sites/{site_id}", tags=["knowledge"])
@@ -30,6 +31,18 @@ async def get_graph(site_id: UUID, _: ProfessionalSite, session: Session) -> Sit
     for finding in open_findings:
         for entity_id in finding.entity_ids:
             findings[entity_id].append(finding.id)
+    open_questions = list(
+        await session.scalars(
+            select(models.Clarification).where(
+                models.Clarification.site_id == site_id, models.Clarification.state == "open"
+            )
+        )
+    )
+    refs_by_query = await references.by_query(session, site_id)
+
+    def questions(entity_id: UUID, item_ids: set[str]) -> list[UUID]:
+        mine = set(findings.get(str(entity_id), []))
+        return [q.id for q in open_questions if q.finding_id in mine or item_ids & set(q.item_ids)]
 
     def refs(assertions) -> list[EvidenceRef]:
         seen, out = set(), []
@@ -67,6 +80,8 @@ async def get_graph(site_id: UUID, _: ProfessionalSite, session: Session) -> Sit
                 evidence=refs(assertions),
                 item_ids=sorted(set(items.get(str(entity.id), []))),
                 finding_ids=findings.get(str(entity.id), []),
+                clarification_ids=questions(entity.id, set(items.get(str(entity.id), []))),
+                references=[view(r) for r in refs_by_query.get(references.query_for(entity) or "", [])],
             )
         )
     rel_assertions = defaultdict(list)

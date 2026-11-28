@@ -19,7 +19,7 @@ from reonsight.knowledge import graph as graph_read
 from reonsight.knowledge import service as knowledge
 from reonsight.knowledge.ontology import segment_types
 from reonsight.knowledge.service import Touched
-from reonsight.pipeline import prompts
+from reonsight.pipeline import prompts, quality
 from reonsight.pipeline import publish as publication
 from reonsight.pipeline.context import RunContext, RunResult
 from reonsight.pipeline.keyframes import extract_keyframes
@@ -28,7 +28,7 @@ from reonsight.pipeline.stages import planner, resolver, skeptic
 from reonsight.pipeline.stages.analyst import SegmentRef, analyze_segment, build_context
 from reonsight.pipeline.stages.investigator import EXTRACTORS, PROMPT_NAMES
 from reonsight.pipeline.state import RunState
-from reonsight.pipeline.validate import EvidenceInfo, validate_proposal
+from reonsight.pipeline.validate import EvidenceInfo, Validated, validate_proposal
 from reonsight.runs import events
 
 
@@ -177,6 +177,7 @@ def select_segments(candidates, current, knowledge_view, state: RunState, trigge
         knowledge_view.entities[e].type for e in touched.entity_ids if e in knowledge_view.entities
     }
     changed_items = set(trigger.get("items", []))
+    retry = set(trigger.get("retry_segments", []))  # failed in the previous run (D32)
     segments, publish_items = [], {}
     for ref in candidates:
         rows = {i.id: current.rows[i.id] for i in ref.segment.items if i.id in current.rows}
@@ -193,7 +194,7 @@ def select_segments(candidates, current, knowledge_view, state: RunState, trigge
         )
         holds_changed = bool(changed_items & set(rows))
         type_hit = bool(unresolved) and bool(touched_types & segment_types(ref.segment.name))
-        if depends or type_hit or conditioned or holds_changed:
+        if depends or type_hit or conditioned or holds_changed or ref.key in retry:
             segments.append(ref)
             publish_items[ref.key] = depends | unresolved
     return segments, publish_items
@@ -310,7 +311,10 @@ async def publish(state: RunState, config: RunnableConfig) -> RunState:
             revision=ctx.input_revision,
             mode=ctx.mode,
             asked=asked,
-            validated=state["validated"],
+            validated={
+                **state["validated"],
+                "quality": Validated(findings=quality.findings(state["sources"], state["extractions"])),
+            },
             only=state.get("publish_items"),
         )
     events.notify(ctx.site_id)
@@ -375,4 +379,5 @@ async def run_pipeline(ctx: RunContext) -> RunResult:
         model_calls=budget.calls,
         error="; ".join(f"{k}: {v}" for k, v in failed.items())[:500] or None,
         prompt_versions=prompt_versions(),
+        failed_segments=sorted(k.split(" ", 1)[1] for k in failed if k.startswith("segment ")),
     )

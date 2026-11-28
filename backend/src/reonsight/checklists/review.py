@@ -25,7 +25,7 @@ class ReviewError(ValueError):
     pass
 
 
-async def _check_revision(session: AsyncSession, site_id: UUID, expected: int) -> models.Site:
+async def check_revision(session: AsyncSession, site_id: UUID, expected: int) -> models.Site:
     site = await session.scalar(select(models.Site).where(models.Site.id == site_id).with_for_update())
     if site.revision != expected:
         raise StaleRevision(site.revision)
@@ -51,7 +51,7 @@ async def review_item(
     value: AnswerValue | None = None,
 ) -> tuple[models.ItemAnswer, bool]:
     """Returns the answer and whether analysis input changed (a correction starts a run)."""
-    await _check_revision(session, site_id, expected_revision)
+    await check_revision(session, site_id, expected_revision)
     checklist = await checklists.get(session, site_id, checklist_id)
     answer = (await checklists.answers(session, checklist_id)).get(item_id) if checklist else None
     if answer is None:
@@ -117,7 +117,7 @@ async def review_finding(
     expected_revision: int,
     note: str | None,
 ) -> models.Finding:
-    await _check_revision(session, site_id, expected_revision)
+    await check_revision(session, site_id, expected_revision)
     finding = await session.get(models.Finding, finding_id)
     if finding is None or finding.site_id != site_id:
         raise ReviewError("Finding not found.")

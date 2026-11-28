@@ -163,3 +163,48 @@ recheck.
 ### D27 — Fixed installer for the demo
 
 The server resolves Clara Consultant from the seed data. Installer actions retain her database ID. The navbar displays her profile. Homeowner invitations keep their site-scoped session. This supersedes professional login in D3.
+
+### D28 — Copilot: one grounded call, typed UI actions
+
+2026-11-28. The site copilot (FR-24) is one Gemini call over the published state: answers, open findings, graph
+assertions, the evidence index and external references, shown with neutral IDs. It returns a cited answer, unknowns
+and typed UI actions (`focus_item`, `open_evidence`, `highlight_entity`, `propose_correction`,
+`propose_clarification`, `lookup_references`). Code drops every citation and action whose target does not exist, every
+invalid correction and every unsafe homeowner question; an answer without valid citations or unknowns becomes "I
+can't find evidence for that." Actions change nothing until a professional clicks them. Rejected: a tool-calling agent
+loop (latency, failure modes) and model-authored UI JSON (unvalidatable).
+
+### D29 — A2UI v0.9 for clarification controls only
+
+2026-11-28. FR-25's "optionally A2UI" is met by rendering each clarification as A2UI v0.9 server-to-client messages,
+built in code from the stored question, never by the model. Submitting uses the existing typed response route.
+Renderers ship v0.9.1; v1.0 is not in renderers yet. Copilot replies stay typed actions (D28).
+
+### D30 — External integrations are thin httpx adapters, off without keys
+
+2026-11-28. Gradium (voice-note STT at upload, stored as a normal transcript), Tavily (on-demand equipment references,
+query built only from read identifiers) and Vonage (SMS after explicit professional approval, template text, phone
+stored as a 3-digit suffix) are each one `Protocol` plus one httpx class; the gate uses fakes. External references
+are `external`, keyed by query rather than entity ID so they survive re-runs, and never enter analysis as evidence.
+Rejected: provider SDKs (three dependencies for three POSTs).
+
+### D31 — Demo persona switch
+
+2026-11-28. Extends D27. `POST /demo/persona` serves the navbar dropdown: `professional` clears the session cookie,
+`homeowner` creates and accepts a 24 h invite for a site of the demo installer and sets its cookie. Public by design;
+the README states the app must never be exposed publicly.
+
+### D32 — Failed segments are retried in the next run
+
+2026-11-28. Refines D22. A run that ends `partial` records its failed checklist segments; the next incremental run
+re-analyses them with all their unresolved items. The `checklist` timeout rises to 300 s. Rejected: splitting a
+timed-out segment (more code, prompt changes).
+
+### D33 — Open: duplicate blocking findings and unverified A2UI variants
+
+2026-11-29. Open. (1) One issue can surface as several blocking findings with different wording, because the finding
+fingerprint digests item IDs and each checklist segment cites different items (V2: 10–11 blocking findings for 3
+issues; `docs/evaluation.md`). Readiness stays correct, but the review list is noisy. Candidate fix: a trigger-only
+fingerprint for findings that carry a domain trigger. (2) The A2UI v0.9 `TextField` variants `number`/`longText` and the
+`ChoicePicker` variant `multipleSelection` were not checked against the basic catalog, which was unreachable. They are
+marked `shortcut:` in `collaboration/a2ui.py`.

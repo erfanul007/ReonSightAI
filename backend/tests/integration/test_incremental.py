@@ -5,6 +5,7 @@ import pytest
 from reonsight.checklists.model import load_example
 from reonsight.db.session import get_sessionmaker
 from reonsight.evidence import service as evidence
+from reonsight.integrations.model import ModelUnavailable
 from reonsight.runs import service as runs
 from tests.conftest import PHOTOS
 
@@ -179,3 +180,29 @@ async def test_review_commands_and_stale_revision(db, tmp_path, clips, fake_mode
     )  # same value not re-proposed
     findings = (await client.get(f"/api/v1/sites/{site.id}/findings")).json()
     assert {x["state"] for x in findings} == {"open", "dismissed"}
+
+
+async def test_failed_segment_is_retried_by_the_next_run(db, tmp_path, clips, fake_model, client):
+    """D32: a timed-out segment is re-analysed by the next run; nothing else is called or changed."""
+    _, site = await build_site(db, tmp_path, clips["tiny"], photos=1)
+    sid = site.id
+    s = script(judge())
+    s[("checklist", "b0.s2")] = [ModelUnavailable("timeout"), s[("checklist", "b0.s2")][0]]
+    fake_model.script.update(s)
+    async with get_sessionmaker()() as session:
+        first = await runs.start_run(session, sid)
+    await settle()
+    run = (await client.get(f"/api/v1/sites/{sid}/runs/{first.id}")).json()
+    assert run["status"] == "partial"
+    _, before = await snapshot(client, site)
+
+    n = len(fake_model.calls)
+    second = (await client.post(f"/api/v1/sites/{sid}/runs")).json()
+    assert second["mode"] == "incremental"
+    await settle()
+    assert {k for t, k in calls_since(fake_model, n) if t == "checklist"} == {"b0.s2"}
+    assert (await client.get(f"/api/v1/sites/{sid}/runs/{second['id']}")).json()["status"] == "completed"
+    _, after = await snapshot(client, site)
+    roof = {i.id for i in EXAMPLE.blocks[0].segments[2].items}
+    assert {i for i in before if before[i] != after[i]} <= roof
+    assert after[TILE.id]["status"] != before[TILE.id]["status"]

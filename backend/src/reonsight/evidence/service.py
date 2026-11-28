@@ -2,7 +2,9 @@
 
 import asyncio
 import hashlib
-from collections.abc import AsyncIterator
+import json
+import subprocess
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from uuid import UUID
 
@@ -10,13 +12,27 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reonsight.db import models
-from reonsight.evidence import photos, storage, transcripts, videos
+from reonsight.evidence import audio, photos, storage, transcripts, videos
 from reonsight.evidence.errors import EvidenceRejected
-from reonsight.evidence.limits import MAX_UPLOAD_BYTES, NOTE_MAX_CHARS, TRANSCRIPT_MAX_BYTES
+from reonsight.evidence.limits import (
+    MAX_UPLOAD_BYTES,
+    NOTE_MAX_CHARS,
+    TRANSCRIPT_MAX_BYTES,
+    VOICE_MAX_BYTES,
+    VOICE_MAX_SECONDS,
+)
+from reonsight.integrations.gradium import GradiumClient, SpeechToText, SttError
+from reonsight.settings import get_settings
 from reonsight.sites.service import bump_revision
 from reonsight.vocab import Actor
 
-PREFIX = {"photo": "photo", "video": "video", "transcript": "transcript", "note": "note"}
+PREFIX = {
+    "photo": "photo",
+    "video": "video",
+    "transcript": "transcript",
+    "note": "note",
+    "voice_note": "voice",
+}
 
 
 async def next_source_id(session: AsyncSession, site_id: UUID, kind: str) -> str:
@@ -67,6 +83,11 @@ def _classify(staged: storage.Staged) -> tuple[str, dict]:
             "content_type": info.content_type,
             "meta": {"width": info.width, "height": info.height},
         }
+    if audio_info := audio.probe(staged.path):
+        seconds, content_type = audio_info
+        if staged.size_bytes > VOICE_MAX_BYTES or seconds > VOICE_MAX_SECONDS:
+            raise EvidenceRejected("too_large", "Voice notes are limited to 2 minutes and 25 MB.", 413)
+        return "voice_note", {"content_type": content_type, "duration_seconds": seconds, "meta": {}}
     if info := videos.probe(staged.path):
         return "video", {
             "content_type": info.content_type,
@@ -74,7 +95,7 @@ def _classify(staged: storage.Staged) -> tuple[str, dict]:
             "meta": {"codec": info.codec, "has_audio": info.has_audio},
         }
     raise EvidenceRejected(
-        "unsupported_type", "Upload a JPEG/PNG/WebP photo, MP4/MOV/WebM video or transcript."
+        "unsupported_type", "Upload a JPEG/PNG/WebP photo, MP4/MOV/WebM video, voice note or transcript."
     )
 
 
@@ -130,7 +151,69 @@ async def ingest_file(
     session.add(row)
     await bump_revision(session, site_id, input_changed=True)
     await session.flush()
+    if kind == "voice_note":
+        # shortcut: STT (~4 s) runs inside the upload transaction, holding the site lock; move to a
+        # background task if notes get long or uploads concurrent
+        await _transcribe(session, row)
     return row
+
+
+def _default_stt() -> SpeechToText | None:
+    key = get_settings().gradium_api_key
+    return GradiumClient(key.get_secret_value()) if key and key.get_secret_value() else None
+
+
+stt_factory: Callable[[], SpeechToText | None] = _default_stt
+
+
+async def _one(data: bytes) -> AsyncIterator[bytes]:
+    yield data
+
+
+async def _transcribe(session: AsyncSession, row: models.Evidence) -> None:
+    """Voice note → derived Reonic transcript evidence (D30). Failure keeps the audio with a fallback hint."""
+    stt = stt_factory()
+    try:
+        if stt is None:
+            raise SttError("Voice transcription is not configured")
+        wav = await asyncio.to_thread(audio.to_wav, storage.root() / row.storage_key)
+        parts = await stt.transcribe(wav)
+        if not parts:
+            raise SttError("No speech recognised")
+    except (SttError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        row.processing = "failed"
+        row.meta = {"error": f"{str(exc)[:160]}. Upload a transcript or type a note instead."}
+        return
+    speaker = "Consultant" if row.uploaded_by == "professional" else "Homeowner"
+    data = json.dumps(
+        {
+            "meetingName": f"Voice note {row.source_id}",
+            "segments": [{"timeSeconds": round(t, 2), "speaker": speaker, "text": text} for t, text in parts],
+        },
+        ensure_ascii=False,
+    ).encode()
+    staged = await storage.stage(_one(data), TRANSCRIPT_MAX_BYTES)
+    session.add(
+        models.Evidence(
+            site_id=row.site_id,
+            visit_id=row.visit_id,
+            source_id=await next_source_id(session, row.site_id, "transcript"),
+            kind="transcript",
+            filename=None,
+            content_type="application/json",
+            size_bytes=staged.size_bytes,
+            sha256=staged.sha256,
+            storage_key=storage.commit(staged, row.site_id),
+            derived_from_id=row.id,
+            derived_t_seconds=0.0,
+            clarification_id=row.clarification_id,
+            uploaded_by=row.uploaded_by,
+            uploaded_by_user_id=row.uploaded_by_user_id,
+            meta={"meeting_name": f"Voice note {row.source_id}", "segment_count": len(parts)},
+        )
+    )
+    row.processing = "processed"
+    await session.flush()
 
 
 async def ingest_note(

@@ -52,6 +52,22 @@ upload ─▶ extract (one Gemini call per photo, per 50 transcript segments, pe
 - **Readiness.** Findings for suspected asbestos, meter cabinet replacement and an unknown main fuse block a
   handover. Approval clears nothing and certifies nothing.
 
+## P1 features
+
+| Feature | API | Needs |
+| --- | --- | --- |
+| Copilot: cited answers plus UI actions (focus item, open evidence, highlight component, propose a correction or a homeowner request) | `POST /sites/{id}/copilot` | Gemini |
+| Clarification controls (choice, measurement, photo, unknown) as A2UI v0.9 messages | `POST /sites/{id}/clarifications`, `GET …/{cid}/a2ui` | — |
+| Photo-quality findings (blur, glare, fingers) with "Request a retake" | `GET /sites/{id}/findings` (`kind: quality`) | — |
+| Voice notes, transcribed into a normal transcript | `POST /sites/{id}/evidence` (audio file) | `GRADIUM_API_KEY` |
+| Equipment references from read model numbers, marked `external` | `POST /sites/{id}/entities/{eid}/references` | `TAVILY_API_KEY` |
+| Homeowner follow-up SMS, sent only after approval | `POST /sites/{id}/followups`, `…/{fid}:send` | `VONAGE_API_KEY`, `VONAGE_API_SECRET` |
+| Persona switch for the navbar | `POST /demo/persona` | — |
+
+Without a key, each feature degrades as listed in [ARCHITECTURE §11](docs/ARCHITECTURE.md#11-external-integrations).
+A checklist segment that times out is retried by the next run (D32). Live checks:
+`RUN_LIVE_TESTS=1 uv run --project backend pytest -m live`.
+
 ## Evaluation
 
 The three test visits in `evaluation/fixtures/` are built from the provided dataset. V1 is a clear house. V2 is
@@ -78,5 +94,6 @@ Results, with their denominators and failures, are in [docs/evaluation.md](docs/
   material.
 - **Latency.** gemini-4-neon needs about 20 s per photo and about 60 s per 50 transcript segments. A full visit
   takes minutes; progress streams live.
-- **Access model.** Anyone with access to the demo can act as Clara Consultant. Homeowner invite sessions remain site-scoped. This
-  is not a production identity or security setup.
+- **Access model.** There is no login (D27). Every request without a homeowner cookie acts as Clara Consultant,
+  and `POST /api/v1/demo/persona` switches one browser between installer and a site's homeowner (D31). Homeowner
+  sessions stay site-scoped. This is a local demo setup: **never expose it publicly.**

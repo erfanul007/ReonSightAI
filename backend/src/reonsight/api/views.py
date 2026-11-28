@@ -103,6 +103,7 @@ def evidence(row: models.Evidence) -> Evidence:
         clarification_id=row.clarification_id,
         uploaded_by=row.uploaded_by,
         processing=row.processing,
+        processing_error=(row.meta or {}).get("error") if row.processing == "failed" else None,
         created_at=row.created_at,
     )
 

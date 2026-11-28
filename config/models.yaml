@@ -9,9 +9,9 @@ tasks:
   video: {}
   transcript: {}
   entity_resolution: {timeout_seconds: 300}
-  checklist: {}
+  checklist: {timeout_seconds: 300}  # D32: large segments hit 180 s on V3
   skeptic: {}
-  copilot: {}
+  copilot: {timeout_seconds: 60, max_retries: 1}  # interactive: fail fast
   baseline: {timeout_seconds: 600, max_retries: 0}  # evaluation variant A: one call with everything
 execution:
   max_concurrent_requests: 10  # 9 checklist segments analyse in one wave

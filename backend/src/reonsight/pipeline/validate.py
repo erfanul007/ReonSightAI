@@ -84,6 +84,15 @@ class ClarificationCandidate:
     options: list[dict]
     target_role: str
     item_ids: list[str]
+    unit: str | None = None
+
+
+def clarification_options(kind: str, texts: list[str]) -> list[dict]:
+    """Stored options; choice questions always offer "I don't know" (other kinds use the `unknown` flag)."""
+    options = [{"id": f"o{i}", "text": t[:200]} for i, t in enumerate(texts[:10], 1)]
+    if kind in ("single_choice", "multiple_choice"):
+        options.append({"id": "unknown", "text": "I don't know"})
+    return options
 
 
 @dataclass
@@ -270,12 +279,14 @@ def validate_proposal(
         if c.target_role == "homeowner" and is_unsafe(c.question):
             out.rejected.append(f"clarification dropped as unsafe: {c.question[:60]}")
             continue
-        options = [{"id": f"o{i}", "text": t[:200]} for i, t in enumerate(c.options[:10], 1)]
-        if c.kind in ("single_choice", "multiple_choice"):
-            options.append({"id": "unknown", "text": "I don't know"})
         out.clarifications.append(
             ClarificationCandidate(
-                c.kind, c.question[:500], options, c.target_role, [i for i in c.item_ids if i in items]
+                c.kind,
+                c.question[:500],
+                clarification_options(c.kind, c.options),
+                c.target_role,
+                [i for i in c.item_ids if i in items],
+                c.unit if c.kind == "measurement" else None,
             )
         )
     return out

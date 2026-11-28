@@ -196,6 +196,7 @@ class Clarification(SiteScoped, Base):
     kind: Mapped[str] = mapped_column(String(30))
     question: Mapped[str] = mapped_column(Text)
     options: Mapped[list] = mapped_column(JSONB, default=list)
+    unit: Mapped[str | None] = mapped_column(String(12))  # measurement questions
     target_role: Mapped[str] = mapped_column(String(20))
     item_ids: Mapped[list] = mapped_column(JSONB, default=list)
     state: Mapped[str] = mapped_column(String(20), default="open")
@@ -253,3 +254,32 @@ class Handover(SiteScoped, Base):
     approved_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     approved_at: Mapped[datetime] = mapped_column(default=utcnow)
     __extra_args__ = (site_fk(["checklist_id"], "checklists"),)
+
+
+class ExternalReference(SiteScoped, Base):
+    """Web references for identified equipment (FR-12, D30). Keyed by query, not entity ID: initial runs
+    rebuild entities with new IDs, and a matching query re-attaches them."""
+
+    __tablename__ = "external_references"
+    query: Mapped[str] = mapped_column(String(300))
+    title: Mapped[str] = mapped_column(Text)
+    url: Mapped[str] = mapped_column(Text)
+    snippet: Mapped[str] = mapped_column(Text)
+    __extra_args__ = (UniqueConstraint("site_id", "query", "url"),)
+
+
+class Followup(SiteScoped, Base):
+    """Homeowner follow-up (FR-26, D30): drafted from a template, sent only on approval. The phone number is
+    never stored, only its last 3 digits."""
+
+    __tablename__ = "followups"
+    clarification_ids: Mapped[list] = mapped_column(JSONB, default=list)
+    draft_text: Mapped[str] = mapped_column(Text)
+    sent_text: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(String(10), default="draft")
+    phone_suffix: Mapped[str | None] = mapped_column(String(8))
+    provider_message_id: Mapped[str | None] = mapped_column(String(80))
+    error: Mapped[str | None] = mapped_column(Text)
+    invite_id: Mapped[UUID | None]
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    sent_at: Mapped[datetime | None]

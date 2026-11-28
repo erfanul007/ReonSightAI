@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
+from reonsight.api.schemas.references import ExternalReference
 from reonsight.vocab import EvidenceRef, SourceKind, Status, Zone
 
 
@@ -24,6 +25,8 @@ class Entity(BaseModel):
     evidence: list[EvidenceRef]
     item_ids: list[str]
     finding_ids: list[UUID]
+    clarification_ids: list[UUID] = []
+    references: list[ExternalReference] = []
 
 
 class Relationship(BaseModel):

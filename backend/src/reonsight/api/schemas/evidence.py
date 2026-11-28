@@ -2,11 +2,11 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from reonsight.vocab import Actor
 
-EvidenceKind = Literal["photo", "video", "transcript", "note", "keyframe"]
+EvidenceKind = Literal["photo", "video", "transcript", "note", "keyframe", "voice_note"]
 
 
 class DerivedFrom(BaseModel):
@@ -29,4 +29,7 @@ class Evidence(BaseModel):
     clarification_id: UUID | None
     uploaded_by: Actor
     processing: Literal["pending", "processed", "failed"]
+    processing_error: str | None = Field(
+        default=None, description="Why processing failed and what to do instead"
+    )
     created_at: datetime

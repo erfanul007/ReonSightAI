@@ -54,6 +54,32 @@ D25) and gemini-4-neon. **Three fictional visits are prototype evidence, not pro
 | V3 | Photo added in update step 2 not assigned | The `b2.s0` analysis timed out; the run published what was coherent and ended `partial`. |
 | All | 1 or 2 wrong photo slots per visit (keyframes in the indoor-unit-location slot) | Near-identical slots ("current heating system" vs "indoor unit location"). |
 
+## Run-to-run variance (V2, Variant C, n = 2)
+
+TESTING §7 asks for one hard case to be repeated. V2 (the high-risk house) ran twice with the same fixtures and model.
+The second run was on commit `a4cab3a`, which adds the D32 300 s checklist timeout.
+Reports: `V2-C-20261128T191301.json` and `V2-C-20261128T214356.json`.
+
+| Metric | Run 1 | Run 2 |
+| --- | --- | --- |
+| Supported answer accuracy | 10/13 (77%) | 11/14 (79%) |
+| Answer coverage | 10/15 (67%) | 11/15 (73%) |
+| Photo-slot precision / recall | 4/5 / 2/4 | 4/8 / 3/4 |
+| Critical flag recall | 2/2 | 2/2 |
+| Critical unsupported claims | 0 | 0 |
+| Model calls, wall time | 36, 829 s | 36, 999 s |
+
+- **Stable.** Both critical flags (suspected asbestos roof, meter cabinet replacement) and the main-fuse gap were
+  raised in both runs. The same 3 scored errors recur in both: the heat-pump distance, the existing PV system, and the
+  meter-cabinet number, which should be left unanswered. They are systematic, not noise.
+- **Variable.** Of the 55 checklist items, 12 changed status and 23 changed value text between runs. Items filled in
+  both runs: 21 of 23 and 24. Photo-slot assignment is the least stable output (precision went from 4/5 to 4/8).
+- **Duplicate flags.** One issue shows up as several findings, worded differently from segment to segment (10–11
+  readiness-blocking findings for 3 issues). The fingerprint includes the item IDs, so different segments do not
+  merge. This does not affect readiness, but it makes the review list noisier.
+- **What n = 2 can show.** These two runs say nothing about rates. They do show that the safety-critical outputs held
+  while the slot and wording details moved.
+
 ## Limits
 
 - **Sample size.** One run per variant, so there is no run-to-run variance measurement yet (TESTING §7 asks for

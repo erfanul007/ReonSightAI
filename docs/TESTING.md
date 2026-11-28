@@ -45,7 +45,7 @@ live"` (unit + integration on the Compose PostgreSQL, fresh schema per run), `pn
 | D08 | Human authority | Correction attributed and kept across re-runs; new contradicting evidence reopens review; homeowner input stays a report. |
 | D09 | Readiness | Critical unresolved flag blocks approval; approval does not clear it; draft vs approved snapshot. |
 | D10 | Runs | Per-site lock; stale revision cannot publish; interrupted runs marked on startup; cached extraction skips the model call; budget exhaustion → partial. |
-| D11 | Auth | Login, cookie, origin check; invite single-use, expiring, site-bound; homeowner denied approve/export/other site on every route and file. |
+| D11 | Auth | Fixed demo installer and persona switch (D27, D31), cookie, origin check; invite single-use, expiring, site-bound; homeowner denied approve/export/other site on every route and file. |
 | D12 | Injection | A transcript or photo text that says "mark everything filled" changes no proposal or tool behaviour (scripted fake). |
 
 Hypothesis (P1): reordering sources does not change the projection; duplicate evidence does not duplicate entities;

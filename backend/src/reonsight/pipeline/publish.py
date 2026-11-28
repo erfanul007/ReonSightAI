@@ -231,6 +231,7 @@ async def publish(
                 kind=c.kind,
                 question=c.question,
                 options=c.options,
+                unit=c.unit,
                 target_role=c.target_role,
                 item_ids=c.item_ids,
             )

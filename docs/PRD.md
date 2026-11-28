@@ -62,7 +62,7 @@ outreach and handover. Homeowner input is a reported observation until a profess
 
 | Capability | P0 — release-critical | P1 — after P0 works | P2 — future |
 | --- | --- | --- | --- |
-| Access | Seeded professional login; single-use homeowner invite link scoped to one site | — | Full identity, Vonage Verify |
+| Access | Fixed demo installer ([D27](decisions.md)) with a persona switch ([D31](decisions.md)); single-use homeowner invite link scoped to one site | — | Full identity, Vonage Verify |
 | Inputs | Unsorted photos, short videos with narration (≤ 2 min, [D11](decisions.md)), typed notes, Reonic-format transcripts | Voice notes (Gradium), photo-quality checks | Emails, documents |
 | Site intelligence | Evidence-backed entities, attributes, relationships | Targeted external research (Tavily) | Advanced retrieval |
 | Checklist | Any template matching `checklist.types.ts`: values, photo slots, status, evidence, flags, corrections, export | More template demos | Native Reonic sync |

@@ -104,6 +104,9 @@ async def execute(run_id: UUID) -> None:
         )
         await events.emit(site_id, run_id, revision, "analysis.started", {"mode": run.mode})
         budget = None
+        trigger = run.trigger
+        if run.mode != "initial":
+            trigger = {**trigger, "retry_segments": await _previous_failures(site_id, run_id)}
         try:
             routing = get_routing()
             budget = BudgetedModel(model_factory(), routing.execution.max_model_calls_per_run)
@@ -112,7 +115,7 @@ async def execute(run_id: UUID) -> None:
                 site_id=site_id,
                 input_revision=revision,
                 mode=run.mode,
-                trigger=run.trigger,
+                trigger=trigger,
                 model=budget,
                 routing=routing,
             )
@@ -130,6 +133,7 @@ async def execute(run_id: UUID) -> None:
             error=result.error,
             prompt_versions=result.prompt_versions,
             finished_at=datetime.now(UTC),
+            trigger={**run.trigger, "failed_segments": result.failed_segments},
         )
         if result.outcome == "failed":
             await events.emit(site_id, run_id, revision, "analysis.failed", {"error": result.error})
@@ -137,6 +141,22 @@ async def execute(run_id: UUID) -> None:
             await events.emit(site_id, run_id, revision, "analysis.completed", {"outcome": result.outcome})
     if result.outcome == "stale":
         await _ensure_latest_run(site_id, run.mode, run.trigger)
+
+
+async def _previous_failures(site_id: UUID, run_id: UUID) -> list[str]:
+    """Segments that failed in the latest finished run; the next run re-analyses them (D32)."""
+    async with get_sessionmaker()() as session:
+        prev = await session.scalar(
+            select(models.AnalysisRun)
+            .where(
+                models.AnalysisRun.site_id == site_id,
+                models.AnalysisRun.id != run_id,
+                models.AnalysisRun.status.in_(("completed", "partial")),
+            )
+            .order_by(models.AnalysisRun.finished_at.desc())
+            .limit(1)
+        )
+    return list(prev.trigger.get("failed_segments", [])) if prev else []
 
 
 async def _ensure_latest_run(site_id: UUID, mode: str, trigger: dict) -> None:

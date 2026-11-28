@@ -18,6 +18,7 @@ class RouteSpec:
 ROUTES: list[RouteSpec] = [
     RouteSpec("GET", "/health", "public"),
     RouteSpec("GET", "/auth/me", "PH"),
+    RouteSpec("POST", "/demo/persona", "public"),
     RouteSpec("GET", "/sites", "P"),
     RouteSpec("POST", "/sites", "P"),
     RouteSpec("GET", "/sites/{site_id}", "PH"),
@@ -37,6 +38,8 @@ ROUTES: list[RouteSpec] = [
     RouteSpec("POST", "/sites/{site_id}/findings/{finding_id}:accept", "P", True),
     RouteSpec("POST", "/sites/{site_id}/findings/{finding_id}:dismiss", "P", True),
     RouteSpec("GET", "/sites/{site_id}/clarifications", "PH"),
+    RouteSpec("POST", "/sites/{site_id}/clarifications", "P", True),
+    RouteSpec("GET", "/sites/{site_id}/clarifications/{clarification_id}/a2ui", "PH"),
     RouteSpec("POST", "/sites/{site_id}/clarifications/{clarification_id}/response", "PH"),
     RouteSpec("POST", "/sites/{site_id}/runs", "P"),
     RouteSpec("GET", "/sites/{site_id}/runs/{run_id}", "P"),
@@ -46,4 +49,11 @@ ROUTES: list[RouteSpec] = [
     RouteSpec("GET", "/sites/{site_id}/handovers", "P"),
     RouteSpec("POST", "/sites/{site_id}/handovers", "P", True),
     RouteSpec("GET", "/sites/{site_id}/handovers/{handover_id}/export", "P"),
+    # P1
+    RouteSpec("POST", "/sites/{site_id}/copilot", "P"),
+    RouteSpec("GET", "/sites/{site_id}/entities/{entity_id}/references", "P"),
+    RouteSpec("POST", "/sites/{site_id}/entities/{entity_id}/references", "P"),
+    RouteSpec("GET", "/sites/{site_id}/followups", "P"),
+    RouteSpec("POST", "/sites/{site_id}/followups", "P"),
+    RouteSpec("POST", "/sites/{site_id}/followups/{followup_id}:send", "P"),
 ]

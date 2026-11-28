@@ -11,3 +11,8 @@ class Me(BaseModel):
     email: str | None = None
     display_name: str | None = None
     site_id: UUID | None = None  # set for homeowners: the one site they may access
+
+
+class PersonaIn(BaseModel):
+    role: Role
+    site_id: UUID | None = None  # required for homeowner

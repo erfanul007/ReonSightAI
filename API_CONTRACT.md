@@ -73,3 +73,24 @@ value; these are the asks for the backend, highest demo impact first:
 
 Local dev note: the backend's origin check allows only `http://localhost:8000` and `http://localhost:5173`, so run the
 frontend dev server on 5173 (default) in http mode, or add the port to `allowed_origins`.
+
+## P1 backend routes (`feat/backend-p1`; shapes in `backend/openapi.json`)
+
+| Method | Path | Returns | Notes |
+| --- | --- | --- | --- |
+| POST | `/demo/persona` `{role, site_id?}` | `Me` | Navbar dropdown (D31): `professional` clears the cookie; `homeowner` signs in as that site's homeowner. |
+| POST | `/sites/{id}/copilot` `{question}` | `CopilotReply` | `{answer, citations: EvidenceRef[], unknowns[], actions[]}` (D28). |
+| POST | `/sites/{id}/clarifications` `ClarificationIn` | `Clarification` | Professional creates a request (retake, copilot proposal); 409 if stale; 422 `unsafe_request`. |
+| GET | `/sites/{id}/clarifications/{cid}/a2ui` | A2UI v0.9 messages | Render with an A2UI renderer; submit to `…/response` (D29). |
+| GET/POST | `/sites/{id}/entities/{eid}/references` | `ExternalReference[]` | Tavily lookup (FR-12); always `external`, never site evidence. |
+| GET/POST | `/sites/{id}/followups` `{clarification_ids?}` | `Followup` | POST drafts the homeowner message (FR-26). |
+| POST | `/sites/{id}/followups/{fid}:send` `{text, phone}` | `Followup` | Sends the approved SMS with a fresh invite link; on failure `invite_url` is there to copy. |
+
+**Copilot actions** (`actions[].type`), all IDs checked by the backend; nothing changes until the user clicks:
+`focus_item {item_id}` · `open_evidence {evidence}` · `highlight_entity {entity_id}` ·
+`propose_correction {item_id, value}` → `:correct` · `propose_clarification {draft}` → `POST …/clarifications` ·
+`lookup_references {entity_id}` → `POST …/references`.
+
+Also new: `Evidence.kind` `voice_note` (its transcript is a derived `transcript` row), `Clarification.kind`
+`measurement` with `unit`, `GraphEntity.references` and `GraphEntity.clarification_ids`, finding kind `quality` with
+next action "Request a retake".

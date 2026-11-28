@@ -27,3 +27,4 @@ class RunResult:
     model_calls: int = 0
     error: str | None = None
     prompt_versions: dict[str, str] = field(default_factory=dict)
+    failed_segments: list[str] = field(default_factory=list)  # retried by the next run (D32)

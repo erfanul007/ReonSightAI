@@ -109,7 +109,10 @@ Video claims are checked against the keyframe at the cited second; when no keyfr
 
 **Site Copilot** (P0: clarification questions; P1: chat). Reads only published state for the user's role and site.
 Explains why an item is filled, missing or disputed, with citations. Requested changes become typed contribution
-drafts submitted through normal UI commands.
+drafts submitted through normal UI commands. Built as one grounded call (`pipeline/stages/copilot.py`, D28): code packs
+answers, findings, components and external references with neutral IDs, and keeps only citations and typed actions
+(`focus_item`, `open_evidence`, `highlight_entity`, `propose_correction`, `propose_clarification`,
+`lookup_references`) whose targets exist; unsafe homeowner questions are dropped.
 
 ## 4. Contracts
 

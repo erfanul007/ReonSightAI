@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     auth_secret: SecretStr
     ai_default_model: str
     gemini_api_key: SecretStr | None = None
+    # P1 integrations (D30): each is off while its key is empty
+    gradium_api_key: SecretStr | None = None
+    tavily_api_key: SecretStr | None = None
+    vonage_api_key: SecretStr | None = None
+    vonage_api_secret: SecretStr | None = None
+    vonage_from: str = "ReonSight"
     # Origins allowed to send mutating requests with the session cookie (Vite dev server included).
     allowed_origins: list[str] = ["http://localhost:8000", "http://localhost:5173"]
 

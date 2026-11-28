@@ -13,6 +13,7 @@ ClarificationKind = Literal[
     "free_text",
     "confirm_observation",
     "professional_review",
+    "measurement",
 ]
 
 
@@ -37,6 +38,7 @@ class Clarification(BaseModel):
     kind: ClarificationKind
     question: str
     options: list[ClarificationOption]
+    unit: str | None = None  # measurement only, e.g. "m" or "A"
     target_role: Role
     item_ids: list[str]
     state: Literal["open", "answered", "dismissed"]
@@ -49,3 +51,19 @@ class ClarificationResponseIn(BaseModel):
     text: str | None = Field(default=None, max_length=4000)
     unknown: bool = False
     evidence_ids: list[UUID] = Field(default_factory=list)
+
+
+class ClarificationDraft(BaseModel):
+    """A question a professional (or the copilot, D28) proposes; "I don't know" is always added."""
+
+    kind: ClarificationKind
+    question: str = Field(min_length=3, max_length=500)
+    options: list[str] = Field(default_factory=list, max_length=8)
+    unit: str | None = Field(default=None, max_length=12)
+    target_role: Role
+    item_ids: list[str] = Field(default_factory=list)
+
+
+class ClarificationIn(ClarificationDraft):
+    expected_revision: int
+    finding_id: UUID | None = None

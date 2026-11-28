@@ -264,12 +264,12 @@ Visual views read the same entity IDs; unknown locations stay unplaced; no model
 | Integration | Use | Without it |
 | --- | --- | --- |
 | Gemini (P0) | All pipeline stages, including video (Files API) | No analysis; the app still starts and shows the error. |
-| Gradium (P1) | Voice note transcription | Upload a transcript or type a note. |
-| Tavily (P1) | Equipment references by model number | External detail marked unavailable. |
-| Vonage (P1) | Approved homeowner follow-up | Copy the invite link manually. |
+| Gradium (P1, built) | Voice notes → derived Reonic transcript at upload (`integrations/gradium.py`) | The audio is kept with `processing_error`: upload a transcript or type a note. |
+| Tavily (P1, built) | Equipment references from read identifiers, on demand (`integrations/tavily.py`) | `503 tavily_unconfigured`; external detail unavailable. |
+| Vonage (P1, built) | SMS after professional approval (`integrations/vonage.py`) | Send fails as `vonage_unconfigured`; the invite link is returned to copy. |
 | Aikido | Security scan | Local scanners; limitation disclosed. |
 
-Optional integrations are off unless their key is set. Searches never include names or addresses. Outbound messages
+Each adapter is one `Protocol` plus one httpx class, replaced by a fake in the gate (D30). Optional integrations are off unless their key is set. Searches never include names or addresses. Outbound messages
 are domain records sent only after professional approval, never by the pipeline.
 
 ## 12. Configuration and running
