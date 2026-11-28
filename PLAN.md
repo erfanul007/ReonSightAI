@@ -48,8 +48,8 @@ Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interfa
 | ID | Owner | Branch | Scope | Status |
 | --- | --- | --- | --- | --- |
 | S0 | Claude (lead) | `feat/fe-flow` | spec, flow shell (layout, stepper, steps, routes), Button | done |
-| D1 | Claude Sonnet 5.5 | `feat/fe-flow-collect` | steps 1 Collect + 2 Analyse | running |
-| D2 | Claude Sonnet 5.5 | `feat/fe-flow-review` | step 3 Review (one finding at a time) + evidence drawer | running |
-| D3 | Codex · GPT-6.2 Sol | `feat/fe-flow-checklist` | steps 4 Checklist + 5 Handover, Sites page | running |
-| E2 | Claude Sonnet 5.5 | — | e2e for the flow, remove old dashboard code | todo |
+| D1 | Claude Sonnet 5.5 | `feat/fe-flow-collect` | steps 1 Collect + 2 Analyse | merged |
+| D2 | Claude Sonnet 5.5 | `feat/fe-flow-review` | step 3 Review (one finding at a time) + evidence drawer | merged |
+| D3 | Codex · GPT-6.2 Sol | `feat/fe-flow-checklist` | steps 4 Checklist + 5 Handover, Sites page | merged |
+| E2 | Claude Sonnet 5.5 | `feat/fe-flow-polish` | polish (one primary per screen, quiet 3D, fewer links), e2e, remove old dashboard | running |
 | R2 | Codex · GPT-6.2 Sol | — | cross-provider review | todo |
