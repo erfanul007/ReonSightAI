@@ -26,7 +26,10 @@ Deadline: Sunday 2026-11-29 14:00 CET · cut checkpoints 08:00 / 11:00 · freeze
 | H1 | Gemini 4 Hydrogen (finished by lead after quota stop) | `feat/fe-shell` | `features/{workspace,sites,evidence,inspector}` | merged |
 | H2 | Gemini 4 Hydrogen (finished by lead after quota stop) | `feat/fe-checklist-review` | `features/{checklist,review,handover}` | merged |
 | H3 | Gemini 4 Hydrogen (finished by lead after quota stop) | `feat/fe-property-3d` | `features/{property,homeowner}` | merged |
-| R1 | Claude (lead) | — | review + merge into `feat/frontend-v1`, integration pass | todo |
+| R1 | Codex · GPT-6.2 Sol | — | cross-provider review of `features/**` (read-only findings) | running |
+| E1 | Claude Sonnet 5.5 | `feat/fe-e2e-polish` | Playwright demo-journey e2e, 3D hotspot spacing, inspector conflict layout | running |
+| A1 | Codex · GPT-6.2 Sol | `feat/fe-http-adapter` | `src/api/http*`, `features/auth`, `/login`, `VITE_API_MODE` switch, Vite `/api` proxy | running |
+| M1 | Claude (lead) | `feat/frontend-v1` | merge E1/A1, apply R1 findings, re-run gate | todo |
 
 Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interface.
 
