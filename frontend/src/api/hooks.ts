@@ -43,3 +43,45 @@ export const useFindingAction = (siteId: string) =>
   useSnapshotMutation(siteId, (v: { findingId: string; cmd: FindingCommand }, rev) =>
     api.actOnFinding(siteId, v.findingId, v.cmd, rev),
   )
+
+function useVisitMutation<V, Result>(siteId: string, fn: (value: V) => Promise<Result>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.snapshot(siteId) })
+      void qc.invalidateQueries({ queryKey: keys.sites })
+    },
+  })
+}
+
+export const useStartRun = (siteId: string) =>
+  useVisitMutation(siteId, () => api.startRun(siteId))
+
+export const useUploadEvidence = (siteId: string) =>
+  useVisitMutation(siteId, (input: Parameters<typeof api.uploadEvidence>[1]) => api.uploadEvidence(siteId, input))
+
+export const useAnswerClarification = (siteId: string) =>
+  useVisitMutation(siteId, (input: { clarificationId: string; answer: Parameters<typeof api.answerClarification>[2] }) =>
+    api.answerClarification(siteId, input.clarificationId, input.answer),
+  )
+
+export const useCreateInvitation = (siteId: string) =>
+  useMutation({ mutationFn: () => api.createInvitation(siteId) })
+
+const invitationKey = (token: string) => ['invitation', token] as const
+
+export const useInvitation = (token: string) =>
+  useQuery({ queryKey: invitationKey(token), queryFn: () => api.getInvitation(token), enabled: Boolean(token) })
+
+export function useSubmitInvitation(token: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { clarificationId: string; answer: Parameters<typeof api.submitInvitation>[2] }) =>
+      api.submitInvitation(token, input.clarificationId, input.answer),
+    onSuccess: () => qc.invalidateQueries({ queryKey: invitationKey(token) }),
+  })
+}
+
+export const useExport = (siteId: string) =>
+  useMutation({ mutationFn: () => api.exportHandover(siteId) })
