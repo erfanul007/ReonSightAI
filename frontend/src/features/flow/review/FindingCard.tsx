@@ -5,7 +5,7 @@ import { useFindingAction } from '@/api/hooks'
 import { HTTP_MODE } from '@/api/http/client'
 import type { ClarificationControl, Finding, Invitation, SiteSnapshot } from '@/api/types'
 import { Button } from '@/components/Button'
-import { findChecklistItem } from '@/features/workspace/areaMeta'
+import { buildItemLookup } from '../checklist/checklistHelpers'
 import type { EvidenceTarget } from '../evidence-drawer/useEvidenceDrawer'
 import { FindingEvidence } from './FindingEvidence'
 import { FixAnswer, isEditable } from './FixAnswer'
@@ -58,8 +58,9 @@ export function FindingCard({
   const homeownerRequest = linked.find((c) => c.respondent === 'homeowner')
   const proAnswer = useProfessionalAnswer(siteId, openProfessional)
 
-  const fixItemId = finding.itemIds.find((id) => isEditable(findChecklistItem(snapshot.checklist, id)?.item))
-  const fixItem = fixItemId ? findChecklistItem(snapshot.checklist, fixItemId)?.item : undefined
+  const items = buildItemLookup(snapshot.checklist)
+  const fixItemId = finding.itemIds.find((id) => isEditable(items.get(id)?.item))
+  const fixItem = fixItemId ? items.get(fixItemId)?.item : undefined
   const askHomeowner = finding.actor === 'homeowner' || finding.evidence.length === 0
   const secondary: 'ask' | 'fix' | null = professional
     ? null

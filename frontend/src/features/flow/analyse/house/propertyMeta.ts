@@ -11,31 +11,20 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import type { AreaId, Entity, EntityType, Evidence, Finding, Severity, Zone } from '@/api/types'
+import type { Entity, EntityType, Evidence, Finding, Severity, Zone } from '@/api/types'
 
-export const ENTITY_META: Record<EntityType, { Icon: LucideIcon; typeLabel: string }> = {
-  roof: { Icon: Home, typeLabel: 'Roof' },
-  meter_cabinet: { Icon: Zap, typeLabel: 'Meter cabinet' },
-  house_connection: { Icon: PlugZap, typeLabel: 'Grid connection' },
-  heating_system: { Icon: Flame, typeLabel: 'Heating system' },
-  hot_water_tank: { Icon: Droplets, typeLabel: 'Hot water tank' },
-  heat_pump_location: { Icon: Wind, typeLabel: 'Heat pump location' },
-  wall_opening: { Icon: DoorOpen, typeLabel: 'Wall opening' },
-  battery_location: { Icon: BatteryCharging, typeLabel: 'Battery storage' },
-  inverter_location: { Icon: Cpu, typeLabel: 'Inverter' },
-  other: { Icon: Box, typeLabel: 'Component' },
+export const ENTITY_META: Record<EntityType, { Icon: LucideIcon }> = {
+  roof: { Icon: Home },
+  meter_cabinet: { Icon: Zap },
+  house_connection: { Icon: PlugZap },
+  heating_system: { Icon: Flame },
+  hot_water_tank: { Icon: Droplets },
+  heat_pump_location: { Icon: Wind },
+  wall_opening: { Icon: DoorOpen },
+  battery_location: { Icon: BatteryCharging },
+  inverter_location: { Icon: Cpu },
+  other: { Icon: Box },
 }
-
-export const AREA_LABELS: Record<AreaId, string> = {
-  overview: 'Overview',
-  roof: 'Roof',
-  electrical: 'Electrical',
-  heating: 'Heating',
-  outdoor: 'Outdoor',
-  requirements: 'Requirements',
-}
-
-export const AREA_ORDER: AreaId[] = ['roof', 'electrical', 'heating', 'outdoor', 'requirements', 'overview']
 
 export const ZONE_LABELS: Record<Zone, string> = {
   roof: 'Roof',

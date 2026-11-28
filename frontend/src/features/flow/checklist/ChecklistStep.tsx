@@ -12,7 +12,7 @@ import {
   isAnswerableItem,
   isItemAnswered,
   needsAttention,
-} from '@/features/checklist/checklistHelpers'
+} from './checklistHelpers'
 import { FlowLayout } from '../FlowLayout'
 import { stepPath } from '../steps'
 import { ChecklistEditor } from './ChecklistEditor'

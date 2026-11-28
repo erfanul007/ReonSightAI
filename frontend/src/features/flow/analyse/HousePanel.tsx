@@ -1,8 +1,8 @@
 import { Component, Suspense, lazy, useState, type ReactNode } from 'react'
 import type { SiteSnapshot } from '@/api/types'
-import { detectWebGLSupport } from '@/features/property/propertyMeta'
+import { detectWebGLSupport } from './house/propertyMeta'
 
-const HouseScene3D = lazy(() => import('@/features/property/HouseScene3D'))
+const HouseScene3D = lazy(() => import('./house/HouseScene3D'))
 
 class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   state = { failed: false }

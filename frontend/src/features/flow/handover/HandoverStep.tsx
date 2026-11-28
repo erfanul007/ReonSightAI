@@ -5,7 +5,7 @@ import { api } from '@/api'
 import type { SiteSnapshot } from '@/api/types'
 import { Button } from '@/components/Button'
 import { cn } from '@/lib/utils'
-import { buildItemLookup, cleanTemplateText } from '@/features/checklist/checklistHelpers'
+import { buildItemLookup, cleanTemplateText } from '../checklist/checklistHelpers'
 import { FlowLayout } from '../FlowLayout'
 import { stepPath } from '../steps'
 

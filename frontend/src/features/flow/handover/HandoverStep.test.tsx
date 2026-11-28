@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { api } from '@/api'
-import { buildItemLookup, cleanTemplateText } from '@/features/checklist/checklistHelpers'
+import { buildItemLookup, cleanTemplateText } from '../checklist/checklistHelpers'
 import { seedSnapshot } from '@/test/seedSnapshot'
 import { HandoverStep } from './HandoverStep'
 
