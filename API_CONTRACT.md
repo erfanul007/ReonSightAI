@@ -1,6 +1,7 @@
 # API contract (frontend ↔ backend)
 
-Frozen for V1. Changes go through the lead and are sent to every affected agent.
+Frozen for V1. Aligned with the backend spec on `feat/backend-p0` (`docs/spec/2026-11-28-backend-p0.md`, D24 enums,
+`zone`); when `backend/openapi.json` lands, `src/api/http.ts` adapts its routes and snake_case to this `Api` interface. Changes go through the lead and are sent to every affected agent.
 **Source of truth for shapes: [`frontend/src/api/types.ts`](frontend/src/api/types.ts)** (the backend mirrors it in Pydantic).
 Semantics come from PRD §8 (statuses, applicability, review state) and ARCHITECTURE §8 (events).
 
@@ -36,8 +37,12 @@ refetches the snapshot; the snapshot is the truth.
 - `status` (filled/missing/conflict/needs_human), `applicability` (shown/hidden/pending) and `review`
   (unreviewed/accepted/corrected/rejected) are independent fields.
 - Confidence is 0..1; UI shows High ≥ 0.8, Medium ≥ 0.5, else Low (D16).
-- `Entity.placement = null` means unplaced (listed beside the 3D house). `existing:false` = installation candidate.
-- `Readiness.blockers` lists open findings with `blocksHandover`; a site with blockers is never shown as ready.
+- `Entity.zone`: roof | attic | living | basement | utility_room | outside | grid_connection | unplaced (listed beside
+  the 3D house). `existing:false` = installation candidate.
+- Severity high | medium | info; finding state open | accepted | dismissed (+ `resolved`, mock-only until the backend
+  confirms); review state adds `reopened`. Finding commands: accept, dismiss, request_evidence.
+- Ready = no open finding with `blocksReadiness` and no shown required item missing/conflict (`Readiness.blockers`,
+  `Readiness.missingRequired`); a blocked site is never shown as ready.
 
 ## Mock
 

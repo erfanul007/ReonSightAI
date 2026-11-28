@@ -143,7 +143,7 @@ export const entities: Entity[] = [
     type: 'roof',
     label: 'Main roof',
     area: 'roof',
-    placement: 'roof_south',
+    zone: 'roof',
     existing: true,
     assertions: [
       {
@@ -163,7 +163,7 @@ export const entities: Entity[] = [
     type: 'meter_cabinet',
     label: 'Meter cabinet',
     area: 'electrical',
-    placement: 'basement',
+    zone: 'basement',
     existing: true,
     assertions: [
       {
@@ -186,7 +186,7 @@ export const entities: Entity[] = [
     type: 'heat_pump_location',
     label: 'Possible heat pump location',
     area: 'outdoor',
-    placement: null,
+    zone: 'unplaced',
     existing: false,
     assertions: [],
     itemIds: [],
@@ -198,7 +198,7 @@ export const findings: Finding[] = [
   {
     id: 'fnd-asbestos',
     kind: 'risk',
-    severity: 'critical',
+    severity: 'high',
     certainty: 'suspected',
     title: 'Possible asbestos-containing fibre cement',
     whyItMatters: 'Mounting on asbestos sheets needs a specialist and changes cost and schedule.',
@@ -208,7 +208,7 @@ export const findings: Finding[] = [
     entityIds: ['ent-roof'],
     itemIds: [ITEM.tileType],
     evidence: [{ evidenceId: 'photo-02', sourceKind: 'seen' }],
-    blocksHandover: true,
+    blocksReadiness: true,
     state: 'open',
   },
   {
@@ -227,7 +227,7 @@ export const findings: Finding[] = [
       { evidenceId: 'photo-03', sourceKind: 'seen' },
       { evidenceId: 'transcript-1', sourceKind: 'said', segmentIndex: 120, quote: transcript1.segments[120].text },
     ],
-    blocksHandover: true,
+    blocksReadiness: true,
     state: 'open',
   },
   {
@@ -243,7 +243,7 @@ export const findings: Finding[] = [
     entityIds: ['ent-hp-location'],
     itemIds: [],
     evidence: [],
-    blocksHandover: false,
+    blocksReadiness: false,
     state: 'open',
   },
 ]
@@ -281,5 +281,5 @@ export const demoSnapshot: SiteSnapshot = {
   findings,
   clarifications,
   run: { id: 'run-1', status: 'completed', stage: null, processedSources: 6, totalSources: 6, startedAt: now, finishedAt: now },
-  readiness: { ready: false, blockers: ['fnd-asbestos', 'fnd-meter'], answered: 3, applicable: 24 },
+  readiness: { ready: false, blockers: ['fnd-asbestos', 'fnd-meter'], missingRequired: [ITEM.roofPitch], answered: 3, applicable: 24 },
 }

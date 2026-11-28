@@ -56,7 +56,8 @@ export type EvidenceRef = {
 
 export type AnswerStatus = 'filled' | 'missing' | 'conflict' | 'needs_human'
 export type Applicability = 'shown' | 'hidden' | 'pending'
-export type ReviewState = 'unreviewed' | 'accepted' | 'corrected' | 'rejected'
+// 'reopened': new evidence contradicts a reviewed answer (backend spec D24)
+export type ReviewState = 'unreviewed' | 'accepted' | 'corrected' | 'rejected' | 'reopened'
 
 export type AnswerValue =
   | { type: 'radio'; partId: string | null }
@@ -92,18 +93,8 @@ export type EntityType =
   | 'inverter_location'
   | 'other'
 
-/** Schematic anchor on the 3D house; null = unplaced (listed beside the canvas). */
-export type Placement =
-  | 'roof_south'
-  | 'roof_north'
-  | 'basement'
-  | 'utility_room'
-  | 'garage'
-  | 'facade_east'
-  | 'facade_west'
-  | 'yard_side'
-  | 'yard_back'
-  | null
+/** Coarse zone on the schematic 3D house (backend spec: `zone`). 'unplaced' = listed beside the canvas, never guessed. */
+export type Zone = 'roof' | 'attic' | 'living' | 'basement' | 'utility_room' | 'outside' | 'grid_connection' | 'unplaced'
 
 export type Assertion = {
   key: string // "material", "age_years", "main_fuse_a"
@@ -120,7 +111,7 @@ export type Entity = {
   type: EntityType
   label: string // "Main roof"
   area: AreaId
-  placement: Placement
+  zone: Zone
   existing: boolean // false = installation candidate (never drawn as installed)
   assertions: Assertion[]
   itemIds: string[] // checklist items this entity informs
@@ -130,7 +121,8 @@ export type Entity = {
 // ---------- findings and clarifications
 
 export type FindingKind = 'gap' | 'conflict' | 'risk' | 'quality'
-export type Severity = 'critical' | 'high' | 'medium' | 'low'
+// Backend spec D24. Readiness is decided by `blocksReadiness` (set by code), never by severity.
+export type Severity = 'high' | 'medium' | 'info'
 
 export type Finding = {
   id: string // fnd-asbestos
@@ -145,8 +137,9 @@ export type Finding = {
   entityIds: string[]
   itemIds: string[]
   evidence: EvidenceRef[] // a gap names what is absent in `title`/`nextStep`
-  blocksHandover: boolean
-  state: 'proposed' | 'open' | 'resolved' | 'dismissed'
+  blocksReadiness: boolean
+  // open → accepted (professional confirms) | dismissed (with note) | resolved (closed by later evidence; mock-only until the backend confirms)
+  state: 'open' | 'accepted' | 'dismissed' | 'resolved'
   resolution?: { by: 'professional' | 'homeowner'; at: string; note: string }
 }
 
@@ -198,7 +191,8 @@ export type SiteSummary = {
 
 export type Readiness = {
   ready: boolean
-  blockers: string[] // finding IDs with blocksHandover && state open
+  blockers: string[] // finding IDs with blocksReadiness && state open
+  missingRequired: string[] // shown required item IDs that are missing or conflict (also block readiness)
   answered: number
   applicable: number
 }
@@ -247,8 +241,7 @@ export type ReviewCommand =
   | { action: 'correct'; value: AnswerValue; note?: string }
 
 export type FindingCommand =
-  | { action: 'confirm' }
-  | { action: 'resolve'; note: string }
+  | { action: 'accept'; note?: string }
   | { action: 'dismiss'; note: string }
   | { action: 'request_evidence'; clarification: Omit<Clarification, 'id' | 'state'> }
 
