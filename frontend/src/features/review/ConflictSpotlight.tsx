@@ -11,17 +11,24 @@ type Props = {
   reasonLine: string
 }
 
-function getVisualUrl(ref: EvidenceRef, ev: Evidence | undefined): string | null {
-  if (!ev) return null
-  if (ev.kind === 'photo') return ev.url ?? ev.thumbUrl ?? null
-  if (ev.kind === 'video') {
-    if (ref.tSeconds != null && ev.keyframes?.length) {
-      const exact = ev.keyframes.find((k) => k.tSeconds === ref.tSeconds)
-      if (exact) return exact.url
+function getVisual(ref: EvidenceRef, evidence: Evidence) {
+  if (evidence.kind === 'photo') return { url: evidence.url ?? evidence.thumbUrl }
+  if (evidence.kind !== 'video') return null
+
+  const cited = ref.tSeconds
+  const frames = evidence.keyframes ?? []
+  let still = frames[0]
+  if (cited != null) {
+    for (const frame of frames) {
+      if (Math.abs(frame.tSeconds - cited) < Math.abs(still.tSeconds - cited)) still = frame
     }
-    return ev.keyframes?.[0]?.url ?? ev.thumbUrl ?? null
   }
-  return null
+  const caption = still
+    ? still.tSeconds === cited
+      ? `Seen in video at ${formatTime(still.tSeconds)}`
+      : `Still at ${formatTime(still.tSeconds)}${cited == null ? '' : ` · cited ${formatTime(cited)}`}`
+    : cited == null ? 'Video preview' : `Video preview · cited ${formatTime(cited)}`
+  return { url: still?.url ?? evidence.thumbUrl, caption }
 }
 
 export function ConflictSpotlight({ finding, evidenceById, reasonLine }: Props) {
@@ -42,7 +49,7 @@ export function ConflictSpotlight({ finding, evidenceById, reasonLine }: Props) 
 
   const leftEv = leftRef ? evidenceById.get(leftRef.evidenceId) : undefined
   const rightEv = rightRef ? evidenceById.get(rightRef.evidenceId) : undefined
-  const visualUrl = leftRef ? getVisualUrl(leftRef, leftEv) : null
+  const visual = leftRef && leftEv ? getVisual(leftRef, leftEv) : null
 
   const segment =
     rightRef && rightEv?.segments && rightRef.segmentIndex != null
@@ -83,20 +90,20 @@ export function ConflictSpotlight({ finding, evidenceById, reasonLine }: Props) 
                 <SourceKindLabel kind={leftRef.sourceKind} />
               </div>
 
-              {visualUrl ? (
+              {visual?.url ? (
                 <button
                   type="button"
                   onClick={() => select({ kind: 'evidence', id: leftEv.id, t: leftRef.tSeconds })}
                   className="group relative overflow-hidden rounded-md border border-border bg-background text-left"
                 >
                   <img
-                    src={visualUrl}
+                    src={visual.url}
                     alt={leftEv.label}
                     className="h-36 w-full object-cover transition-transform group-hover:scale-[1.01]"
                   />
-                  {leftRef.tSeconds != null && (
+                  {visual.caption && (
                     <span className="tabular absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                      Seen in video at {formatTime(leftRef.tSeconds)}
+                      {visual.caption}
                     </span>
                   )}
                 </button>

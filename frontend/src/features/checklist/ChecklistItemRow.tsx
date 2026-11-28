@@ -27,7 +27,7 @@ import { EvidenceThumb } from '@/components/EvidenceThumb'
 import { SourceKindLabel } from '@/components/SourceKindLabel'
 import { StatusChip } from '@/components/StatusChip'
 import { useWorkspaceState } from '@/lib/selection'
-import { cn } from '@/lib/utils'
+import { cn, formatTime } from '@/lib/utils'
 import { cleanTemplateText, isAnswerableItem } from './checklistHelpers'
 
 const REVIEW_LABELS: Record<ItemAnswer['review'], { label: string; cls: string }> = {
@@ -43,6 +43,7 @@ type Props = {
   item: ChecklistItem
   answer: ItemAnswer | undefined
   applicability: 'shown' | 'hidden' | 'pending'
+  dependsOn?: string
   evidenceById: Map<string, Evidence>
   openFindings: Finding[]
   highlightChanged: boolean
@@ -56,6 +57,7 @@ export function ChecklistItemRow({
   item,
   answer,
   applicability,
+  dependsOn,
   evidenceById,
   openFindings,
   highlightChanged,
@@ -64,8 +66,9 @@ export function ChecklistItemRow({
 }: Props) {
   const { selection, select } = useWorkspaceState()
   const reviewMutation = useReviewAnswer(siteId)
-  const [editing, setEditing] = useState(false)
-  const [rejecting, setRejecting] = useState(false)
+  const [editingRevision, setEditingRevision] = useState<number | null>(null)
+  const [staleRevision, setStaleRevision] = useState<number | null>(null)
+  const [rejectingRevision, setRejectingRevision] = useState<number | null>(null)
   const [rejectNote, setRejectNote] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -143,23 +146,40 @@ export function ChecklistItemRow({
     )
   }
 
-  const runAction = async (cmd: Parameters<typeof reviewMutation.mutateAsync>[0]['cmd']) => {
+  const closeEditor = () => {
+    setEditingRevision(null)
+    setStaleRevision(null)
+  }
+  const runAction = async (
+    cmd: Parameters<typeof reviewMutation.mutateAsync>[0]['cmd'],
+    expectedRevision = revision,
+  ) => {
     setActionError(null)
     onActed?.(item.id)
     try {
-      await reviewMutation.mutateAsync({ itemId: item.id, cmd })
-      setEditing(false)
-      setRejecting(false)
+      await reviewMutation.mutateAsync({ itemId: item.id, cmd, expectedRevision })
+      closeEditor()
+      setRejectingRevision(null)
       setRejectNote('')
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to save review action')
+      if (cmd.action === 'correct' && err instanceof Error && /^409\b/.test(err.message)) {
+        setStaleRevision(expectedRevision)
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Failed to save review action')
+      }
     }
   }
 
   const isHidden = applicability === 'hidden'
   const isPendingApp = applicability === 'pending'
   const reviewMeta = answer ? REVIEW_LABELS[answer.review] : null
+  const latestHistory = answer?.history?.at(-1)
+  const correction = latestHistory?.by === 'professional' ? latestHistory : undefined
+  const isCorrected = Boolean(correction) || answer?.review === 'corrected'
+  const copilotValue = answer?.history?.find((entry) => entry.by === 'copilot')?.value
   const primarySourceKind = answer?.evidence[0]?.sourceKind
+  const isReapplying = staleRevision !== null
+  const canReapply = staleRevision === null || revision > staleRevision
 
   return (
     <div
@@ -236,22 +256,55 @@ export function ChecklistItemRow({
 
       {isPendingApp && (
         <p className="mt-2 text-xs text-unknown">
-          Applicability pending — waiting on the controlling answer earlier in the checklist.
+          {dependsOn ? `Depends on: ${dependsOn}` : 'Applicability pending'}
         </p>
       )}
 
-      {!isHidden && !isPendingApp && (
+      {((!isHidden && !isPendingApp) || isReapplying) && (
         <div className="mt-2.5">
+          {isReapplying && <p className="text-xs font-medium text-muted-foreground">Current published value</p>}
           <RenderedValue
             item={item}
-            answer={answer}
+            value={answer?.value}
             evidenceById={evidenceById}
             onSelectEvidence={(id) => select({ kind: 'evidence', id })}
           />
+          {isCorrected && (
+            <p className="mt-1 text-xs font-medium text-primary">
+              Corrected by professional
+              {correction && <> · <time dateTime={correction.at}>{new Date(correction.at).toLocaleString()}</time></>}
+            </p>
+          )}
+          {isCorrected && (copilotValue !== undefined || Boolean(answer?.evidence.length)) && (
+            <details className="mt-2 rounded-md border border-border bg-background/60 px-2.5 py-1.5 text-xs">
+              <summary className="cursor-pointer text-muted-foreground">Previous value (copilot)</summary>
+              <div className="mt-2 space-y-2">
+                <RenderedValue
+                  item={item}
+                  value={copilotValue}
+                  evidenceById={evidenceById}
+                  onSelectEvidence={(id) => select({ kind: 'evidence', id })}
+                />
+                {answer?.evidence.map((ref, index) => (
+                  <button
+                    key={`${ref.evidenceId}-${index}`}
+                    type="button"
+                    onClick={() => select({ kind: 'evidence', id: ref.evidenceId, t: ref.tSeconds, seg: ref.segmentIndex })}
+                    className="flex flex-wrap items-center gap-1.5 text-left text-primary hover:underline"
+                  >
+                    <SourceKindLabel kind={ref.sourceKind} />
+                    {evidenceById.get(ref.evidenceId)?.label ?? ref.evidenceId}
+                    {ref.tSeconds != null && <> · {formatTime(ref.tSeconds)}</>}
+                    {ref.quote && <> · “{ref.quote}”</>}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
         </div>
       )}
 
-      {answer && !isHidden && (answer.reason || answer.nextStep || answer.evidence.length > 0 || openFindings.length > 0) && (
+      {answer && !isHidden && (answer.reason || answer.nextStep || (!isCorrected && answer.evidence.length > 0) || openFindings.length > 0) && (
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
           <div className="min-w-0 space-y-0.5">
             {answer.reason && <p className="text-foreground/90">{answer.reason}</p>}
@@ -276,21 +329,23 @@ export function ChecklistItemRow({
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {primarySourceKind && <SourceKindLabel kind={primarySourceKind} />}
-            <button
-              type="button"
-              onClick={() => select({ kind: 'item', id: item.id })}
-              className="tabular text-xs font-medium text-muted-foreground hover:text-foreground"
-            >
-              {answer.evidence.length} {answer.evidence.length === 1 ? 'source' : 'sources'}
-            </button>
-          </div>
+          {!isCorrected && (
+            <div className="flex shrink-0 items-center gap-2">
+              {primarySourceKind && <SourceKindLabel kind={primarySourceKind} />}
+              <button
+                type="button"
+                onClick={() => select({ kind: 'item', id: item.id })}
+                className="tabular text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                {answer.evidence.length} {answer.evidence.length === 1 ? 'source' : 'sources'}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       {/* Actions */}
-      {isAnswerableItem(item) && !isHidden && !isPendingApp && (
+      {isAnswerableItem(item) && !isHidden && !isPendingApp && !isReapplying && (
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           {answer && (
             <button
@@ -313,8 +368,13 @@ export function ChecklistItemRow({
             type="button"
             disabled={reviewMutation.isPending}
             onClick={() => {
-              setEditing((v) => !v)
-              setRejecting(false)
+              if (editingRevision === null) {
+                onActed?.(item.id)
+                setEditingRevision(revision)
+              } else {
+                closeEditor()
+              }
+              setRejectingRevision(null)
               setActionError(null)
             }}
             className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-background"
@@ -328,8 +388,9 @@ export function ChecklistItemRow({
               type="button"
               disabled={reviewMutation.isPending}
               onClick={() => {
-                setRejecting((v) => !v)
-                setEditing(false)
+                if (rejectingRevision === null) onActed?.(item.id)
+                setRejectingRevision((openedAt) => openedAt === null ? revision : null)
+                closeEditor()
                 setActionError(null)
               }}
               className={cn(
@@ -346,22 +407,34 @@ export function ChecklistItemRow({
         </div>
       )}
 
-      {editing && (
+      {isReapplying && (
+        <p role="alert" className="mt-2 text-xs font-medium text-warning">
+          This answer changed while you were editing
+        </p>
+      )}
+
+      {editingRevision !== null && (
         <InlineEditor
           item={item}
           currentValue={answer?.value ?? null}
           evidenceById={evidenceById}
           isPending={reviewMutation.isPending}
-          onCancel={() => setEditing(false)}
-          onSave={(value, note) => runAction({ action: 'correct', value, note })}
+          canSave={canReapply}
+          isReapplying={isReapplying}
+          onCancel={closeEditor}
+          onSave={(value, note) => {
+            if (!reviewMutation.isPending && canReapply) {
+              void runAction({ action: 'correct', value, note }, isReapplying ? revision : editingRevision)
+            }
+          }}
         />
       )}
 
-      {rejecting && (
+      {rejectingRevision !== null && (
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            runAction({ action: 'reject', note: rejectNote.trim() || undefined })
+            runAction({ action: 'reject', note: rejectNote.trim() || undefined }, rejectingRevision)
           }}
           className="mt-3 space-y-2 rounded-lg border border-border bg-background p-3"
         >
@@ -385,7 +458,7 @@ export function ChecklistItemRow({
             </button>
             <button
               type="button"
-              onClick={() => setRejecting(false)}
+              onClick={() => setRejectingRevision(null)}
               className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground"
             >
               Cancel
@@ -405,20 +478,18 @@ export function ChecklistItemRow({
 
 function RenderedValue({
   item,
-  answer,
+  value: v,
   evidenceById,
   onSelectEvidence,
 }: {
   item: ChecklistItem
-  answer: ItemAnswer | undefined
+  value: AnswerValue | null | undefined
   evidenceById: Map<string, Evidence>
   onSelectEvidence: (id: string) => void
 }) {
-  if (!answer) {
+  if (v === undefined) {
     return <p className="text-xs italic text-muted-foreground">Not analysed yet</p>
   }
-
-  const v = answer.value
 
   if (item.type === 'Radio') {
     const selectedId = v?.type === 'radio' ? v.partId : null
@@ -525,6 +596,8 @@ function InlineEditor({
   currentValue,
   evidenceById,
   isPending,
+  canSave,
+  isReapplying,
   onCancel,
   onSave,
 }: {
@@ -532,21 +605,22 @@ function InlineEditor({
   currentValue: AnswerValue | null
   evidenceById: Map<string, Evidence>
   isPending: boolean
+  canSave: boolean
+  isReapplying: boolean
   onCancel: () => void
   onSave: (value: AnswerValue, note?: string) => void
 }) {
   const [note, setNote] = useState('')
+  const footer = <EditorFooter {...{ note, setNote, isPending, canSave, isReapplying, onCancel }} />
+  const save = (value: AnswerValue) => onSave(value, note.trim() || undefined)
 
   if (item.type === 'Radio') {
     return (
       <RadioEditor
         item={item}
         initial={currentValue?.type === 'radio' ? currentValue.partId : null}
-        note={note}
-        setNote={setNote}
-        isPending={isPending}
-        onCancel={onCancel}
-        onSave={onSave}
+        footer={footer}
+        onSave={save}
       />
     )
   }
@@ -555,11 +629,8 @@ function InlineEditor({
       <CheckboxEditor
         item={item}
         initial={currentValue?.type === 'checkbox' ? currentValue.partIds : []}
-        note={note}
-        setNote={setNote}
-        isPending={isPending}
-        onCancel={onCancel}
-        onSave={onSave}
+        footer={footer}
+        onSave={save}
       />
     )
   }
@@ -568,11 +639,8 @@ function InlineEditor({
       <FreetextEditor
         item={item}
         initial={currentValue?.type === 'text' ? currentValue.text : ''}
-        note={note}
-        setNote={setNote}
-        isPending={isPending}
-        onCancel={onCancel}
-        onSave={onSave}
+        footer={footer}
+        onSave={save}
       />
     )
   }
@@ -582,11 +650,8 @@ function InlineEditor({
         item={item}
         initial={currentValue?.type === 'image' ? currentValue.slots : {}}
         evidenceById={evidenceById}
-        note={note}
-        setNote={setNote}
-        isPending={isPending}
-        onCancel={onCancel}
-        onSave={onSave}
+        footer={footer}
+        onSave={save}
       />
     )
   }
@@ -597,11 +662,15 @@ function EditorFooter({
   note,
   setNote,
   isPending,
+  canSave,
+  isReapplying,
   onCancel,
 }: {
   note: string
   setNote: (s: string) => void
   isPending: boolean
+  canSave: boolean
+  isReapplying: boolean
   onCancel: () => void
 }) {
   return (
@@ -619,11 +688,11 @@ function EditorFooter({
       <div className="flex items-center gap-2">
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || !canSave}
           className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
         >
           <Check className="size-3.5" aria-hidden />
-          {isPending ? 'Saving…' : 'Save correction'}
+          {isPending ? 'Saving…' : isReapplying ? 'Re-apply correction' : 'Save correction'}
         </button>
         <button
           type="button"
@@ -631,7 +700,7 @@ function EditorFooter({
           className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground"
         >
           <X className="size-3.5" aria-hidden />
-          Cancel
+          {isReapplying ? 'Discard draft' : 'Cancel'}
         </button>
       </div>
     </div>
@@ -641,26 +710,20 @@ function EditorFooter({
 function RadioEditor({
   item,
   initial,
-  note,
-  setNote,
-  isPending,
-  onCancel,
+  footer,
   onSave,
 }: {
   item: RadioItem
   initial: string | null
-  note: string
-  setNote: (s: string) => void
-  isPending: boolean
-  onCancel: () => void
-  onSave: (v: AnswerValue, note?: string) => void
+  footer: React.ReactNode
+  onSave: (value: AnswerValue) => void
 }) {
   const [partId, setPartId] = useState<string | null>(initial)
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSave({ type: 'radio', partId }, note.trim() || undefined)
+        onSave({ type: 'radio', partId })
       }}
       className="mt-3 space-y-2.5 rounded-lg border border-border bg-background p-3"
     >
@@ -694,7 +757,7 @@ function RadioEditor({
           ))}
         </div>
       )}
-      <EditorFooter note={note} setNote={setNote} isPending={isPending} onCancel={onCancel} />
+      {footer}
     </form>
   )
 }
@@ -702,19 +765,13 @@ function RadioEditor({
 function CheckboxEditor({
   item,
   initial,
-  note,
-  setNote,
-  isPending,
-  onCancel,
+  footer,
   onSave,
 }: {
   item: CheckboxItem
   initial: string[]
-  note: string
-  setNote: (s: string) => void
-  isPending: boolean
-  onCancel: () => void
-  onSave: (v: AnswerValue, note?: string) => void
+  footer: React.ReactNode
+  onSave: (value: AnswerValue) => void
 }) {
   const [selected, setSelected] = useState<string[]>(initial)
   const toggle = (id: string) =>
@@ -724,7 +781,7 @@ function CheckboxEditor({
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSave({ type: 'checkbox', partIds: selected }, note.trim() || undefined)
+        onSave({ type: 'checkbox', partIds: selected })
       }}
       className="mt-3 space-y-2.5 rounded-lg border border-border bg-background p-3"
     >
@@ -746,7 +803,7 @@ function CheckboxEditor({
           )
         })}
       </div>
-      <EditorFooter note={note} setNote={setNote} isPending={isPending} onCancel={onCancel} />
+      {footer}
     </form>
   )
 }
@@ -754,26 +811,20 @@ function CheckboxEditor({
 function FreetextEditor({
   item,
   initial,
-  note,
-  setNote,
-  isPending,
-  onCancel,
+  footer,
   onSave,
 }: {
   item: FreetextItem
   initial: string
-  note: string
-  setNote: (s: string) => void
-  isPending: boolean
-  onCancel: () => void
-  onSave: (v: AnswerValue, note?: string) => void
+  footer: React.ReactNode
+  onSave: (value: AnswerValue) => void
 }) {
   const [text, setText] = useState(initial)
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSave({ type: 'text', text }, note.trim() || undefined)
+        onSave({ type: 'text', text })
       }}
       className="mt-3 space-y-2.5 rounded-lg border border-border bg-background p-3"
     >
@@ -795,7 +846,7 @@ function FreetextEditor({
           />
         )}
       </label>
-      <EditorFooter note={note} setNote={setNote} isPending={isPending} onCancel={onCancel} />
+      {footer}
     </form>
   )
 }
@@ -804,20 +855,14 @@ function ImageEditor({
   item,
   initial,
   evidenceById,
-  note,
-  setNote,
-  isPending,
-  onCancel,
+  footer,
   onSave,
 }: {
   item: ImageItem
   initial: Record<string, string[]>
   evidenceById: Map<string, Evidence>
-  note: string
-  setNote: (s: string) => void
-  isPending: boolean
-  onCancel: () => void
-  onSave: (v: AnswerValue, note?: string) => void
+  footer: React.ReactNode
+  onSave: (value: AnswerValue) => void
 }) {
   const [slots, setSlots] = useState<Record<string, string[]>>(() => structuredClone(initial))
   const visualEvidence = [...evidenceById.values()].filter((e) => e.kind === 'photo' || e.kind === 'video')
@@ -837,7 +882,7 @@ function ImageEditor({
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSave({ type: 'image', slots }, note.trim() || undefined)
+        onSave({ type: 'image', slots })
       }}
       className="mt-3 space-y-2.5 rounded-lg border border-border bg-background p-3"
     >
@@ -875,7 +920,7 @@ function ImageEditor({
           </div>
         )
       })}
-      <EditorFooter note={note} setNote={setNote} isPending={isPending} onCancel={onCancel} />
+      {footer}
     </form>
   )
 }

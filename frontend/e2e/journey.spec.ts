@@ -145,6 +145,7 @@ test.describe('demo journey (one browser context, steps build on each other)', (
 
     await page.reload()
     await page.getByRole('navigation', { name: 'Workspace views' }).getByRole('button', { name: 'Checklist' }).click()
+    await page.getByRole('group', { name: 'Filter checklist items' }).getByRole('button', { name: /^All/ }).click()
     const after = page.locator(`[data-item-id="${correctedItemId}"]`)
     await expect(after.getByText('Corrected', { exact: true })).toBeVisible()
     await expect(after.getByText(correctedLabel, { exact: true }).first()).toBeVisible()

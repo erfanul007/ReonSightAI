@@ -154,10 +154,11 @@ function resolveAnsweredGap(site: SiteSnapshot, request: Clarification) {
   if (Array.isArray(request.answer)) {
     finding.evidence.push(...request.answer.map((evidenceId) => ({ evidenceId, sourceKind: 'seen' as const })))
   }
+  const unit = request.control.type === 'number' ? ` ${request.control.unit}` : ''
   finding.state = 'resolved'
   finding.resolution = {
     by: request.respondent, at: now(),
-    note: Array.isArray(request.answer) ? 'Requested evidence supplied.' : `Answer recorded: ${request.answer}`,
+    note: Array.isArray(request.answer) ? 'Requested evidence supplied.' : `Answer recorded: ${request.answer}${unit}`,
   }
   return true
 }
@@ -215,14 +216,7 @@ export const mockApi: Api = {
       ensureAvailable(site)
       const previous = structuredClone(site)
       delete currentState().homeownerJobs[siteId]
-      site.answers = {}
-      site.findings = []
-      site.clarifications = []
-      site.entities = []
-      for (const entry of site.evidence) {
-        entry.processing = 'processing'
-        if (entry.kind === 'video') delete entry.keyframes
-      }
+      for (const entry of site.evidence) entry.processing = 'processing'
       site.run = runFor(site, site.evidence.length)
       commit(site, startNotification(site.run))
       void replay(siteId, site.run.id, previous)
@@ -279,6 +273,7 @@ export const mockApi: Api = {
       } else {
         const note = cmd.note?.trim()
         if (cmd.action === 'dismiss' && !note) throw new Error('400 A dismissal note is required.')
+        if (cmd.action === 'accept' && finding.blocksReadiness && !note) throw new Error('400 resolution note required')
         finding.state = cmd.action === 'accept' ? 'accepted' : 'dismissed'
         finding.resolution = { by: 'professional', at: now(), note: note || 'Reviewed and accepted.' }
         commit(site, { kind: 'finding.reviewed', payload: { findingId } })

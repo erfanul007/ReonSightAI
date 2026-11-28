@@ -55,11 +55,15 @@ export function recompute(snapshot: SiteSnapshot) {
           const condition = action.condition
           const controlling = snapshot.answers[condition.itemId]
           const controllerVisibility = applicability.get(condition.itemId)
-          if (controllerVisibility !== 'hidden' && (!controlling || controlling.status !== 'filled' || controllerVisibility === 'pending')) {
+          const value = controlling?.value
+          if (
+            controlling?.status !== 'filled' || !value || (value.type === 'radio' && value.partId === null) ||
+            controllerVisibility === undefined || controllerVisibility === 'pending'
+          ) {
             visibility = 'pending'
-            continue
+            break
           }
-          const filled = controllerVisibility !== 'hidden' && selectedParts(controlling?.value).includes(condition.partId)
+          const filled = controllerVisibility !== 'hidden' && selectedParts(value).includes(condition.partId)
           const satisfied = filled === condition.filled
           if (action.action === 'show' ? !satisfied : satisfied) visibility = 'hidden'
         }

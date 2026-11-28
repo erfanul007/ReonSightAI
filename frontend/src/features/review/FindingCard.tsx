@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -20,6 +20,7 @@ import { SourceKindLabel } from '@/components/SourceKindLabel'
 import { useWorkspaceState } from '@/lib/selection'
 import { cn, formatTime } from '@/lib/utils'
 import { ConflictSpotlight } from './ConflictSpotlight'
+import { ProfessionalClarification } from './ProfessionalClarification'
 
 const KIND_LABELS: Record<Finding['kind'], string> = {
   gap: 'Gap',
@@ -40,6 +41,7 @@ type Props = {
   evidenceById: Map<string, Evidence>
   linkedClarifications: Clarification[]
   itemReason?: string
+  onBlockerAccepted: () => void
 }
 
 export function FindingCard({
@@ -48,11 +50,14 @@ export function FindingCard({
   evidenceById,
   linkedClarifications,
   itemReason,
+  onBlockerAccepted,
 }: Props) {
-  const { selection, select, setView } = useWorkspaceState()
+  const { selection, select, navigate } = useWorkspaceState()
   const findingMutation = useFindingAction(siteId)
 
   const [showSpotlight, setShowSpotlight] = useState(finding.kind === 'conflict' && finding.state === 'open')
+  const [showResolution, setShowResolution] = useState(false)
+  const [resolutionNote, setResolutionNote] = useState('')
   const [showDismiss, setShowDismiss] = useState(false)
   const [dismissNote, setDismissNote] = useState('')
   const [dismissValidation, setDismissValidation] = useState<string | null>(null)
@@ -65,39 +70,31 @@ export function FindingCard({
   const [inviteUrl, setInviteUrl] = useState<string | null>(null)
   const [copiedInvite, setCopiedInvite] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  const pendingCorrectItemRef = useRef<string | null>(null)
+  const hasProfessionalRequest = linkedClarifications.some((request) => request.respondent === 'professional')
 
   const isSelected = selection?.kind === 'item' ? false : selection?.kind === 'finding' && selection.id === finding.id
 
-  useEffect(() => {
-    if (
-      pendingCorrectItemRef.current &&
-      selection?.kind === 'item' &&
-      selection.id === pendingCorrectItemRef.current
-    ) {
-      pendingCorrectItemRef.current = null
-      setView('checklist')
-    }
-  }, [selection, setView])
-
-  const handleAccept = async () => {
+  const handleAccept = async (note?: string) => {
     setActionError(null)
+    if (finding.blocksReadiness && !note) {
+      setShowResolution(true)
+      setShowDismiss(false)
+      setShowRequestForm(false)
+      return
+    }
     try {
-      await findingMutation.mutateAsync({ findingId: finding.id, cmd: { action: 'accept' } })
+      await findingMutation.mutateAsync({ findingId: finding.id, cmd: { action: 'accept', note } })
+      if (finding.blocksReadiness) onBlockerAccepted()
+      setShowResolution(false)
+      setResolutionNote('')
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to accept finding')
     }
   }
 
   const handleCorrect = () => {
-    if (finding.itemIds.length === 0) return
-    const targetItemId = finding.itemIds[0]
-    if (selection?.kind === 'item' && selection.id === targetItemId) {
-      setView('checklist')
-      return
-    }
-    pendingCorrectItemRef.current = targetItemId
-    select({ kind: 'item', id: targetItemId })
+    const id = finding.itemIds[0]
+    if (id) navigate({ view: 'checklist', area: 'overview', sel: { kind: 'item', id } })
   }
 
   const handleDismissSubmit = async (e: React.FormEvent) => {
@@ -310,7 +307,9 @@ export function FindingCard({
       {/* Linked clarifications */}
       {linkedClarifications.length > 0 && (
         <div className="mt-2.5 space-y-1.5 rounded-lg border border-border bg-background/70 p-2.5 text-xs">
-          {linkedClarifications.map((c) => (
+          {linkedClarifications.map((c) => c.respondent === 'professional' ? (
+            <ProfessionalClarification key={c.id} siteId={siteId} clarification={c} />
+          ) : (
             <div key={c.id} className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="font-medium text-foreground">Homeowner request: </span>
@@ -351,7 +350,7 @@ export function FindingCard({
           <button
             type="button"
             disabled={findingMutation.isPending}
-            onClick={handleAccept}
+            onClick={() => void handleAccept()}
             className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-50"
           >
             <Check className="size-3.5" aria-hidden />
@@ -373,6 +372,7 @@ export function FindingCard({
             type="button"
             onClick={() => {
               setShowRequestForm((v) => !v)
+              setShowResolution(false)
               setShowDismiss(false)
               setActionError(null)
             }}
@@ -382,19 +382,22 @@ export function FindingCard({
             Request evidence
           </button>
 
-          <button
-            type="button"
-            onClick={handleCreateInvite}
-            className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-background"
-          >
-            <Copy className="size-3.5" aria-hidden />
-            Copy invite link
-          </button>
+          {!hasProfessionalRequest && (
+            <button
+              type="button"
+              onClick={handleCreateInvite}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-background"
+            >
+              <Copy className="size-3.5" aria-hidden />
+              Copy invite link
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => {
               setShowDismiss((v) => !v)
+              setShowResolution(false)
               setShowRequestForm(false)
               setActionError(null)
             }}
@@ -404,6 +407,44 @@ export function FindingCard({
             Dismiss
           </button>
         </div>
+      )}
+
+      {showResolution && finding.state === 'open' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const note = resolutionNote.trim()
+            if (note && !findingMutation.isPending) void handleAccept(note)
+          }}
+          className="mt-3 space-y-2 rounded-lg border border-border bg-background p-3"
+        >
+          <label className="block text-xs font-medium text-foreground">
+            How was this resolved?
+            <textarea
+              required
+              rows={2}
+              value={resolutionNote}
+              onChange={(e) => setResolutionNote(e.target.value)}
+              className="mt-1 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
+            />
+          </label>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={findingMutation.isPending || !resolutionNote.trim()}
+              className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            >
+              Confirm accept
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowResolution(false)}
+              className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
 
       {/* Request evidence form */}

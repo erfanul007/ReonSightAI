@@ -33,18 +33,16 @@ describe('HandoverView', () => {
     expect(screen.getByText(/2 open blockers and 1 missing required item/i)).toBeTruthy()
   })
 
-  it('allows Approve handover when ready with no blockers or missing required items', () => {
+  it('keeps approval disabled and export available when ready', () => {
     const snap = structuredClone(demoSnapshot)
     snap.readiness = { ready: true, blockers: [], missingRequired: [], answered: 24, applicable: 24 }
 
     renderHandover(snap)
     expect(screen.getByRole('heading', { level: 1, name: 'Ready for planning' })).toBeTruthy()
 
-    const approveBtn = screen.getByRole('button', { name: 'Approve handover' }) as HTMLButtonElement
-    expect(approveBtn.disabled).toBe(false)
-
-    fireEvent.click(approveBtn)
-    expect(screen.getByRole('heading', { level: 1, name: 'Handover approved' })).toBeTruthy()
+    const approveBtn = screen.getByRole('button', { name: 'Approval needs the backend · coming soon' }) as HTMLButtonElement
+    expect(approveBtn.disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Export JSON' }) as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('displays export errors cleanly if api.exportHandover rejects', async () => {

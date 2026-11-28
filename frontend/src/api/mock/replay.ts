@@ -1,4 +1,4 @@
-import type { Clarification, Entity, Evidence, ItemAnswer, Run, RunEvent, RunStage, SiteSnapshot } from '../types'
+import type { Clarification, Evidence, ItemAnswer, Run, RunEvent, RunStage, SiteSnapshot } from '../types'
 import { items, segments } from './checklist'
 import { hpLocationQuote, hpPhotoSlot, ITEM } from './demoAnswers'
 import { seen } from './demoEvidence'
@@ -110,27 +110,23 @@ function resolveHomeownerPhoto(site: SiteSnapshot, sources: Evidence[], responde
 export async function replay(siteId: string, runId: string, previous: SiteSnapshot) {
   const { step, failed } = replaySteps(siteId, runId)
   const demo = previous.site.isDemo
-  const priorFindings = previous.findings
-  const priorClarifications = previous.clarifications
-  const knownFindings = demoSnapshot.findings.map((finding) =>
-    priorFindings.find((old) => old.id === finding.id) ?? finding,
-  )
-  const findingCandidates = demo ? [...knownFindings, ...priorFindings.filter((finding) => !knownFindings.some((known) => known.id === finding.id))] : priorFindings
-  const knownRequests = demoSnapshot.clarifications.map((request) =>
-    priorClarifications.find((old) => old.id === request.id) ?? request,
-  )
-  const requests = demo ? [...knownRequests, ...priorClarifications.filter((request) => !knownRequests.some((known) => known.id === request.id))] : priorClarifications
+  const findingCandidates = demo ? demoSnapshot.findings.filter((finding) =>
+    !previous.findings.some((published) => published.id === finding.id),
+  ) : []
+  const requests = demo ? demoSnapshot.clarifications.filter((request) =>
+    !previous.clarifications.some((published) => published.id === request.id),
+  ) : []
 
   try {
     const interval = Math.min(380, 6500 / Math.max(previous.evidence.length, 1))
     if (!await step(1300, (site) => updateStage(site, 'extracting'))) return
-    const savedEntities: Entity[] = demo ? demoSnapshot.entities.map((entity) =>
-      previous.entities.find((old) => old.id === entity.id) ?? entity,
-    ) : previous.entities
     for (const [index, source] of previous.evidence.entries()) {
       if (!await step(interval, (site) => {
         const last = index === previous.evidence.length - 1
-        if (last) site.entities = structuredClone(savedEntities)
+        if (last && demo) {
+          const newEntities = demoSnapshot.entities.filter((entity) => !site.entities.some((published) => published.id === entity.id))
+          site.entities.push(...structuredClone(newEntities))
+        }
         processSource(site, source.id, source.keyframes, last ? 'linking' : 'extracting')
       })) return
     }
@@ -138,6 +134,7 @@ export async function replay(siteId: string, runId: string, previous: SiteSnapsh
     if (!await step(900, (site) => updateStage(site, 'analysing'))) return
     for (const finding of findingCandidates) {
       if (!await step(350, (site) => {
+        if (site.findings.some((published) => published.id === finding.id)) return
         site.findings.push(structuredClone(finding))
         commit(site, { kind: 'finding.proposed', payload: { findingId: finding.id, stage: 'analysing' } })
       })) return
@@ -145,6 +142,7 @@ export async function replay(siteId: string, runId: string, previous: SiteSnapsh
     if (!await step(850, (site) => updateStage(site, 'verifying'))) return
     for (const request of requests) {
       if (!await step(300, (site) => {
+        if (site.clarifications.some((published) => published.id === request.id)) return
         site.clarifications.push(structuredClone(request))
         const notifications = request.state === 'open'
           ? [{ kind: 'clarification.required' as const, payload: { findingId: request.findingId ?? undefined, stage: 'verifying' as const } }]
@@ -154,21 +152,29 @@ export async function replay(siteId: string, runId: string, previous: SiteSnapsh
     }
     if (!await step(750, (site) => updateStage(site, 'publishing'))) return
     for (const segment of segments) {
-      const batch = segment.items.flatMap(({ id }) => {
-        const existing = previous.answers[id]
-        const generated = demo ? demoSnapshot.answers[id] : undefined
-        const answer = retained(existing) || (id === ITEM.hpPhoto && existing?.status === 'filled')
-          || (id === ITEM.outdoorNotes && previous.answers[ITEM.hpPhoto]?.status === 'filled') ? existing : generated
-        return answer ? [answer] : []
-      })
+      const batch = demo ? segment.items.flatMap(({ id }) => {
+        const generated = demoSnapshot.answers[id]
+        return generated ? [generated] : []
+      }) : []
       if (batch.length === 0) continue
       if (!await step(340, (site) => {
-        const itemIds = batch.map(({ itemId }) => itemId)
+        const itemIds: string[] = []
         for (const answer of batch) {
-          if (retained(site.answers[answer.itemId])) continue
-          site.answers[answer.itemId] = retained(answer) ? structuredClone(answer) : { ...structuredClone(answer), changedInRevision: site.revision + 1 }
+          const id = answer.itemId
+          const published = site.answers[id]
+          const hasLocationPhoto = site.answers[ITEM.hpPhoto]?.status === 'filled'
+          if (retained(published) || (hasLocationPhoto && (id === ITEM.hpPhoto || id === ITEM.outdoorNotes))) continue
+          const next = structuredClone(answer)
+          // Republishing an unchanged answer should not trigger a change highlight.
+          if (published) {
+            next.changedInRevision = published.changedInRevision
+            next.applicability = published.applicability
+          }
+          if (JSON.stringify(next) !== JSON.stringify(published)) next.changedInRevision = site.revision + 1
+          site.answers[id] = next
+          itemIds.push(id)
         }
-        commit(site, { kind: 'answer.published', payload: { itemIds, stage: 'publishing' } })
+        if (itemIds.length) commit(site, { kind: 'answer.published', payload: { itemIds, stage: 'publishing' } })
       })) return
     }
     await step(650, complete)

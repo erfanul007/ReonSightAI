@@ -27,7 +27,6 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
   const { select, setView } = useWorkspaceState()
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
-  const [approvedRevision, setApprovedRevision] = useState<number | null>(null)
 
   const itemLookup = useMemo(() => buildItemLookup(snapshot.checklist), [snapshot.checklist])
   const findingsById = useMemo(
@@ -87,8 +86,6 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
     snapshot.readiness.blockers.length > 0 ||
     snapshot.readiness.missingRequired.length > 0
 
-  const isApproved = !isBlocked && approvedRevision === snapshot.revision
-
   const blockReason = isBlocked
     ? `Blocked: ${snapshot.readiness.blockers.length} open ${snapshot.readiness.blockers.length === 1 ? 'blocker' : 'blockers'} and ${snapshot.readiness.missingRequired.length} missing required ${snapshot.readiness.missingRequired.length === 1 ? 'item' : 'items'} must be resolved first.`
     : null
@@ -119,11 +116,7 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
       <section
         className={cn(
           'rounded-xl border p-4',
-          isBlocked
-            ? 'border-danger/30 bg-danger/5'
-            : isApproved
-              ? 'border-supported/30 bg-supported/10'
-              : 'border-supported/30 bg-surface',
+          isBlocked ? 'border-danger/30 bg-danger/5' : 'border-supported/30 bg-surface',
         )}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -135,18 +128,12 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
             )}
             <div>
               <h1 className="text-lg font-semibold text-foreground">
-                {isBlocked
-                  ? 'Not ready for planning'
-                  : isApproved
-                    ? 'Handover approved'
-                    : 'Ready for planning'}
+                {isBlocked ? 'Not ready for planning' : 'Ready for planning'}
               </h1>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {isBlocked
                   ? 'Critical findings or required checklist items remain open. Export is saved as an incomplete draft.'
-                  : isApproved
-                    ? `${snapshot.site.name} · Revision ${snapshot.revision} approved for planning.`
-                    : 'No open blockers or missing required items remain. You can approve and export this snapshot.'}
+                  : 'No open blockers or missing required items remain. You can export this snapshot.'}
               </p>
             </div>
           </div>
@@ -284,7 +271,7 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
           <div>
             <dt className="text-muted-foreground">Status</dt>
             <dd className={cn('mt-0.5 font-semibold', isBlocked ? 'text-danger' : 'text-supported')}>
-              {isBlocked ? 'Not ready for planning (draft)' : isApproved ? 'Approved' : 'Ready for planning'}
+              {isBlocked ? 'Not ready for planning (draft)' : 'Ready for planning'}
             </dd>
           </div>
           <div>
@@ -311,17 +298,11 @@ export function HandoverView({ snapshot }: { snapshot: SiteSnapshot }) {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            disabled={isBlocked || isApproved}
-            onClick={() => setApprovedRevision(snapshot.revision)}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors',
-              isBlocked || isApproved
-                ? 'cursor-not-allowed border border-border bg-background text-muted-foreground'
-                : 'bg-primary text-white hover:bg-primary/90',
-            )}
+            disabled
+            className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-muted-foreground"
           >
             <CheckCircle2 className="size-4" aria-hidden />
-            {isApproved ? 'Handover approved' : 'Approve handover'}
+            {isBlocked ? 'Approve handover' : 'Approval needs the backend · coming soon'}
           </button>
 
           <button
