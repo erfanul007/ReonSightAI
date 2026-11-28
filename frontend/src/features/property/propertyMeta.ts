@@ -57,8 +57,8 @@ export const ZONE_ANCHORS: Record<PlacedZone, { center: Vec3; cameraOffset: Vec3
   attic: { center: [0, 2.25, 0], cameraOffset: [4.6, 2.1, 5.0] },
   living: { center: [-1.1, 0.85, 0.4], cameraOffset: [-4.2, 2.4, 5.2] },
   utility_room: { center: [1.25, 0.78, -0.55], cameraOffset: [5.0, 2.6, 4.6] },
-  basement: { center: [0.85, -0.78, 0.35], cameraOffset: [4.6, 1.9, 5.4] },
-  grid_connection: { center: [2.85, 0.65, 1.05], cameraOffset: [5.2, 2.0, 4.8] },
+  basement: { center: [-0.57, -0.78, 0.87], cameraOffset: [4.6, 1.9, 5.4] },
+  grid_connection: { center: [2.85, 1.2, 1.05], cameraOffset: [5.2, 2.0, 4.8] },
   outside: { center: [-4.1, 0.35, 0.8], cameraOffset: [-3.8, 2.6, 5.8] },
 }
 
@@ -70,13 +70,36 @@ export interface PlacedEntity {
   position: Vec3
 }
 
-const SAME_ZONE_OFFSETS: Vec3[] = [
-  [0, 0, 0],
-  [1.05, 0, -0.55],
-  [-1.05, 0, 0.55],
-  [0.65, 0.55, 0.65],
-  [-0.65, 0.55, -0.65],
-]
+// Screen axes of the default camera on the ground plane. Peers in one zone are spread on a screen-aligned grid
+// (columns along screen-right, rows by depth and height) so hotspot buttons and the "Candidate" label under them
+// never overlap at the default camera.
+const CAMERA_FORWARD_XZ = [DEFAULT_CAMERA_TARGET[0] - DEFAULT_CAMERA_POSITION[0], DEFAULT_CAMERA_TARGET[2] - DEFAULT_CAMERA_POSITION[2]]
+const CAMERA_FORWARD_LEN = Math.hypot(CAMERA_FORWARD_XZ[0], CAMERA_FORWARD_XZ[1])
+const SCREEN_RIGHT: [number, number] = [-CAMERA_FORWARD_XZ[1] / CAMERA_FORWARD_LEN, CAMERA_FORWARD_XZ[0] / CAMERA_FORWARD_LEN]
+const SCREEN_DEPTH: [number, number] = [-SCREEN_RIGHT[1], SCREEN_RIGHT[0]]
+const MAX_COLUMNS = 3
+const COLUMN_STEP = 1.7
+const ROW_DEPTH_STEP = 1.4
+const ROW_LIFT_STEP = 0.8
+
+/** Offsets for `count` peers sharing a zone, in layout order: back row first, then rows toward the viewer. */
+export function zoneOffsets(count: number): Vec3[] {
+  if (count <= 1) return [[0, 0, 0]]
+  const rows = Math.ceil(count / MAX_COLUMNS)
+  const columns = Math.ceil(count / rows)
+  return Array.from({ length: count }, (_, idx) => {
+    const row = Math.floor(idx / columns)
+    const inRow = Math.min(columns, count - row * columns)
+    const right = ((idx % columns) - (inRow - 1) / 2) * COLUMN_STEP
+    const rowPos = row - (rows - 1) / 2
+    const depth = rowPos * ROW_DEPTH_STEP
+    return [
+      right * SCREEN_RIGHT[0] + depth * SCREEN_DEPTH[0],
+      -rowPos * ROW_LIFT_STEP,
+      right * SCREEN_RIGHT[1] + depth * SCREEN_DEPTH[1],
+    ] as Vec3
+  })
+}
 
 /** Compute deterministic 3D anchor positions for placed entities, offsetting peers in the same zone. */
 export function computePlacedEntities(entities: Entity[]): PlacedEntity[] {
@@ -91,14 +114,11 @@ export function computePlacedEntities(entities: Entity[]): PlacedEntity[] {
   const placed: PlacedEntity[] = []
   for (const [zone, list] of byZone.entries()) {
     const base = ZONE_ANCHORS[zone].center
-    const count = list.length
-    list.forEach((entity, idx) => {
-      let offset: Vec3 = [0, 0, 0]
-      if (count === 2) {
-        offset = idx === 0 ? [-0.58, 0, 0.2] : [0.58, 0, -0.2]
-      } else if (count > 2) {
-        offset = SAME_ZONE_OFFSETS[idx % SAME_ZONE_OFFSETS.length]
-      }
+    // Existing equipment sits in the back rows; installation candidates (with a label underneath) in front.
+    const ordered = [...list].sort((a, b) => Number(b.existing) - Number(a.existing))
+    const offsets = zoneOffsets(ordered.length)
+    ordered.forEach((entity, idx) => {
+      const offset = offsets[idx]
       placed.push({
         entity,
         position: [base[0] + offset[0], base[1] + offset[1], base[2] + offset[2]],

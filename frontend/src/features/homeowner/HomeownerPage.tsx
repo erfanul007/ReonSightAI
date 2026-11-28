@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Camera, CheckCircle2, HelpCircle, Info, RefreshCw, Trash2, Upload, Video } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -26,8 +26,13 @@ function uploadActionLabel(accept: 'photo' | 'video' | 'both'): string {
 function FilePreviewItem({ file, onRemove }: { file: File; onRemove: () => void }) {
   const previewUrl = useMemo(() => URL.createObjectURL(file), [file])
 
+  // Revoke on a timer that a StrictMode re-mount cancels: revoking synchronously would leave the dev preview broken.
+  const pendingRevoke = useRef<{ url: string; timer: number } | null>(null)
   useEffect(() => {
-    return () => URL.revokeObjectURL(previewUrl)
+    if (pendingRevoke.current?.url === previewUrl) window.clearTimeout(pendingRevoke.current.timer)
+    return () => {
+      pendingRevoke.current = { url: previewUrl, timer: window.setTimeout(() => URL.revokeObjectURL(previewUrl), 0) }
+    }
   }, [previewUrl])
 
   const isVideo = file.type.startsWith('video/')

@@ -24,7 +24,17 @@ const FILTERS: { id: ChecklistFilter; label: string }[] = [
 
 export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
   const { area, setArea } = useWorkspaceState()
-  const [filter, setFilter] = useState<ChecklistFilter>('all')
+  const [filter, setFilterState] = useState<ChecklistFilter>('all')
+  // Rows the user just acted on stay visible under the active filter, so a correction is confirmed in place
+  // instead of the row vanishing because it no longer "needs attention".
+  const [pinnedIds, setPinnedIds] = useState<ReadonlySet<string>>(() => new Set())
+  const setFilter = (next: ChecklistFilter) => {
+    setFilterState(next)
+    setPinnedIds(new Set())
+  }
+  const pinItem = (itemId: string) => setPinnedIds((prev) => (prev.has(itemId) ? prev : new Set(prev).add(itemId)))
+  const visibleInFilter = (item: Parameters<typeof matchesFilter>[0]) =>
+    pinnedIds.has(item.id) || matchesFilter(item, snapshot.answers[item.id], filter)
 
   // Never animate revision highlights on initial hydration (UI_UX §6).
   const [initialRevision] = useState(() => snapshot.revision)
@@ -148,9 +158,7 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
             .map((segment, segmentIndex) => ({ segment, segmentIndex }))
             .filter(({ segment }) => area === 'overview' || segmentArea(block.name, segment.name) === area)
             .map(({ segment, segmentIndex }) => {
-              const items = segment.items.filter((item) =>
-                matchesFilter(item, snapshot.answers[item.id], filter),
-              )
+              const items = segment.items.filter(visibleInFilter)
               return { segment, segmentIndex, items }
             })
             .filter((entry) => filter === 'all' || entry.items.length > 0)
@@ -266,6 +274,7 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
                                   openFindings={openFindingsByItemId.get(item.id) ?? []}
                                   highlightChanged={highlightChanged}
                                   revision={snapshot.revision}
+                                  onActed={pinItem}
                                 />
                               )
                             })}
@@ -284,7 +293,7 @@ export function ChecklistView({ snapshot }: { snapshot: SiteSnapshot }) {
           snapshot.checklist.blocks.every((block) =>
             block.segments.every((seg) => {
               if (area !== 'overview' && segmentArea(block.name, seg.name) !== area) return true
-              return seg.items.every((item) => !matchesFilter(item, snapshot.answers[item.id], filter))
+              return seg.items.every((item) => !visibleInFilter(item))
             }),
           ) && (
             <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">

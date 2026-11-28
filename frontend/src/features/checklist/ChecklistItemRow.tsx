@@ -47,6 +47,8 @@ type Props = {
   openFindings: Finding[]
   highlightChanged: boolean
   revision: number
+  /** Called when the user starts a review action, so a filtered list can keep this row on screen. */
+  onActed?: (itemId: string) => void
 }
 
 export function ChecklistItemRow({
@@ -58,6 +60,7 @@ export function ChecklistItemRow({
   openFindings,
   highlightChanged,
   revision,
+  onActed,
 }: Props) {
   const { selection, select } = useWorkspaceState()
   const reviewMutation = useReviewAnswer(siteId)
@@ -142,6 +145,7 @@ export function ChecklistItemRow({
 
   const runAction = async (cmd: Parameters<typeof reviewMutation.mutateAsync>[0]['cmd']) => {
     setActionError(null)
+    onActed?.(item.id)
     try {
       await reviewMutation.mutateAsync({ itemId: item.id, cmd })
       setEditing(false)
@@ -159,6 +163,8 @@ export function ChecklistItemRow({
 
   return (
     <div
+      data-testid="checklist-item"
+      data-item-id={item.id}
       className={cn(
         'relative rounded-xl border bg-surface p-3.5 transition-colors',
         isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-border',

@@ -226,9 +226,9 @@ function EntityInspector({ entity, snapshot }: { entity: Entity; snapshot: SiteS
                 {assertion.competing && assertion.competing.length > 0 && (
                   <div className="space-y-2 rounded-[var(--radius-input)] border border-danger/25 bg-danger/5 p-2.5">
                     <p className="text-[11px] font-semibold text-danger">Conflicting evidence</p>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="flex flex-col gap-2">
                       <div className="space-y-1.5 rounded-md border border-border bg-surface p-2">
-                        <p className="text-[11px] font-medium text-muted-foreground">Observed</p>
+                        <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Observed</p>
                         <p className="text-xs font-semibold text-foreground">{assertion.value}</p>
                         <div className="space-y-1">
                           {assertion.evidence.map((ref, idx) => (
@@ -243,7 +243,7 @@ function EntityInspector({ entity, snapshot }: { entity: Entity; snapshot: SiteS
                       </div>
                       {assertion.competing.map((comp, cIdx) => (
                         <div key={cIdx} className="space-y-1.5 rounded-md border border-warning/30 bg-surface p-2">
-                          <p className="text-[11px] font-medium text-warning">Competing claim</p>
+                          <p className="text-[11px] font-semibold tracking-wide text-warning uppercase">Competing claim</p>
                           <p className="text-xs font-semibold text-foreground">{comp.value}</p>
                           <div className="space-y-1">
                             {comp.evidence.map((ref, rIdx) => (

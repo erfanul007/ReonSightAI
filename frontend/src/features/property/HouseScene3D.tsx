@@ -584,6 +584,7 @@ function HotspotButton({
   return (
     <div
       ref={(el) => registerRef(entity.id, el)}
+      data-hotspot={entity.id}
       className="pointer-events-auto absolute top-0 left-0"
       style={{ display: 'none' }}
     >
