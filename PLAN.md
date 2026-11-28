@@ -31,6 +31,7 @@ Deadline: Sunday 2026-11-29 14:00 CET · cut checkpoints 08:00 / 11:00 · freeze
 | A1 | Codex · GPT-6.2 Sol | `feat/fe-http-adapter` | `src/api/http*`, `features/auth`, `/login`, `VITE_API_MODE` switch, Vite `/api` proxy | merged, live smoke passed |
 | F1a | Claude Sonnet 5.5 | `feat/fe-fixes-ui` | R1 fixes: workspace, inspector, tray, homeowner, 3D labels | merged |
 | F1b | Codex · GPT-6.2 Sol | `feat/fe-fixes-state` | R1 fixes: checklist, review, handover, hooks, URL state, mock run | merged |
+| L1 | Claude (lead) | `feat/frontend-v1` | live test against `feat/backend-p0` (`d6b4319`): 12 bugs fixed, served SPA verified | done |
 
 Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interface.
 
