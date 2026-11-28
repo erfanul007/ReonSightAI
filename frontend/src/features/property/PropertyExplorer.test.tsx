@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
-import { demoSnapshot } from '@/api/mock/fixture'
+import { seedSnapshot as demoSnapshot } from '@/test/seedSnapshot'
 import type { SiteSnapshot } from '@/api/types'
 import { PropertyExplorer } from './PropertyExplorer'
 

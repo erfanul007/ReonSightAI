@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
-import { demoSnapshot } from '@/api/mock/fixture'
+import { seedSnapshot as demoSnapshot } from '@/test/seedSnapshot'
 import { api } from '@/api'
 import { ChecklistView } from './ChecklistView'
 

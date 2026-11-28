@@ -1,10 +1,19 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '@/api'
+import { seedSnapshot } from '@/test/seedSnapshot'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { SiteListPage } from './SiteListPage'
 
-afterEach(() => cleanup())
+// UI tests run against the stable seed, not the live demo mock.
+beforeEach(() => {
+  vi.spyOn(api, 'listSites').mockResolvedValue([seedSnapshot.site])
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 function renderSiteList() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })

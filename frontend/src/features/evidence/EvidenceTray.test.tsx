@@ -1,11 +1,15 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { api } from '@/api'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation } from 'react-router'
-import { demoSnapshot } from '@/api/mock/fixture'
+import { seedSnapshot as demoSnapshot } from '@/test/seedSnapshot'
 import { EvidenceTray } from './EvidenceTray'
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 function LocationProbe() {
   const loc = useLocation()
@@ -39,6 +43,7 @@ describe('EvidenceTray', () => {
   })
 
   it('opens Add dialog, submits a note, and shows inline error with retry when API rejects', async () => {
+    vi.spyOn(api, 'uploadEvidence').mockRejectedValue(new Error('mockApi.uploadEvidence not implemented yet'))
     renderTray()
 
     fireEvent.click(screen.getByRole('button', { name: /Add/i }))
