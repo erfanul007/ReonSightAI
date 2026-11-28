@@ -51,3 +51,45 @@ Rejected: merging into two docs; fixing without trimming.
 ### D10 — Agent named Scope Planner
 2026-11-28. Roles: Scope Planner, Investigator, Checklist & Risk Analyst, Skeptic, Site Copilot. "Planner" alone always
 means the installer's person. Rejected: keeping "Site Planner" (ambiguous with the persona).
+
+### D11 — Video is P0 evidence
+2026-11-28. Photos and short videos (MP4/MOV/WebM, ≤ 2 min, ≤ 200 MB) are accepted wherever photos are, including
+the homeowner page. The checklist contract already allows `Video`/`All` image slots. Rejected: P1 (less demo impact);
+P2 or none (contradicts the D6 any-checklist contract). Risk: P0 scope grows; covered by D18.
+
+### D12 — Gemini reads video natively; ffmpeg extracts keyframes
+2026-11-28. One Gemini call per clip (Files API) returns timestamped observations; ffmpeg extracts a still at each
+cited timestamp (≤ 12 per clip) as derived photo evidence linked to `{video_id, t_seconds}`. Keyframes fill
+`Image` slots; clips fill `Video`/`All` slots. The Skeptic verifies against the keyframe or the clip segment.
+Rejected: native only (no stills for Image-only slots, costly verification); keyframes only (loses motion and audio).
+
+### D13 — Video narration becomes reported transcript evidence
+2026-11-28. The same Gemini video call returns speech as timestamped segments linked to the clip; spoken and visible
+claims stay separate assertions. Rejected: ignoring audio; Gradium in P0 (second provider).
+
+### D14 — Test videos generated with a video model
+2026-11-28. 20–60 s clips per test visit generated with Veo or similar; ground truth written from each generated clip
+before any run; provenance disclosed in the README. Rejected: recording real clips; photo slideshows.
+
+### D15 — Property explorer in P0 is a component list plus a schematic 3D house
+2026-11-28. Supersedes the explorer part of D1's P0 (list/2D graph). React Three Fiber + Drei house with hotspots,
+"Schematic · not to scale", unplaced components listed; the list is always available and is the WebGL fallback. The
+2D Connections graph moves to P1. Rejected: list only in P0; list + 2D graph in P0.
+
+### D16 — Confidence shown as a label, number on demand
+2026-11-28. Checklist rows show High / Medium / Low (config thresholds, default ≥ 0.8 / ≥ 0.5); the number appears in
+the evidence inspector and the export. Rejected: numbers everywhere (false precision); export only (invisible).
+
+### D17 — Homeowner demo through the real invite link in a second window
+2026-11-28. The invite link opens in a private, phone-sized browser window with its own homeowner session; no role
+switch (consistent with D3). Rejected: a tunnel to a real phone (venue Wi-Fi, outward exposure); role switch.
+
+### D18 — Time-boxed cut rule
+2026-11-28. Sunday 08:00: if V1 is not green end to end (photos + video + transcript → checklist → correction), video
+falls back to keyframes only and the 3D house to the component list. Sunday 11:00: anything not demo-ready takes its
+documented fallback. 13:00 feature freeze. Scope stays P0 on paper; the clock decides what ships.
+
+### D19 — UI_UX joins as the fifth doc
+2026-11-28. Supersedes D9's doc list. UI_UX owns the visual system, voice, screen map, signature interactions, motion
+and the demo storyboard; frontend stack and layout stay in ARCHITECTURE, UI tests in TESTING, trust rules in
+AGENT_WORKFLOWS. Event names come only from ARCHITECTURE §8 (`site.updated` dropped).

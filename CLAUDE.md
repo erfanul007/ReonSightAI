@@ -11,7 +11,8 @@ requirement once, with evidence and an alternative; the owner decides.
 2. `docs/ARCHITECTURE.md`: stack, data model, input formats, and the **gate** command (`make gate`).
 3. `docs/AGENT_WORKFLOWS.md`: pipeline stages, agent roles, trust policy, prompts, model routing.
 4. `docs/TESTING.md`: gate tests, test visits, metrics, release gates.
-5. `docs/decisions.md`: dated `### D<n> — <title>` entries, append-only; a change names the
+5. `docs/UI_UX.md`: visual system, screens, motion, demo storyboard.
+6. `docs/decisions.md`: dated `### D<n> — <title>` entries, append-only; a change names the
    entry it supersedes.
 
 ## Workflow

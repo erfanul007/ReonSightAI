@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Version | 1.1 · 28 November 2026 |
-| Companions | [PRD](PRD.md) · [AGENT_WORKFLOWS](AGENT_WORKFLOWS.md) · [TESTING](TESTING.md) · [decisions](decisions.md) |
+| Companions | [PRD](PRD.md) · [AGENT_WORKFLOWS](AGENT_WORKFLOWS.md) · [TESTING](TESTING.md) · [UI_UX](UI_UX.md) · [decisions](decisions.md) |
 
 This document owns the **system**: stack, data model, input formats, checklist engine, runs, API, security, layout
 and the gate command. Agent stages, prompts and the trust policy live in AGENT_WORKFLOWS; tests and metrics in TESTING.
@@ -45,8 +45,9 @@ AI → build speed. Prefer existing libraries; abstractions only at real boundar
 | Background work | FastAPI background task / `asyncio` task in the app process, per-site `asyncio.Lock` |
 | Auth | pwdlib (Argon2), PyJWT, HttpOnly cookie ([D3](decisions.md)) |
 | Images | Pillow (decode, limits, previews) |
+| Video | ffmpeg / ffprobe via subprocess (probe, keyframes at timestamps); Gemini Files API for upload ([D12](decisions.md)) |
 | Frontend | React, TypeScript, Vite, Tailwind, shadcn/ui, Lucide, TanStack Query, React Router |
-| Graph view | `react-force-graph` (2D in P0; 3D and React Three Fiber in P1) |
+| Property view | React Three Fiber + Drei schematic house (P0, [D15](decisions.md)); `react-force-graph` 2D Connections (P1) |
 | Tooling | uv, pnpm, Ruff, ESLint, pytest, Vitest, Playwright, Aikido scan |
 
 Install optional packages only when their feature is built. Commit lockfiles.
@@ -62,7 +63,7 @@ Cognee, vector DB, ClickHouse, LangSmith, Google ADK ([D2](decisions.md)).
 | Invitation | Hashed, expiring, single-use homeowner token bound to one site. |
 | Site | Top-level business and access boundary. |
 | Visit | Collection context: time and contributor. |
-| Evidence | Immutable source: photo, transcript, note, human input; content hash. |
+| Evidence | Immutable source: photo, video, transcript, note, human input; content hash. Keyframes and video transcripts are derived evidence linked to their clip and timestamp. |
 | Entity, relationship | Property objects and typed links, each evidence-backed. |
 | Assertion | One claim about one entity or relationship, with supporting/opposing evidence and source kind. |
 | Checklist | Template (original JSON, unchanged) instantiated for a site. |
@@ -100,7 +101,8 @@ erDiagram
 - An assertion has exactly one subject (entity or relationship). Timestamps in UTC.
 - PostgreSQL is the source of truth; NetworkX graphs and UI projections are derived.
 
-**Evidence storage:** generated storage keys, never user paths. Validate size, detected type, decode and pixel count;
+**Evidence storage:** generated storage keys, never user paths. Validate size, detected type, decode and pixel count
+(photos) or container, codec and duration via ffprobe (videos: MP4/MOV/WebM, ≤ 2 min, ≤ 200 MB, [D11](decisions.md));
 write to a staging file, hash, rename atomically, then commit metadata. Keep originals at full resolution; previews
 are separate. Served only through authenticated, site-scoped endpoints; the directory is outside the static root.
 
@@ -114,8 +116,9 @@ The dataset is in [`data/data_reonic_big_hack/`](../data/data_reonic_big_hack/) 
 | `checklist.example.en.json` | `{type: "h360Offer", blocks: [...]}` | 5 blocks, 76 items, UUID item IDs, no `conditionalAction` used. Two blocks share the name "Step 1 - Grid operator registration". |
 | `transcript-{1,2,3}.json` | `{meetingName, segments: [{timeSeconds, speaker, text}]}` | Speakers are `Speaker 1`/`Speaker 2`; no segment IDs, so the segment's array index is its ID. Role (consultant/homeowner) is inferred and marked inferred. |
 | `Hackathon Images/*.jpeg` | 48 Gemini-generated photos | Opaque names (`Gemini_Generated_Image_…`), contrary to the brief. Not linked to the transcripts. |
+| Video uploads (ours) | MP4/MOV/WebM, ≤ 2 min, ≤ 200 MB | Not in the dataset; test clips are generated ([D14](decisions.md)). Evidence locator `{video_id, t_seconds}`; keyframes stored as derived photos with `derived_from = {video_id, t_seconds}`. |
 
-Evidence IDs exposed to the model are neutral (`photo-07`, `transcript-2#14`), never filenames.
+Evidence IDs exposed to the model are neutral (`photo-07`, `video-01@42s`, `transcript-2#14`), never filenames.
 
 ## 5. Checklist engine
 
@@ -127,7 +130,7 @@ explicitly. The original JSON is stored unchanged for export.
 | `Radio` | One `partId`, or null. `required` is item-level. |
 | `Checkbox` | Set of `partId`s; each part is its own task with its own `required`. |
 | `Freetext` | Markdown string; `isSingleLine` hints at short answers. |
-| `Image` | Map `partId → [evidenceId]`, at most `maxAttachments`, matching `allowedAttachmentType`. |
+| `Image` | Map `partId → [evidenceId]`, at most `maxAttachments`, matching `allowedAttachmentType`: `Image` takes photos and keyframes; `Video` takes clips; `All` takes both; `Both` (legacy) photos and PDFs. |
 | `Signature` | Never written by AI. |
 | `Title`, `Description` | Context only. |
 | `PlannedLayout`, `Datasheets`, `ComponentList`, `CircuitPlan` | Display-only, not filled. |
@@ -206,7 +209,8 @@ Versioned REST under `/api/v1`, Pydantic response models, one error format, Open
 
 Mutating review commands carry the expected revision; stale edits get `409`. SSE events are persisted run events
 (cursor, site, run, revision, kind, small payload): `analysis.started`, `evidence.processed`, `finding.proposed`,
-`answer.published`, `clarification.required`, `analysis.completed`, `analysis.failed`. Reconnect with the last event
+`finding.reviewed`, `answer.published`, `clarification.required`, `analysis.completed`, `analysis.failed`. This list is the
+only event vocabulary; the UI choreography in [UI_UX §6](UI_UX.md#6-motion) uses exactly these. Reconnect with the last event
 ID; TanStack Query invalidates affected queries. Polling is the fallback.
 
 ## 9. Authentication, authorization, security
@@ -240,14 +244,14 @@ Aikido scan early and before submission; material findings fixed or documented.
 
 ## 10. Frontend
 
-One React app for both roles; route guards are UX, the backend decides.
+One React app for both roles; route guards are UX, the backend decides. Visual and interaction design: [UI_UX](UI_UX.md).
 
 | Feature | Notes |
 | --- | --- |
 | Site workspace | Evidence upload, live progress, open findings, readiness. |
 | Checklist | Renders any `checklist.types.ts` template; status chip + text; evidence popover; correct/accept/reject. |
-| Evidence inspector | Original photo; transcript span with speaker and time. |
-| Component explorer | Entity list (always) plus 2D force graph; selecting an entity shows its evidence and findings. |
+| Evidence inspector | Original photo; video player at the cited second; transcript span with speaker and time. |
+| Property explorer | Component list (always) plus schematic 3D house (R3F); selecting an entity shows its evidence and findings. 2D graph P1. |
 | Clarifications | Typed forms with an explicit "unknown" option (A2UI is P1). |
 | Homeowner page | Mobile-first, invitation-scoped upload and answers. |
 | Handover | Readiness, open issues, export. |
@@ -258,7 +262,7 @@ Visual views read the same entity IDs; unknown locations stay unplaced; no model
 
 | Integration | Use | Without it |
 | --- | --- | --- |
-| Gemini (P0) | All pipeline stages | No analysis; the app still starts and shows the error. |
+| Gemini (P0) | All pipeline stages, including video (Files API) | No analysis; the app still starts and shows the error. |
 | Gradium (P1) | Voice note transcription | Upload a transcript or type a note. |
 | Tavily (P1) | Equipment references by model number | External detail marked unavailable. |
 | Vonage (P1) | Approved homeowner follow-up | Copy the invite link manually. |
@@ -335,10 +339,10 @@ Compose PostgreSQL) + `pnpm lint && pnpm test && pnpm build`. It never calls a l
 | Phase | Delivers | Done when |
 | --- | --- | --- |
 | 1 Foundation | Compose Postgres, app + SPA skeleton, Gemini smoke test, checklist import | Image + structured output works with the chosen model ID. |
-| 2 Vertical slice | Ingestion, pipeline, graph, checklist answers, flags, export | Test visit 1 produces supported answers and open issues. |
+| 2 Vertical slice | Ingestion (photos, video, transcript), pipeline, graph, checklist answers, flags, export | Test visit 1 produces supported answers and open issues, including from its video. |
 | 3 Interaction | Evidence inspector, live progress, corrections, re-run | A correction and a new photo update only affected items. |
 | 4 Access | Login, invite link, homeowner page, authorization tests | Homeowner contributes; cross-site access denied. |
-| 5 Explorer | Component list + 2D graph linked to evidence | Same IDs and evidence as the checklist. |
+| 5 Explorer | Component list + schematic 3D house linked to evidence | Same IDs and evidence as the checklist; WebGL fallback works. |
 | 6 Submission | Evaluation report, security scan, README, recorded demo | P0 acceptance scenarios repeat; limits documented. |
 
-P1 features start only after phase 6 is reachable. Feature freeze Sunday 13:00.
+P1 features start only after phase 6 is reachable. Cut checkpoints Sunday 08:00 and 11:00, freeze 13:00 ([D18](decisions.md)).

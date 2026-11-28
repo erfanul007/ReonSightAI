@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Version | 1.1 · 28 November 2026 |
-| Companions | [PRD](PRD.md) · [ARCHITECTURE](ARCHITECTURE.md) · [TESTING](TESTING.md) · [decisions](decisions.md) |
+| Companions | [PRD](PRD.md) · [ARCHITECTURE](ARCHITECTURE.md) · [TESTING](TESTING.md) · [UI_UX](UI_UX.md) · [decisions](decisions.md) |
 
 This document owns the **pipeline**: stages, agent roles, contracts, the trust and publication policy, prompts and
 model routing. Storage, runs and API are in ARCHITECTURE; tests and metrics in TESTING.
@@ -28,7 +28,10 @@ flowchart TD
     P --> N[prepare_sources: cache hits, pending tasks]
     N --> V[extract_visual · Investigator, one call per photo]
     N --> T[extract_text · Investigator, per transcript chunk]
+    N --> W[extract_video · Investigator, one call per clip]
+    W --> KF[keyframes: ffmpeg at cited timestamps]
     V --> J[aggregate]
+    KF --> J
     T --> J
     J --> R[resolve_entities · Investigator]
     R --> G[validate_graph]
@@ -48,6 +51,8 @@ flowchart TD
 | `prepare_sources` | Neutral source IDs, transcript chunks (by topic/time), cached extractions, pending tasks. |
 | `extract_visual` | Visible objects, materials, readable labels, quality problems, limitations. `Send` fan-out, bounded. |
 | `extract_text` | Speaker-attributed claims, wishes, numbers, uncertainty; segment index and exact quote. |
+| `extract_video` | One Gemini call per clip (Files API): timestamped visual observations plus narration as timestamped transcript segments ([D12](decisions.md), [D13](decisions.md)). |
+| `keyframes` | Code, not a model: ffmpeg extracts a still at each cited timestamp (≤ 12 per clip) as derived photo evidence. |
 | `aggregate` | Merge results by source ID (not completion order); record failed sources as unprocessed. |
 | `resolve_entities` | Graph patch: entities, attribute and relationship assertions, ambiguous links. |
 | `validate_graph` | Types, predicates, references, same-site; invalid parts excluded. |
@@ -77,6 +82,10 @@ and fill several slots. Unreadable labels, hidden ratings and dimensions stay un
 `Speaker 1/2`; the role is inferred from content and marked inferred. Keep historical, current and planned conditions
 apart ("we had oil until 2019", "we want a wallbox").
 
+**Video.** The video prompt returns observations with `t_seconds` and the clip's narration as segments (speaker
+`Narrator`, inferred consultant). What is seen and what is said in a clip stay separate assertions (`visual_observation`
+vs `reported`). A keyframe inherits the observation that cited its timestamp and can then fill Image-only slots.
+
 **Analyst.** Works per segment, not per field. Maps assertions to exact item and part IDs. Distinguishes "no photo
 assigned" from "component absent". Raises findings the checklist does not ask for. Domain hints are triggers, not
 facts:
@@ -95,6 +104,8 @@ facts:
 **Skeptic.** Inspects the original photo or transcript span, not the extractor's summary. Checks subject, scope,
 time, negation and alternatives. For high-impact visual claims it first describes the image independently, then
 judges. A valid reference or a matching quote is not support. Rejection propagates to every dependent answer.
+Video claims are checked against the keyframe at the cited second; when no keyframe exists, against the clip segment
+(± 3 s) re-sent to the model.
 
 **Site Copilot** (P0: clarification questions; P1: chat). Reads only published state for the user's role and site.
 Explains why an item is filled, missing or disputed, with citations. Requested changes become typed contribution
@@ -115,8 +126,8 @@ Every requested item gets a disposition; a missing output is a processing error,
 | `CopilotResponse` | type, answer, citations, uncertainty, proposed action |
 | `RunState` | run/site IDs, input revision, config/prompt versions, artifact IDs, failed tasks, budgets, stage |
 
-Evidence reference: `{source_id, locator}` where locator is `whole_image`, `{segment: 14, quote: "…"}` or a validated
-image region. Quotes are checked against the source text by code.
+Evidence reference: `{source_id, locator}` where locator is `whole_image`, `{segment: 14, quote: "…"}`,
+`{t_seconds: 42}` for a video, or a validated image region. A `t_seconds` beyond the clip duration is rejected. Quotes are checked against the source text by code.
 
 ```json
 {
@@ -193,8 +204,8 @@ execution:
 ```
 
 A smoke test (image input + structured output) confirms the model ID before the first slice; the actual model and
-any fallback are recorded per run. Calls per visit ≈ one per photo + one per transcript chunk + one per segment for
-analysis and review; measured, not promised. On budget exhaustion publish only what is coherent and mark the rest
+any fallback are recorded per run. Calls per visit ≈ one per photo + one per video clip + one per transcript chunk + one per
+segment for analysis and review; measured, not promised. On budget exhaustion publish only what is coherent and mark the rest
 unprocessed. Retry transient errors with backoff; never retry auth or schema failures blindly. Use the SDK's
 structured output; disable automatic function calling.
 
@@ -213,6 +224,7 @@ short evidence-based reasons only. No evaluation answers in prompts.
 | --- | --- |
 | `planner` | Scope from checklist and stated intent; provisional classification; no answers. |
 | `vision` | What is visible; distinct objects; readable labels; quality limits; no measurements. |
+| `video` | Timestamped visible observations and narration segments, kept separate; same rules as `vision`. |
 | `transcript` | Claims with segment, speaker, time; wishes vs facts vs estimates; keep contradictions. |
 | `entity_resolution` | Link only with support; never merge by type alone. |
 | `checklist` | Exact item and part IDs; cite evidence; leave unsupported empty; flags with next action. |
@@ -231,5 +243,5 @@ backend/src/reonsight/pipeline/
   retrieval.py     context assembly over domain read services
 ```
 
-Build order: smoke test → extraction with evidence IDs → graph patch and persistence → analysis, validation,
+Build order: smoke test (image and a short video) → extraction with evidence IDs, video and keyframes → graph patch and persistence → analysis, validation,
 Skeptic, publish on test visit 1 → incremental mode and corrections → clarifications → evaluation runs.

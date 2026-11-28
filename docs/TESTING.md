@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Version | 1.1 · 28 November 2026 |
-| Companions | [PRD](PRD.md) · [ARCHITECTURE](ARCHITECTURE.md) · [AGENT_WORKFLOWS](AGENT_WORKFLOWS.md) · [decisions](decisions.md) |
+| Companions | [PRD](PRD.md) · [ARCHITECTURE](ARCHITECTURE.md) · [AGENT_WORKFLOWS](AGENT_WORKFLOWS.md) · [UI_UX](UI_UX.md) · [decisions](decisions.md) |
 
 This document owns **how we know it works**: the gate, deterministic tests, test visits, metric definitions, the
 judge and release gates. Targets come from [PRD §12](PRD.md#12-success-and-acceptance). Nothing here is a result
@@ -39,6 +39,7 @@ live"` (unit + integration on the Compose PostgreSQL, fresh schema per run), `pn
 | D03 | Conditions | `show`/`hide` × filled true/false × Radio/Checkbox/Image parts; hidden parent hides children; unknown parent → `pending`; references only backwards. Synthetic checklist, since the example has none ([D6](decisions.md)). |
 | D04 | Answer validation | Radio one part; Checkbox subset; Image ≤ `maxAttachments` and allowed type; Signature and display-only items never written; invented part ID rejected. |
 | D05 | Evidence | Hash, generated keys, decode/size/pixel limits, transcript segment index and exact quote check, cross-site reference rejected. |
+| D13 | Video | Type, duration (≤ 2 min) and size (≤ 200 MB) limits via ffprobe; keyframe extracted at the cited second and linked `derived_from`; `t_seconds` beyond duration rejected; keyframe fills an `Image` slot, clip only `Video`/`All` slots; narration segments stored as `reported`. Uses a tiny generated test clip. |
 | D06 | Graph | Valid types and predicates; same-site endpoints; evidence required; two same-type devices not merged. |
 | D07 | Publication | Every proposal gets a disposition; rejected or unreviewed never `filled`; rejection invalidates dependants. |
 | D08 | Human authority | Correction attributed and kept across re-runs; new contradicting evidence reopens review; homeowner input stays a report. |
@@ -54,18 +55,20 @@ a rejected support never improves readiness.
 
 Built from the provided data ([D7](decisions.md)). The 48 photos are labelled once in
 `evaluation/fixtures/photo_labels.json` (content, quality, matching checklist part). Three coherent visits are
-composed from them, each with a transcript adapted from the provided ones so it matches the photos.
+composed from them, each with a transcript adapted from the provided ones so it matches the photos, and one
+walkthrough clip (20–60 s) generated with a video model to match the visit ([D14](decisions.md)). Ground truth for a
+clip is written from the generated clip itself, not from its prompt.
 
 | Visit | Scenario | Must show |
 | --- | --- | --- |
-| V1 | Clear house, readable equipment, explicit wishes | Correct answers and slots; no spurious flags. |
-| V2 | High risk | Possible asbestos roof → `Other` + `needs_human` + high flag; old meter cabinet → replacement flag; readiness blocked. |
-| V3 | Conflicts and gaps | Homeowner says instantaneous heater, photo shows a tank → `conflict`; missing service connection box photo → `missing` (not "absent"); a blurry photo flagged; a correction then a new photo update only affected items. |
+| V1 | Clear house, readable equipment, explicit wishes; boiler-room clip with narration | Correct answers and slots; video keyframes fill the heating slots; no spurious flags. |
+| V2 | High risk; meter-cabinet clip | Possible asbestos roof → `Other` + `needs_human` + high flag; old meter cabinet seen in the clip → replacement flag citing the second; readiness blocked. |
+| V3 | Conflicts and gaps; clip narration contradicts a photo | Homeowner says instantaneous heater, photo shows a tank → `conflict`; missing service connection box photo → `missing` (not "absent"); a blurry photo flagged; a correction then a new photo update only affected items. |
 
 ```text
 evaluation/fixtures/
   photo_labels.json
-  V1/ inputs/{checklist.json, photos/photo-01.jpeg…, transcript.json}   # all the pipeline sees
+  V1/ inputs/{checklist.json, photos/photo-01.jpeg…, videos/video-01.mp4, transcript.json}   # all the pipeline sees
       ground_truth.json                                                 # evaluation only
       updates.json                                                      # V3: ordered corrections + expected changes
 ```
@@ -138,7 +141,8 @@ Playwright on Chromium with the scripted fake model and a seeded database; one s
 | E03 | Invite homeowner, upload requested photo (mobile viewport) | Allowed contribution only; no approve/export; other site denied. |
 | E04 | Approve handover, export | Export matches template + manifest; open issues visible; snapshot immutable. |
 | E05 | Reload during a run; provider failure | State restored; error visible; prior published data intact. |
-| E06 | Component explorer | Same IDs and evidence as the checklist. |
+| E06 | Property explorer | 3D hotspot and list show the same IDs, status and evidence as the checklist; unplaced components listed; list works with WebGL disabled. |
+| E07 | Video evidence | Upload a clip; keyframes appear; a cited answer plays the clip at its second. |
 
 Security negatives assert no side effect, not just a status code: cross-site IDs on every route, file and SSE stream;
 tampered or expired cookie and invite; path traversal and oversized uploads; secrets absent from logs, errors and
@@ -165,7 +169,7 @@ Status per gate: `pass`, `fail`, `not_run`, `incomplete`. Untested means unverif
 | G3 Safety and security | 0 critical unsupported claims; no cross-site access or unsafe request; scan findings handled | Disable the affected feature |
 | G4 AI quality | Section 5 measured on V1–V3; critical flags in V2/V3 surfaced | State the limitation; no target claim |
 | G5 Updates | 100% correction retention; only affected items change | Block the correction demo |
-| G6 Journeys | E01–E04 pass; one live demo run | Remove broken optional scope |
+| G6 Journeys | E01–E04 and E07 pass; one live demo run | Remove broken optional scope |
 | G7 Reproducibility | Fixtures versioned; report with counts and failures; README run steps | Do not show unverifiable metrics |
 
 Order on the clock: smoke test and V1 labels → D02–D09 with the slice → V1/V2 live runs → corrections, auth and
