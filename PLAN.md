@@ -22,7 +22,7 @@ Deadline: Sunday 2026-11-29 14:00 CET · cut checkpoints 08:00 / 11:00 · freeze
 | ID | Owner | Branch | Scope (owned paths) | Status |
 | --- | --- | --- | --- | --- |
 | F0 | Claude (lead) | `feat/frontend-v1` | scaffold, `src/api/types.ts`, `src/lib`, `src/components`, `src/app`, contract | done |
-| S1 | Codex · GPT-6.2 Sol | `feat/fe-mock-data` | `src/api/mock/**`, `src/api/hooks.ts` (additive) | running |
+| S1 | Codex · GPT-6.2 Sol | `feat/fe-mock-data` | `src/api/mock/**`, `src/api/hooks.ts` (additive) | merged |
 | H1 | Gemini 4 Hydrogen (finished by lead after quota stop) | `feat/fe-shell` | `features/{workspace,sites,evidence,inspector}` | merged |
 | H2 | Gemini 4 Hydrogen (finished by lead after quota stop) | `feat/fe-checklist-review` | `features/{checklist,review,handover}` | merged |
 | H3 | Gemini 4 Hydrogen (finished by lead after quota stop) | `feat/fe-property-3d` | `features/{property,homeowner}` | merged |
