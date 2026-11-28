@@ -18,7 +18,7 @@ afterEach(() => {
 
 function renderWorkspace(initialUrl = '/sites/site-demo') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
+  render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[initialUrl]}>
         <Routes>
@@ -27,6 +27,7 @@ function renderWorkspace(initialUrl = '/sites/site-demo') {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  return qc
 }
 
 describe('WorkspacePage', () => {
@@ -47,5 +48,50 @@ describe('WorkspacePage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert').textContent).toContain('not implemented')
     })
+  })
+
+  it('labels the mock replay "Demo replay", never "Live", and adds "analysing" while running', async () => {
+    const running = structuredClone(seedSnapshot)
+    running.run = { ...running.run, status: 'running', stage: 'extracting', processedSources: 2, totalSources: 6 }
+    vi.mocked(api.getSnapshot).mockResolvedValue(running)
+    renderWorkspace()
+
+    expect(await screen.findByText('Demo replay · analysing')).toBeTruthy()
+    expect(screen.queryByText(/^Live/)).toBeNull()
+  })
+
+  it('shows "Demo replay" when idle', async () => {
+    renderWorkspace()
+    expect(await screen.findByText('Demo replay')).toBeTruthy()
+  })
+
+  it('keeps the workspace mounted with an inline retry when a background refresh fails', async () => {
+    const qc = renderWorkspace()
+    await screen.findByText(/Example property/i)
+
+    vi.mocked(api.getSnapshot).mockRejectedValue(new Error('network down'))
+    await qc.invalidateQueries({ queryKey: ['snapshot', 'site-demo'] })
+
+    expect(await screen.findByText(/Couldn.t refresh/)).toBeTruthy()
+    expect(screen.queryByText('Could not load site')).toBeNull()
+    expect(screen.getByText(/Example property/i)).toBeTruthy()
+    expect(screen.getByText('3 of 24 applicable items answered · 3 actions open')).toBeTruthy()
+
+    vi.mocked(api.getSnapshot).mockResolvedValue(structuredClone(seedSnapshot))
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(screen.queryByText(/Couldn.t refresh/)).toBeNull())
+  })
+
+  it('shows the full-page error only when there is no snapshot', async () => {
+    vi.mocked(api.getSnapshot).mockRejectedValue(new Error('boom'))
+    renderWorkspace()
+    expect(await screen.findByText('Could not load site')).toBeTruthy()
+  })
+
+  it('falls back to the Property view for an unknown ?view= value', async () => {
+    renderWorkspace('/sites/site-demo?view=bogus')
+    await screen.findByText(/Example property/i)
+    expect(screen.getByRole('button', { name: 'Property' }).getAttribute('aria-current')).toBeNull()
+    expect(screen.getByRole('main')).toBeTruthy()
   })
 })

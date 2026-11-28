@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, type ComponentType } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import {
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { api } from '@/api'
 import { keys, useRunEvents, useSnapshot } from '@/api/hooks'
-import type { AreaId, RunEvent } from '@/api/types'
+import type { AreaId, RunEvent, SiteSnapshot } from '@/api/types'
 import { ChecklistView } from '@/features/checklist/ChecklistView'
 import { EvidenceTray } from '@/features/evidence/EvidenceTray'
 import { HandoverView } from '@/features/handover/HandoverView'
@@ -24,6 +24,16 @@ import { ReviewQueue } from '@/features/review/ReviewQueue'
 import { useWorkspaceState, type View } from '@/lib/selection'
 import { cn } from '@/lib/utils'
 import { AREAS, formatRunStage } from './areaMeta'
+
+// Mock mode replays recorded events: never call it "Live" (http mode is the real backend).
+const IS_MOCK = import.meta.env.VITE_API_MODE !== 'http'
+
+const CENTER_VIEWS: Record<View, ComponentType<{ snapshot: SiteSnapshot }>> = {
+  property: PropertyExplorer,
+  checklist: ChecklistView,
+  review: ReviewQueue,
+  handover: HandoverView,
+}
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'property', label: 'Property' },
@@ -56,7 +66,7 @@ function summarizeEvent(event: RunEvent): string | null {
 export function WorkspacePage() {
   const { siteId = '' } = useParams()
   const qc = useQueryClient()
-  const { data: snapshot, error, refetch } = useSnapshot(siteId)
+  const { data: snapshot, error, refetch, isRefetching } = useSnapshot(siteId)
   const { view, area, selection, setView, setArea } = useWorkspaceState()
 
   const [addEvidenceOpen, setAddEvidenceOpen] = useState(false)
@@ -96,7 +106,8 @@ export function WorkspacePage() {
     }
   }
 
-  if (error) {
+  // Full-page error only when there is nothing to show; with a cached snapshot the workspace stays mounted.
+  if (error && !snapshot) {
     return (
       <div className="flex min-h-full items-center justify-center bg-background p-6">
         <div className="max-w-md rounded-[var(--radius-card)] border border-danger/30 bg-surface p-5 text-sm">
@@ -131,12 +142,8 @@ export function WorkspacePage() {
     )
   }
 
-  const Center = {
-    property: PropertyExplorer,
-    checklist: ChecklistView,
-    review: ReviewQueue,
-    handover: HandoverView,
-  }[view]
+  // The URL is user-editable: an unknown view falls back to Property instead of crashing.
+  const Center = Object.hasOwn(CENTER_VIEWS, view) ? CENTER_VIEWS[view] : PropertyExplorer
 
   const openFindings = snapshot.findings.filter((f) => f.state === 'open')
   const openCountByArea = openFindings.reduce<Record<string, number>>((acc, f) => {
@@ -185,7 +192,7 @@ export function WorkspacePage() {
 
           <span
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-            title="Live site updates active"
+            title={IS_MOCK ? 'Recorded demo events, not a live connection' : 'Live site updates active'}
           >
             <span
               className={cn(
@@ -194,7 +201,7 @@ export function WorkspacePage() {
               )}
               aria-hidden
             />
-            {isRunning ? 'Live · analysing' : 'Live'}
+            {`${IS_MOCK ? 'Demo replay' : 'Live'}${isRunning ? ' · analysing' : ''}`}
           </span>
 
           <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -260,6 +267,21 @@ export function WorkspacePage() {
           <p className="text-muted-foreground tabular">{statusLineParts.join(' · ')}</p>
 
           <div className="flex items-center gap-2">
+            {error && (
+              <span role="alert" className="inline-flex items-center gap-1.5 font-medium text-danger">
+                <AlertCircle className="size-3.5" aria-hidden />
+                Couldn&rsquo;t refresh
+                <span aria-hidden>·</span>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  disabled={isRefetching}
+                  className="underline underline-offset-2 hover:no-underline disabled:opacity-60"
+                >
+                  Retry
+                </button>
+              </span>
+            )}
             {snapshot.run.status === 'stale' && (
               <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning">
                 New evidence not yet analysed

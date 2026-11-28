@@ -554,16 +554,22 @@ function EquipmentGeometry({ entity, selected }: { entity: Entity; selected: boo
   }
 }
 
+// Below this canvas width the "Candidate" text under a hotspot would collide with its neighbours (the canvas is
+// ~560 px at 1440×900 and ~400 px at 1280×720). The dashed ring and the aria-label still say "candidate".
+const COMPACT_CANVAS_WIDTH = 480
+
 function HotspotButton({
   entity,
   findings,
   selected,
+  compact,
   onSelect,
   registerRef,
 }: {
   entity: Entity
   findings: Finding[]
   selected: boolean
+  compact: boolean
   onSelect: (id: string) => void
   registerRef: (id: string, el: HTMLDivElement | null) => void
 }) {
@@ -622,7 +628,7 @@ function HotspotButton({
           )}
         </button>
 
-        {!entity.existing && (
+        {!entity.existing && !compact && (
           <span className="mt-1 rounded-full border border-dashed border-sky-400/70 bg-canvas/90 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-sky-200">
             Candidate
           </span>
@@ -671,6 +677,18 @@ export default function HouseScene3D({
     typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false,
   )
   const hotspotRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [compact, setCompact] = useState(false)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      setCompact(entry.contentRect.width < COMPACT_CANVAS_WIDTH)
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const onVis = () => setPageHidden(document.visibilityState === 'hidden')
@@ -697,7 +715,7 @@ export default function HouseScene3D({
   }
 
   return (
-    <div className="relative size-full">
+    <div ref={containerRef} className="relative size-full">
       <Canvas
         frameloop={pageHidden ? 'never' : 'demand'}
         dpr={[1, 2]}
@@ -739,6 +757,7 @@ export default function HouseScene3D({
             entity={entity}
             findings={findings}
             selected={selectedEntityId === entity.id}
+            compact={compact}
             onSelect={onSelectEntity}
             registerRef={registerRef}
           />

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { X, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ModalDialog } from './ModalDialog'
 
 export function PhotoLightbox({
   open,
@@ -17,29 +18,11 @@ export function PhotoLightbox({
 }) {
   const [zoomed, setZoomed] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
-
   if (!open) return null
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={alt}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/85 p-4 backdrop-blur-xs"
-      onClick={onClose}
-    >
-      <div
-        className="relative flex max-h-[90vh] max-w-4xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-canvas-muted bg-surface shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <ModalDialog onClose={onClose} aria-label={alt} className="w-[min(56rem,calc(100vw-2rem))]">
+      <div className="relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-canvas-muted bg-surface shadow-2xl">
         <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-2.5">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{alt}</p>
@@ -78,6 +61,6 @@ export function PhotoLightbox({
           />
         </div>
       </div>
-    </div>
+    </ModalDialog>
   )
 }

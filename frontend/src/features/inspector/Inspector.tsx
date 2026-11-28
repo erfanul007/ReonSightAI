@@ -8,7 +8,7 @@ import {
   Maximize2,
   MessageSquareQuote,
   MousePointerClick,
-  Play,
+  Image as ImageIcon,
   ShieldAlert,
   StickyNote,
   X,
@@ -498,6 +498,14 @@ function FindingInspector({ finding, snapshot }: { finding: Finding; snapshot: S
   )
 }
 
+/** Caption for a keyframe shown in place of a clip: exact still, or the nearest still plus the cited second. */
+function stillCaption(stillSeconds: number, citedSeconds?: number): string {
+  if (citedSeconds == null || Math.floor(citedSeconds) === Math.floor(stillSeconds)) {
+    return `Still from walkthrough at ${formatTime(stillSeconds)}`
+  }
+  return `Still at ${formatTime(stillSeconds)} · cited at ${formatTime(citedSeconds)}`
+}
+
 function EvidenceInspector({
   evidence,
   t,
@@ -646,15 +654,16 @@ function EvidenceInspector({
             <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-canvas">
               <img
                 src={nearestKeyframe.url}
-                alt={`${evidence.label} at ${formatTime(t ?? nearestKeyframe.tSeconds)}`}
+                alt={`${evidence.label}, still at ${formatTime(nearestKeyframe.tSeconds)}`}
                 className="max-h-60 w-full object-contain"
               />
               <div className="flex items-center justify-between gap-2 border-t border-canvas-muted bg-canvas px-3 py-2 text-xs text-white">
+                {/* No stream URL: this is a still, never imply a clip plays. Show the real still time and the citation apart. */}
                 <span className="inline-flex items-center gap-1.5 font-medium tabular">
-                  <Play className="size-3.5 text-discovery" aria-hidden />
-                  Seen in video at {formatTime(t ?? nearestKeyframe.tSeconds)}
+                  <ImageIcon className="size-3.5 text-discovery" aria-hidden />
+                  {stillCaption(nearestKeyframe.tSeconds, t)}
                 </span>
-                <span className="text-[11px] text-white/70">Keyframe preview</span>
+                <span className="text-[11px] text-white/70">No clip available</span>
               </div>
             </div>
           ) : (

@@ -60,4 +60,41 @@ describe('EvidenceTray', () => {
 
     expect(screen.getByRole('button', { name: /Retry/i })).toBeTruthy()
   })
+
+  it('keeps keyframes and the card action as sibling buttons so a keyframe selects its own second', () => {
+    renderTray()
+
+    const keyframeBtn = screen.getByTitle('Open video at 0:42')
+    // Nothing interactive wraps a keyframe: a keyboard Enter/Space on it can only activate that button.
+    expect(keyframeBtn.parentElement?.closest('button, [role="button"]')).toBeNull()
+    expect(document.querySelectorAll('[role="button"]').length).toBe(0)
+    for (const btn of Array.from(document.querySelectorAll('button'))) {
+      expect(btn.querySelector('button')).toBeNull()
+    }
+
+    fireEvent.click(keyframeBtn)
+    expect(screen.getByTestId('location-search').textContent).toBe('?sel=evidence%3Avideo-01%3At42')
+
+    // The card's own action selects the whole video, with no second.
+    const cardAction = screen
+      .getAllByRole('button', { name: /Walkthrough: basement and meter cabinet/ })
+      .find((b) => b.hasAttribute('aria-pressed'))!
+    fireEvent.click(cardAction)
+    expect(screen.getByTestId('location-search').textContent).toBe('?sel=evidence%3Avideo-01')
+  })
+
+  it('returns focus to the trigger when the Add dialog closes with Escape', async () => {
+    renderTray()
+
+    const trigger = screen.getByRole('button', { name: 'Add' })
+    trigger.focus()
+    fireEvent.click(trigger)
+
+    const dialog = screen.getByRole('dialog', { name: /Add site evidence/ })
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(document.activeElement).toBe(trigger)
+  })
 })

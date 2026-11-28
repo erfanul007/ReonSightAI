@@ -7,6 +7,9 @@ import type { Clarification, ClarificationControl } from '@/api/types'
 import { cn } from '@/lib/utils'
 import { DEV_FALLBACK_INVITATION } from './devFallback'
 
+// Mock mode keeps its store in this browser profile; a private window cannot reach it (D17 applies to http mode).
+const IS_MOCK = import.meta.env.VITE_API_MODE !== 'http'
+
 function isNotImplementedError(error: unknown): boolean {
   return error instanceof Error && /not implemented/i.test(error.message)
 }
@@ -218,6 +221,7 @@ export function HomeownerPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [completed, setCompleted] = useState(false)
+  const [simulated, setSimulated] = useState(false)
   const [submittedIds, setSubmittedIds] = useState<Set<string>>(() => new Set())
 
   const requests: Clarification[] = useMemo(() => data?.requests ?? [], [data])
@@ -247,11 +251,14 @@ export function HomeownerPage() {
     try {
       await api.submitInvitation(token, currentRequest.id, payload)
     } catch (err) {
-      if (!isNotImplementedError(err)) {
+      // Only the labelled dev fallback (invitation endpoint missing at load) may pretend the send worked.
+      // Any other rejection is an error: keep the input and offer Retry.
+      if (!(usingDevFallback && isNotImplementedError(err))) {
         setSubmitError(err instanceof Error ? err.message : 'Could not send your response. Please try again.')
         setSubmitting(false)
         return
       }
+      setSimulated(true)
     }
 
     const nextSubmitted = new Set(submittedIds)
@@ -335,9 +342,15 @@ export function HomeownerPage() {
               <h2 className="mt-3 text-lg font-semibold text-foreground">
                 Submitted, thank you. The installer will check it.
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Your response has been sent to {data.askedBy}. Nothing is confirmed until the installer reviews it.
-              </p>
+              {simulated ? (
+                <p className="mt-2 text-sm text-warning">
+                  Preview only: nothing was sent, because the invitation endpoint is not available yet.
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Your response has been sent to {data.askedBy}. Nothing is confirmed until the installer reviews it.
+                </p>
+              )}
             </div>
           )}
 
@@ -409,11 +422,28 @@ export function HomeownerPage() {
               </section>
 
               {submitError && (
-                <p role="alert" className="rounded-xl border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs text-danger">
-                  {submitError}
-                </p>
+                <div
+                  role="alert"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs text-danger"
+                >
+                  <span>Not sent: {submitError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleSubmit()}
+                    disabled={submitting}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-danger/30 bg-surface px-3 font-medium text-danger disabled:opacity-60"
+                  >
+                    <RefreshCw className="size-3.5" aria-hidden />
+                    Retry
+                  </button>
+                </div>
               )}
             </div>
+          )}
+          {IS_MOCK && (
+            <p className="pt-2 text-center text-[11px] text-muted-foreground">
+              Demo replay · open this link in a normal window of the same browser
+            </p>
           )}
         </main>
 

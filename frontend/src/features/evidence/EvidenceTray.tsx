@@ -150,32 +150,29 @@ export function EvidenceTray({
                           return (
                             <div
                               key={ev.id}
-                              onClick={() => select({ kind: 'evidence', id: ev.id })}
-                              role="button"
-                              tabIndex={0}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault()
-                                  select({ kind: 'evidence', id: ev.id })
-                                }
-                              }}
                               className={cn(
-                                'flex shrink-0 cursor-pointer flex-col gap-1.5 rounded-[var(--radius-input)] border bg-surface p-2 transition-colors duration-150',
+                                'flex shrink-0 flex-col gap-1.5 rounded-[var(--radius-input)] border bg-surface p-2 transition-colors duration-150',
                                 isSelected
                                   ? 'border-primary ring-2 ring-primary/25'
                                   : 'border-border hover:border-primary/40',
                                 ev.kind === 'video' ? 'w-52' : 'w-36',
                               )}
                             >
+                              {/* Sibling buttons, never nested: the card action and each keyframe are separate controls. */}
                               <div className="flex items-start gap-2">
                                 <EvidenceThumb
                                   evidence={ev}
                                   size="sm"
                                   onClick={() => select({ kind: 'evidence', id: ev.id })}
                                 />
-                                <div className="min-w-0 flex-1">
-                                  <p className="line-clamp-2 text-xs font-medium text-foreground">{ev.label}</p>
-                                  <div className="mt-1 flex flex-wrap items-center gap-1">
+                                <button
+                                  type="button"
+                                  aria-pressed={isSelected && selection?.kind === 'evidence' && selection.t == null}
+                                  onClick={() => select({ kind: 'evidence', id: ev.id })}
+                                  className="min-w-0 flex-1 cursor-pointer rounded text-left focus-visible:outline-2 focus-visible:outline-primary"
+                                >
+                                  <span className="line-clamp-2 block text-xs font-medium text-foreground">{ev.label}</span>
+                                  <span className="mt-1 flex flex-wrap items-center gap-1">
                                     <ProcessingBadge processing={ev.processing} />
                                     {ev.contributor === 'homeowner' && (
                                       <span className="inline-flex items-center gap-0.5 rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
@@ -188,8 +185,8 @@ export function EvidenceTray({
                                         {ev.segments.length} segments
                                       </span>
                                     )}
-                                  </div>
-                                </div>
+                                  </span>
+                                </button>
                               </div>
 
                               {ev.kind === 'video' && ev.keyframes && ev.keyframes.length > 0 && (
@@ -201,10 +198,7 @@ export function EvidenceTray({
                                     <button
                                       key={`${kf.evidenceId}-${kf.tSeconds}`}
                                       type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        select({ kind: 'evidence', id: ev.id, t: kf.tSeconds })
-                                      }}
+                                      onClick={() => select({ kind: 'evidence', id: ev.id, t: kf.tSeconds })}
                                       title={`Open video at ${formatTime(kf.tSeconds)}`}
                                       className={cn(
                                         'group relative h-8 w-12 shrink-0 overflow-hidden rounded border transition-colors',
