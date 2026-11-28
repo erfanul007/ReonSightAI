@@ -1,0 +1,457 @@
+[
+ {
+  "itemId": "6c27d96c-a094-4a04-a792-66b929c22029",
+  "partIds": [
+   "9004bed8-4ef4-4be8-923c-41f18601075c"
+  ],
+  "confidence": 0.8,
+  "why": "10.8 kWp planned; customer: 'ten, eleven is plenty'",
+  "segments": [
+   222,
+   225
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+  "partIds": [
+   "5658cef7-0066-4811-9465-6be36adc046a"
+  ],
+  "confidence": 0.75,
+  "why": "agrees to the included energy manager",
+  "segments": [
+   236,
+   237
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "9e6950c6-70b7-4121-acb7-f4a348826585",
+  "partIds": [
+   "74500378-6d1d-4d7c-bfe3-ca2e3b15da79"
+  ],
+  "confidence": 0.85,
+  "why": "'beginning of next year, four, five, six months'",
+  "segments": [
+   294
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+  "partIds": [
+   "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+  ],
+  "confidence": 0.8,
+  "why": "bought and live in the house",
+  "segments": [
+   81,
+   145
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+  "partIds": [
+   "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67"
+  ],
+  "confidence": 0.85,
+  "why": "1.5 m between wall and hedge, paving on the other side",
+  "segments": [
+   189,
+   192
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+  "partIds": [
+   "1b6d6905-c58b-4505-88e7-330c4eeaa753"
+  ],
+  "confidence": 0.4,
+  "why": "homeowner guesses beaver tails",
+  "segments": [
+   211
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+  "partIds": [
+   "60547455-9b00-432e-81f4-38548958e783"
+  ],
+  "confidence": 0.9,
+  "why": "consultant corrects: concrete Frankfurt pan tiles",
+  "segments": [
+   212
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+  "partIds": [
+   "b174a574-ffc1-40ec-9b8d-82e9fa590dd1"
+  ],
+  "confidence": 0.9,
+  "why": "'this whole cabinet has to go'",
+  "segments": [
+   156
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "3a610b58-00e9-4a9f-8250-dfde30075803",
+  "text": "Battery about 10 kWh with backup power (important to customer). Energy manager yes, no dynamic stock-exchange tariff. No wallbox for now. Gas stays for the cooker.",
+  "confidence": 0.8,
+  "why": "wishes stated during the visit",
+  "segments": [
+   234,
+   235,
+   237,
+   241,
+   124
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "c492d8da-7a50-4054-b0ee-6a3420847abf",
+  "text": "Detached, built 1958/59, about 250 m\u00b2 over 3 floors plus unheated basement. Walls not insulated; roof insulated on top of rafters (14-16 cm); basement ceiling insulated. Former three-family house.",
+  "confidence": 0.8,
+  "why": "building questions",
+  "segments": [
+   61,
+   63,
+   67,
+   79,
+   81,
+   83,
+   143
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+  "text": "28\u00b0 (drone measurement)",
+  "confidence": 0.9,
+  "why": "drone says twenty-eight degrees",
+  "segments": [
+   210
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+  "partIds": [
+   "9bf40ee2-5231-49c2-af35-8b44eccbd5eb",
+   "827fc899-04bc-45eb-856c-1256b88c168c"
+  ],
+  "confidence": 0.85,
+  "why": "160 l tank on the boiler; electric instantaneous heater in the attic shower",
+  "segments": [
+   114,
+   116
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+  "partIds": [
+   "7c454444-86a4-4995-8aac-2abdaa94133a"
+  ],
+  "confidence": 0.7,
+  "why": "nothing on this roof yet",
+  "segments": [
+   229
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "aeea755f-d220-41f8-9175-f22d35fbc349",
+  "text": "160 l tank heated by the gas boiler serves ground and first floor; runs out with guests. Attic shower has its own electric instantaneous heater. Plan: hybrid tank.",
+  "confidence": 0.85,
+  "why": "hot water discussion",
+  "segments": [
+   114,
+   116,
+   120,
+   121
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "4de79312-09c1-4786-af04-56ff91d32a12",
+  "text": "Door at the bottom of the stairs: 72 cm wide, 192 cm high. Stairs 85 cm wide. Boiler room ceiling 202 cm.",
+  "confidence": 0.9,
+  "why": "measured on site",
+  "segments": [
+   99,
+   100,
+   103
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "f2efc498-c270-4a19-8943-9f390c5c98c6",
+  "text": "Ceiling only 2.02 m: a standard buffer tank needs about 2.10 m, so a special low tank is needed (+\u20ac715). Gas connection stays for the cooker.",
+  "confidence": 0.85,
+  "why": "consultant notes",
+  "segments": [
+   103,
+   105,
+   107,
+   125
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "a2aa5384-bca5-49f5-8528-3055955fa440",
+  "partIds": [
+   "0fd29168-7a9e-402f-ad51-bdda3d772d14"
+  ],
+  "confidence": 0.85,
+  "why": "paced: about fourteen metres",
+  "segments": [
+   180
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+  "text": "Unit on a small foundation in the garden (where the rhubarb is), level ground, about 7 m of pipe to the core hole.",
+  "confidence": 0.8,
+  "why": "outdoor discussion",
+  "segments": [
+   172,
+   174,
+   133,
+   183
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "04111cdb-40ae-4417-a193-33ded8e28e7d",
+  "text": "17 March 1966 (contract holder)",
+  "confidence": 0.85,
+  "why": "electricity contract is in her name",
+  "segments": [
+   314,
+   316,
+   317
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+  "partIds": [
+   "38985898-169d-44b2-8b58-20e571e8765e"
+  ],
+  "confidence": 0.9,
+  "why": "customer picks module one",
+  "segments": [
+   166
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "02312763-1094-45f4-89a8-7df62a843f2e",
+  "text": "1ESY1161204937",
+  "confidence": 0.9,
+  "why": "read out by the consultant",
+  "segments": [
+   151
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "28e68255-1c6f-4cec-93a1-f13444060f26",
+  "text": "Hallway, under the basement stairs",
+  "confidence": 0.9,
+  "why": "where's your meter cabinet?",
+  "segments": [
+   136
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "6e3005da-1499-4a57-91de-79d6f15719b5",
+  "text": "17 March 1966 (contract holder)",
+  "confidence": 0.85,
+  "why": "electricity contract is in her name",
+  "segments": [
+   314,
+   316,
+   317
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "493519fa-c6eb-463f-bc3b-1585317f8716",
+  "partIds": [
+   "9e12a18f-4a87-439c-832d-68523f0de05f"
+  ],
+  "confidence": 0.9,
+  "why": "customer picks module one",
+  "segments": [
+   166
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+  "text": "1ESY1161204937",
+  "confidence": 0.9,
+  "why": "read out by the consultant",
+  "segments": [
+   151
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+  "text": "Hallway, under the basement stairs",
+  "confidence": 0.9,
+  "why": "where's your meter cabinet?",
+  "segments": [
+   136
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "0c08e347-ba0f-481b-875a-622e45450818",
+  "partIds": [
+   "92e943e4-8bda-4f45-8e41-292590318975"
+  ],
+  "confidence": 0.85,
+  "why": "nothing on this roof, no balcony module",
+  "segments": [
+   228,
+   229
+  ],
+  "role": "homeowner"
+ },
+ {
+  "itemId": "4e92c68d-178d-421d-bfe0-e730784e6feb",
+  "text": "1ESY1161204937 (main) and 1EMH0015882306 (attic)",
+  "confidence": 0.9,
+  "why": "both numbers read out",
+  "segments": [
+   151,
+   155
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+  "partIds": [
+   "a26318e2-382e-40e9-a795-680e89ef7f04"
+  ],
+  "confidence": 0.85,
+  "why": "former three-family house, now one household",
+  "segments": [
+   144,
+   145
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+  "partIds": [
+   "b80281f3-482d-4baa-8ea5-0c14f78bcadc"
+  ],
+  "confidence": 0.9,
+  "why": "two active meters, merge into one",
+  "segments": [
+   150
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+  "partIds": [
+   "79565e30-ddba-4d23-8c30-919750cdd168"
+  ],
+  "confidence": 0.8,
+  "why": "grid operator swaps for a two-way meter",
+  "segments": [
+   158
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+  "partIds": [
+   "5770760e-0531-43c7-93b8-356842e7e52e"
+  ],
+  "confidence": 0.85,
+  "why": "no separate meter for the heat pump",
+  "segments": [
+   166,
+   167
+  ],
+  "role": "consultant"
+ },
+ {
+  "itemId": "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+  "segments": [
+   154
+  ],
+  "role": "consultant",
+  "confidence": 0.8,
+  "why": "nothing fed in yet, so no 2.8.0 reading",
+  "notApplicable": true
+ },
+ {
+  "itemId": "f730f804-c238-4e42-aa2e-a58745297225",
+  "segments": [
+   228,
+   229
+  ],
+  "role": "consultant",
+  "confidence": 0.8,
+  "why": "no existing PV system",
+  "notApplicable": true
+ },
+ {
+  "itemId": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+  "segments": [
+   229
+  ],
+  "role": "consultant",
+  "confidence": 0.8,
+  "why": "no solar thermal system",
+  "notApplicable": true
+ },
+ {
+  "itemId": "c53e0089-f574-4d16-87e6-12e4046ac946",
+  "segments": [
+   318
+  ],
+  "role": "consultant",
+  "confidence": 0.8,
+  "why": "sent with the offer, comes back signed",
+  "pending": true
+ },
+ {
+  "itemId": "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+  "segments": [
+   318
+  ],
+  "role": "consultant",
+  "confidence": 0.8,
+  "why": "sent with the offer, comes back signed",
+  "pending": true
+ },
+ {
+  "itemId": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+  "partIds": [
+   "8955ab23-434a-4b0c-a7dd-402f6f300529"
+  ],
+  "confidence": 0.4,
+  "why": "says he is getting more offers; only the brother has an offer so far",
+  "segments": [
+   268,
+   290
+  ],
+  "role": "homeowner"
+ }
+]

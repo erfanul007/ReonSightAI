@@ -1,0 +1,27 @@
+{
+  "id": "becker",
+  "title": "Becker family, detached house (1959)",
+  "address": "Fictional demo visit",
+  "transcript": "transcript-1.json",
+  "checklist": "checklist.example.en.json",
+  "claimsFixture": "claims.transcript-1.json",
+  "note": "Synthetic visit: Reonic's photos and transcripts are not linked, so we paired transcript-1 with matching photos and gave each photo a capture time (seconds into the visit), as EXIF would on a real phone.",
+  "photos": [
+    { "id": "p05", "t": 482 },
+    { "id": "p45", "t": 540 },
+    { "id": "p13", "t": 622 },
+    { "id": "p41", "t": 645 },
+    { "id": "p17", "t": 694 },
+    { "id": "p22", "t": 703 },
+    { "id": "p09", "t": 765 },
+    { "id": "p16", "t": 892 },
+    { "id": "p35", "t": 921 },
+    { "id": "p33", "t": 995 },
+    { "id": "p31", "t": 1009 },
+    { "id": "p19", "t": 1100 },
+    { "id": "p08", "t": 1150 },
+    { "id": "p27", "t": 1151 },
+    { "id": "p23", "t": 1154 },
+    { "id": "p44", "t": 1243 }
+  ]
+}

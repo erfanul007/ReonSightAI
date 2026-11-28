@@ -1,0 +1,148 @@
+{
+  "at": "2026-11-28T17:00:42.362Z",
+  "mode": "replay",
+  "pass": 22,
+  "total": 22,
+  "ms": 3229,
+  "results": [
+    {
+      "group": "Baseline",
+      "name": "Finds the meter cabinet storm",
+      "why": "Old cabinet on a wooden board, quoted €3,500 at 13:24",
+      "pass": true
+    },
+    {
+      "group": "Baseline",
+      "name": "Finds the asbestos risk nobody mentioned",
+      "why": "Only the photo shows it",
+      "pass": true
+    },
+    {
+      "group": "Baseline",
+      "name": "Catches the broken photo promise at 13:40",
+      "why": "Consultant said they would photograph the main fuse",
+      "pass": true
+    },
+    {
+      "group": "Baseline",
+      "name": "Spots the meter reading conflict",
+      "why": "Photo 48312.7 kWh vs spoken 37906 kWh",
+      "pass": true
+    },
+    {
+      "group": "Baseline",
+      "name": "Not ready to plan as recorded",
+      "why": "Blockers exist",
+      "pass": true
+    },
+    {
+      "group": "Remove evidence",
+      "name": "No asbestos photo, no asbestos flag",
+      "why": "Flags are tied to evidence, not invented",
+      "pass": true
+    },
+    {
+      "group": "Remove evidence",
+      "name": "No meter photo, no reading conflict",
+      "why": "Nothing to compare against",
+      "pass": true
+    },
+    {
+      "group": "Remove evidence",
+      "name": "No meter photo, the slot turns missing",
+      "why": "No evidence, no answer",
+      "pass": true
+    },
+    {
+      "group": "Remove evidence",
+      "name": "Drop the bad photos, the quality flag clears",
+      "why": "Quality gate only counts what was taken",
+      "pass": true
+    },
+    {
+      "group": "Add evidence",
+      "name": "Homeowner's fuse photo clears the fuse cloud",
+      "why": "Late fulfilment of the 13:40 promise",
+      "pass": true
+    },
+    {
+      "group": "Add evidence",
+      "name": "…and marks the promise as sent later",
+      "why": "Ledger records who kept it",
+      "pass": true
+    },
+    {
+      "group": "Add evidence",
+      "name": "A too-dark extra photo is rejected, not used",
+      "why": "Quality gate before vision",
+      "pass": true
+    },
+    {
+      "group": "Planner edits",
+      "name": "Acknowledged storm stops blocking",
+      "why": "Planner owns the decision",
+      "pass": true
+    },
+    {
+      "group": "Planner edits",
+      "name": "A planner answer beats every source",
+      "why": "Authority: planner > photo ≈ consultant > homeowner",
+      "pass": true
+    },
+    {
+      "group": "Planner edits",
+      "name": "The full demo path reaches Ready to plan",
+      "why": "Ack asbestos, fuse photo, resolve conflict, fill meter cabinet number",
+      "pass": true
+    },
+    {
+      "group": "Invariants",
+      "name": "Every filled answer cites evidence",
+      "why": "No evidence, no answer",
+      "pass": true,
+      "detail": "42/42"
+    },
+    {
+      "group": "Invariants",
+      "name": "Signatures are never filled by the copilot",
+      "why": "A person signs",
+      "pass": true,
+      "detail": "7 signature items"
+    },
+    {
+      "group": "Invariants",
+      "name": "Every quote is verbatim from the transcript",
+      "why": "No paraphrased evidence",
+      "pass": true,
+      "detail": "76/76"
+    },
+    {
+      "group": "Stages vs labels",
+      "name": "Quality gate on all 48 photos",
+      "why": "Hand-labelled unusable photos",
+      "pass": true,
+      "detail": "3 caught, 0 false alarms, 0 missed"
+    },
+    {
+      "group": "Stages vs labels",
+      "name": "transcript-1: one consultant found",
+      "why": "13 photo promises, 3 spoken numbers",
+      "pass": true,
+      "detail": "Speaker 1"
+    },
+    {
+      "group": "Stages vs labels",
+      "name": "transcript-2: one consultant found",
+      "why": "14 photo promises, 2 spoken numbers",
+      "pass": true,
+      "detail": "Speaker 1"
+    },
+    {
+      "group": "Stages vs labels",
+      "name": "transcript-3: one consultant found",
+      "why": "9 photo promises, 1 spoken numbers",
+      "pass": true,
+      "detail": "Speaker 1"
+    }
+  ]
+}
