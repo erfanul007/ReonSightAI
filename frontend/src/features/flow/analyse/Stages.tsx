@@ -1,5 +1,5 @@
 import { Check, Loader2 } from 'lucide-react'
-import type { Run, RunStage } from '@/api/types'
+import type { Evidence, Run, RunStage } from '@/api/types'
 import { cn } from '@/lib/utils'
 
 const STAGES: { id: RunStage; label: string }[] = [
@@ -11,8 +11,22 @@ const STAGES: { id: RunStage; label: string }[] = [
   { id: 'publishing', label: 'Filling in the checklist' },
 ]
 
-/** The real stages of the run, driven only by `run.stage`. */
-export function Stages({ run }: { run: Run }) {
+/** Show live stages when the API reports one; otherwise report progress from the evidence. */
+export function Stages({ run, evidence }: { run: Run; evidence: Evidence[] }) {
+  if (run.stage === null && run.status === 'running') {
+    const sources = evidence.filter((source) => !source.derivedFrom)
+    const processed = sources.filter((source) => source.processing === 'processed').length
+    return (
+      <div role="status">
+        <p className="flex items-center gap-3 text-[15px] font-medium">
+          <Loader2 aria-hidden className="size-4 animate-spin text-primary motion-reduce:animate-none" />
+          Analysing…
+        </p>
+        <p className="mt-5 text-sm text-muted-foreground tabular">{processed} of {sources.length} sources read</p>
+      </div>
+    )
+  }
+
   const current = STAGES.findIndex((stage) => stage.id === run.stage)
   return (
     <div>

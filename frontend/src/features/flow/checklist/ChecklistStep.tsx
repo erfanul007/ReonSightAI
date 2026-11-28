@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { keys, useReviewAnswer } from '@/api/hooks'
-import type { AnswerValue, ItemAnswer, SiteSnapshot } from '@/api/types'
+import type { AnswerValue, Evidence, EvidenceRef, ItemAnswer, SiteSnapshot, SourceKind } from '@/api/types'
 import { Button } from '@/components/Button'
 import { cn } from '@/lib/utils'
 import {
@@ -16,6 +16,7 @@ import {
 } from './checklistHelpers'
 import { FlowLayout } from '../FlowLayout'
 import { FooterLink } from '../FooterLink'
+import { EvidenceDrawer, useEvidenceDrawer } from '../evidence-drawer'
 import { stepPath } from '../steps'
 import { ChecklistEditor } from './ChecklistEditor'
 import { ChecklistValue } from './ChecklistValue'
@@ -28,6 +29,24 @@ const statusLabels = {
   missing: 'Missing',
   needs_human: 'Needs review',
 } as const
+
+const sourceLabels: Record<SourceKind, string> = {
+  seen: 'Seen',
+  said: 'Reported',
+  inferred: 'Inferred',
+  external: 'External source',
+  confirmed: 'Confirmed by a professional',
+}
+
+function sourceLabel(ref: EvidenceRef, source: Evidence | undefined) {
+  if (ref.sourceKind === 'said') {
+    const speaker = source?.segments?.find((segment) => segment.index === ref.segmentIndex)
+    if (speaker?.role === 'homeowner' || (source?.kind === 'note' && source.contributor === 'homeowner')) {
+      return 'Said by homeowner'
+    }
+  }
+  return sourceLabels[ref.sourceKind]
+}
 
 function answerStatus(answer: ItemAnswer | undefined) {
   if (answer?.review === 'reopened') return 'Reopened'
@@ -43,6 +62,7 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const review = useReviewAnswer(site.id)
+  const drawer = useEvidenceDrawer()
   const [editor, setEditor] = useState<{ itemId: string; revision: number } | null>(null)
   const [staleRevision, setStaleRevision] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -55,6 +75,7 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
   }, [savedItem])
 
   const evidenceById = new Map(evidence.map((entry) => [entry.id, entry]))
+  const missingRequired = new Set(readiness.missingRequired)
   const itemsById = buildItemLookup(checklist)
   const blocks = checklist.blocks.map((block) => ({
     name: checklist.blocks.filter((entry) => entry.name === block.name).length > 1 && block.segments.length === 1
@@ -64,7 +85,8 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
       const visibility = getItemVisibility(item, segment, block, answers)
       const answer = answers[item.id]
       const answerable = isAnswerableItem(item)
-      const needsYou = answerable && visibility.applicability === 'shown' && needsAttention(answer)
+      const needsYou = answerable && visibility.applicability === 'shown'
+        && (missingRequired.has(item.id) || needsAttention(answer))
       return { item, answer, answerable, needsYou, ...visibility }
     })),
   }))
@@ -133,7 +155,7 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
           <ul className="mt-2 divide-y divide-border border-y border-border">
             {listedRows.map(({ item, answer, applicability }) => {
               const editing = editor?.itemId === item.id
-              const status = answerStatus(answer)
+              const status = answerStatus(answer) ?? (!answer && missingRequired.has(item.id) ? 'Missing' : undefined)
               const title = cleanTemplateText(item.title)
               const context = repeatedTitles.has(item.title) && itemsById.get(item.id)?.segmentName
               return (
@@ -254,11 +276,9 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
                     {otherRows.map(({ item, answer, applicability, dependsOn }) => {
                       const pending = applicability === 'pending'
                       const question = dependsOn && itemsById.get(dependsOn)?.item.title
-                      const sources = new Set(answer?.evidence.map(({ evidenceId }) => evidenceId)).size
                       const meta = [
                         !pending && answerStatus(answer),
-                        !pending && `${sources} ${sources === 1 ? 'source' : 'sources'}`,
-                        !pending && answer?.review === 'corrected' && 'Corrected by you',
+                        !pending && answer?.review === 'corrected' && 'Corrected by a professional',
                       ].filter(Boolean).join(' · ')
                       return (
                         <li key={item.id} className="space-y-0.5 py-2.5">
@@ -274,6 +294,25 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
                             )}
                           </p>
                           {item.type !== 'Signature' && meta && <p className="text-xs text-muted-foreground">{meta}</p>}
+                          {!pending && item.type !== 'Signature' && answer && answer.evidence.length > 0 && (
+                            <ul aria-label="Sources" className="space-y-1 text-xs text-muted-foreground">
+                              {answer.evidence.map((ref, index) => {
+                                const source = evidenceById.get(ref.evidenceId)
+                                return (
+                                  <li key={index}>
+                                    {sourceLabel(ref, source)}{' · '}
+                                    <button
+                                      type="button"
+                                      className="text-left text-primary underline-offset-4 hover:underline focus-visible:underline"
+                                      onClick={() => drawer.open({ id: ref.evidenceId, t: ref.tSeconds, seg: ref.segmentIndex })}
+                                    >
+                                      {ref.quote ? `“${ref.quote}”` : source?.label ?? ref.evidenceId}
+                                    </button>
+                                  </li>
+                                )
+                              })}
+                            </ul>
+                          )}
                         </li>
                       )
                     })}
@@ -284,6 +323,7 @@ function SiteChecklist({ snapshot }: { snapshot: SiteSnapshot }) {
           })}
         </div>
       </section>
+      <EvidenceDrawer snapshot={snapshot} />
     </FlowLayout>
   )
 }

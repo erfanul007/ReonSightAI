@@ -185,6 +185,9 @@ test.describe('guided flow in demo replay (one browser context, steps build on e
   test('5 · handover: a not-ready sentence, two lines back to the fixes, Export draft downloads JSON', async () => {
     await page.getByRole('button', { name: 'Continue to handover →' }).click()
     await expect(page).toHaveURL(/\/sites\/site-demo\/handover/)
+    const heading = page.getByRole('heading', { level: 1, name: 'Hand over for planning' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveCSS('outline-style', 'none')
     await expect(page.getByText(/^Not ready: /)).toBeVisible()
     await expect(page.getByText(/findings? still blocks? planning/)).toBeVisible()
     await expect(page.getByText(/required checklist items? (is|are) missing/)).toBeVisible()
@@ -197,7 +200,8 @@ test.describe('guided flow in demo replay (one browser context, steps build on e
     await page.getByRole('button', { name: 'Export draft' }).click()
     const download = await downloadPromise
     const json = JSON.parse(await readFile((await download.path())!, 'utf8')) as Record<string, unknown>
-    expect(json.draft === true || ('answers' in json && 'readiness' in json), 'draft export').toBe(true)
+    expect(json).toMatchObject({ draft: true, approved: false, revision: expect.any(Number) })
+    expect(download.suggestedFilename()).toBe(`site-demo-rev-${json.revision}-handover-draft.json`)
     console.log(`[e2e] export ${download.suggestedFilename()} keys: ${Object.keys(json).join(', ')}`)
   })
 
@@ -225,7 +229,7 @@ test.describe('guided flow in demo replay (one browser context, steps build on e
 
     // The mock finds nothing in a single new photo, so the summary offers the checklist instead of Review.
     await expect(page.getByRole('button', { name: 'Go to checklist →' })).toBeEnabled({ timeout: 30_000 })
-    await expect(page.getByText(/^Found /)).toBeVisible()
+    await expect(page.getByText(/^Found .*No findings to review\. \d+ required checklist items still need answers\./)).toBeVisible()
     await expectOnePrimary(page, 'analyse summary')
     await shot(page, '06-analyse-done')
 

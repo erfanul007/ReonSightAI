@@ -223,17 +223,10 @@ export const httpApi: Api = {
 
   async exportHandover(siteId) {
     const path = sitePath(siteId) + '/handovers'
-    const handovers = await getJson<Wire.Handover[]>(path)
-    let handover = handovers.reduce<Wire.Handover | undefined>(
-      (latest, candidate) => !latest || candidate.revision >= latest.revision ? candidate : latest, undefined,
-    )
-    if (!handover) {
-      const snapshot = await readSnapshot(siteId)
-      // shortcut: the backend exports approved handovers only; an unapproved visit is exported client-side as a
-      // clearly marked draft (PRD §6). Upgrade when the backend offers a draft export.
-      if (!snapshot.readiness.ready) return draftExport(snapshot)
-      handover = await postJson<Wire.Handover>(path, { expected_revision: snapshot.revision })
-    }
+    const [snapshot, handovers] = await Promise.all([readSnapshot(siteId), getJson<Wire.Handover[]>(path)])
+    // The API lists approvals oldest first, with the immutable revision each one captured.
+    const handover = handovers.filter((candidate) => candidate.revision === snapshot.revision).at(-1)
+    if (!handover) return draftExport(snapshot)
     return (await request(path + '/' + encodeURIComponent(handover.id) + '/export')).blob()
   },
 

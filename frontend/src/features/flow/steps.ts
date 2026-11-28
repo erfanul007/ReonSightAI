@@ -22,9 +22,10 @@ export const openFindings = (snapshot: SiteSnapshot) => snapshot.findings.filter
 
 /** Where `/sites/:siteId` lands: the first step that still needs the user. */
 export function defaultStep(snapshot: SiteSnapshot): StepId {
-  if (snapshot.run.status === 'running') return 'analyse'
+  const { status } = snapshot.run
+  if (status === 'running' || status === 'failed' || status === 'stale') return 'analyse'
   if (snapshot.evidence.length === 0) return 'collect'
-  if (snapshot.run.status === 'idle') return 'collect'
+  if (status === 'idle') return 'collect'
   if (openFindings(snapshot).length > 0) return 'review'
   return 'checklist'
 }

@@ -327,6 +327,7 @@ describe('mock API', () => {
     const exported = JSON.parse(await exportBlob.text())
     expect(exportBlob.type).toBe('application/json')
     expect(exported).toMatchObject({
+      draft: true, approved: false,
       checklist: rejected.checklist, revision: rejected.revision, readiness: rejected.readiness, exportedAt: expect.any(String),
     })
     expect(exported.evidence).toHaveLength(rejected.evidence.length)

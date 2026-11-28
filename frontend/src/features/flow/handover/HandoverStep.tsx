@@ -17,7 +17,7 @@ export function HandoverStep({ snapshot }: { snapshot: SiteSnapshot }) {
 }
 
 function SiteHandover({ snapshot }: { snapshot: SiteSnapshot }) {
-  const { site, readiness, revision } = snapshot
+  const { site, readiness } = snapshot
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
   const itemsById = buildItemLookup(snapshot.checklist)
@@ -43,10 +43,13 @@ function SiteHandover({ snapshot }: { snapshot: SiteSnapshot }) {
     setExportError(false)
     try {
       const blob = await api.exportHandover(site.id)
+      const payload = JSON.parse(await blob.text()) as { draft?: boolean; revision?: number; manifest?: { revision: number } }
+      const revision = payload.revision ?? payload.manifest?.revision
+      if (typeof revision !== 'number') throw new Error('The export did not include a revision.')
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = `${site.id}-rev-${revision}-handover${ready ? '' : '-draft'}.json`
+      link.download = `${site.id}-rev-${revision}-handover${payload.draft ? '-draft' : ''}.json`
       document.body.appendChild(link)
       try {
         link.click()
@@ -115,7 +118,7 @@ function SiteHandover({ snapshot }: { snapshot: SiteSnapshot }) {
         </div>
       )}
       <p className={cn('text-sm text-muted-foreground', (hasBlockers || exportError) && 'mt-4')}>
-        Approval needs the backend · coming soon
+        Export uses an approval for this revision when available. Otherwise, it downloads a draft.
       </p>
     </FlowLayout>
   )

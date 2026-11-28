@@ -363,6 +363,7 @@ export const mockApi: Api = {
       },
     }))
     return new Blob([JSON.stringify({
+      draft: true, approved: false,
       checklist: site.checklist, answers: site.answers, evidence, findings: site.findings, readiness: site.readiness,
       revision: site.revision, exportedAt: now(),
     }, null, 2)], { type: 'application/json' })

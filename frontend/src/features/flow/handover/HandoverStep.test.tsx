@@ -53,3 +53,19 @@ it('labels an export for a ready site and retries a failed call', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
   await waitFor(() => expect(exportHandover).toHaveBeenCalledTimes(2))
 })
+
+it.each([
+  { format: 'draft', payload: { draft: true, approved: false, revision: 9 }, name: 'site-demo-rev-9-handover-draft.json' },
+  { format: 'approved', payload: { handover_id: 'approved', manifest: { revision: 9 } }, name: 'site-demo-rev-9-handover.json' },
+])('names a $format download from its payload on a ready site', async ({ payload, name }) => {
+  const snapshot = { ...seedSnapshot, readiness: { ...seedSnapshot.readiness, ready: true, blockers: [], missingRequired: [] } }
+  vi.spyOn(api, 'exportHandover').mockResolvedValue(new Blob([JSON.stringify(payload)], { type: 'application/json' }))
+  const clicked = vi.fn()
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    clicked(this.download)
+  })
+  render(<MemoryRouter><HandoverStep snapshot={snapshot} /></MemoryRouter>)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Export' }))
+  await waitFor(() => expect(clicked).toHaveBeenCalledWith(name))
+})
