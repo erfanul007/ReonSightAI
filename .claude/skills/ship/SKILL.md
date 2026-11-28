@@ -12,7 +12,7 @@ Entry: the owner said ship. That go is the merge, push and branch-delete approva
 asks for; finish every step without re-asking.
 
 1. Promote, committed on the branch: each durable decision in the spec → a D-entry in
-   `docs/decisions.md`; a changed stack, component or gate → `docs/architecture.md`; a changed
+   `docs/decisions.md`; a changed stack, component or gate → `docs/ARCHITECTURE.md`; a changed
    working rule → CLAUDE.md. The spec freezes here: an open question still live becomes a
    D-entry marked open. Nothing durable → say so.
 2. Gate, fresh, on the branch.
