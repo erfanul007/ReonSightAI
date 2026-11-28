@@ -91,7 +91,7 @@ describe('WorkspacePage', () => {
   it('falls back to the Property view for an unknown ?view= value', async () => {
     renderWorkspace('/sites/site-demo?view=bogus')
     await screen.findByText(/Example property/i)
-    expect(screen.getByRole('button', { name: 'Property' }).getAttribute('aria-current')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Property' }).getAttribute('aria-current')).toBe('page')
     expect(screen.getByRole('main')).toBeTruthy()
   })
 })
