@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     auth_secret: SecretStr
     ai_default_model: str
     gemini_api_key: SecretStr | None = None
+    # Demo safety net (integrations/recorded.py): record a live run once, replay it without a key
+    model_record_path: Path | None = None
+    model_replay_path: Path | None = None
     # P1 integrations (D30): each is off while its key is empty
     gradium_api_key: SecretStr | None = None
     tavily_api_key: SecretStr | None = None

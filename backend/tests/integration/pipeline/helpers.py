@@ -30,8 +30,8 @@ async def _chunks(data: bytes):
     yield data
 
 
-async def build_site(db, tmp_path: Path, clip: Path | None = None, photos: int = 3):
-    user = await f.user(db)
+async def build_site(db, tmp_path: Path, clip: Path | None = None, photos: int = 3, user=None):
+    user = user or await f.user(db)
     site = await f.site(db, user)
     await checklists.instantiate(db, site.id, None)
     await db.commit()

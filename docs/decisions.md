@@ -238,3 +238,22 @@ answers). Each message carries a typed card: a question to decide, the SMS draft
 questions go to the copilot (C3), and its brief is the only model-written text in the thread. Rejected: having the
 copilot phrase every event (about 30 s latency each, a paid call per event, and a risk of wrong phrasing next to the
 evidence).
+
+### D37 — The promise ledger holds the visit to what the consultant said
+
+2026-11-29. Every shot the consultant announces in the transcript becomes an expected photo, matched to the
+checklist's Image items by title through a rule table (English and German), and checked against their slots. An
+empty slot after an analysis is a `missing`/`medium` finding with the quote and second (`promise:<rule>`); it never
+blocks readiness by itself (D24). Homeowner requests use fixed safe wording; the open meter cabinet is consultant
+only (PRD §9). Meter numbers and register readings spoken aloud are parsed and compared with the checklist. No
+model call. Spec: `docs/spec/2026-11-29-promise-ledger.md`. Rejected: asking the model to list promises (a paid,
+slower call for a pattern code finds 39 of 39 on the sample visits).
+
+### D38 — A live model run can be recorded once and replayed
+
+2026-11-29. `MODEL_RECORD_PATH` writes every successful structured model call of a live run to JSON;
+`MODEL_REPLAY_PATH` serves those answers instead of Gemini (exact prompt first, else the same task and unit in
+order). A call the recording lacks fails as `ModelUnavailable`, so the run ends `partial` rather than inventing an
+answer. Purpose: the stage demo runs in seconds with no key or network and lands the recorded result. Rejected:
+shipping hand-written "AI" results to the backend (not honest); relying on the per-site extraction cache (a new
+site misses it, and the Skeptic is not cached).
