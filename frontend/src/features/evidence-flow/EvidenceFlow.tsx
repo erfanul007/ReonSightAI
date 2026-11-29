@@ -122,7 +122,7 @@ export function EvidenceFlow({ snapshot, className, compact }: { snapshot: SiteS
 
   return (
     <figure className={cn('relative', className)} aria-label="How the evidence became answers">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto max-h-[clamp(170px,calc(100dvh-630px),360px)] w-full" role="img" aria-hidden>
         {links.map((l) => {
           const r = ribbon(byId[l.from], byId[l.to], l, l.value === 0 ? 2 : 6 + (34 * l.value) / max)
           return (
@@ -143,7 +143,7 @@ export function EvidenceFlow({ snapshot, className, compact }: { snapshot: SiteS
         ))}
       </svg>
       {!compact && (
-        <figcaption className="mt-3 grid grid-cols-5 gap-3 text-[12px] leading-snug">
+        <figcaption className="mt-3 grid grid-cols-5 gap-3 text-[12px] leading-snug [@media(max-height:940px)]:hidden">
           {[
             ['What we got', 'Your photos, clips and the conversation'],
             ['What we noticed', 'Investigator: each fact with its source'],

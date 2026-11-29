@@ -160,11 +160,11 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
                   animate={{ opacity: 1, x: 0 }}
                   transition={reduce ? { duration: 0 } : { ...SPRING, delay: 0.08 }}
                 >
-                  <div className="grid h-[420px] shrink-0 grid-cols-[1fr_230px] gap-4">
+                  <div className="grid h-[clamp(280px,calc(100dvh-420px),420px)] shrink-0 grid-cols-[1fr_230px] grid-rows-[minmax(0,1fr)] gap-4">
                     <div className="relative overflow-hidden rounded-tile border border-line bg-surface">
                       <IsoHouse model={model} size="hero" reveal dimmed={dimmed} highlightIds={highlight} className="absolute inset-0" />
                     </div>
-                    <div className="rounded-tile border border-line bg-surface p-4">
+                    <div className="scroll-quiet min-h-0 overflow-y-auto rounded-tile border border-line bg-surface p-4">
                       <h2 className="mb-3 text-[12px] font-semibold text-muted">The team on your visit</h2>
                       <TeamTiles snapshot={snapshot} vertical />
                     </div>
