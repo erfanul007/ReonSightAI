@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { MotionConfig, motion } from 'motion/react'
 import { BotLayer } from '@/features/bots'
 import { useState } from 'react'
-import { BrowserRouter, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router'
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router'
 import { api } from '@/api'
 import { useSites } from '@/api/hooks'
 import { AppBar } from '@/components/ui'
@@ -10,6 +10,7 @@ import { HomePage } from '@/features/home/HomePage'
 import { SitePage } from '@/features/site/SitePage'
 import { ReportPrintPage } from '@/features/report/ReportPrintPage'
 import { DEMO_PERSONA_KEY, HomeownerPage } from '@/features/homeowner/HomeownerPage'
+import { PitchPage } from '@/features/pitch/PitchPage'
 import { phaseIn } from '@/lib/motion'
 import { PromiseLedgerPage } from '@/features/promises'
 
@@ -35,7 +36,7 @@ function RoleSwitch() {
   }
   const tab = 'min-h-8 rounded-full px-3 text-[12.5px] font-semibold'
   return (
-    <div role="group" aria-label="View as" className="ml-auto flex items-center gap-0.5 rounded-full border border-line bg-surface p-[3px] max-md:hidden">
+    <div role="group" aria-label="View as" className="flex items-center gap-0.5 rounded-full border border-line bg-surface p-[3px]">
       <span aria-current="true" className={`${tab} grid place-items-center bg-ink text-on-ink`}>Installer</span>
       <button type="button" disabled={!siteId || state === 'busy'} onClick={() => void asHomeowner()}
         title="See what the homeowner gets for this site" className={`${tab} text-muted transition enabled:hover:text-ink disabled:cursor-progress`}>
@@ -51,7 +52,12 @@ function InstallerShell() {
   const { pathname } = useLocation()
   return (
     <div className="flex h-full flex-col">
-      <AppBar className={`mx-4 mt-4 shrink-0 [&>span:last-child]:ml-0 ${home ? '' : 'max-md:hidden'}`}><RoleSwitch /></AppBar>
+      <AppBar className={`mx-4 mt-4 shrink-0 [&>span:last-child]:ml-0 ${home ? '' : 'max-md:hidden'}`}>
+        <div className="ml-auto flex items-center gap-3 max-md:hidden">
+          <Link to="/pitch" className="min-h-8 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-muted transition hover:text-ink">The pitch</Link>
+          <RoleSwitch />
+        </div>
+      </AppBar>
       {/* one journey: a page change rises in like every other step, never a hard cut */}
       <motion.div key={pathname} initial={phaseIn.initial} animate={phaseIn.animate} transition={phaseIn.transition} className="min-h-0 flex-1">
         <Outlet />
@@ -93,6 +99,7 @@ export function App() {
               <Route path="/sites/:siteId/promises" element={<PromiseLedgerPage />} />
             </Route>
             <Route path="/sites/:siteId/report/print" element={<ReportPrintPage />} />
+            <Route path="/pitch" element={<PitchPage />} />
             <Route path="/invite/:token" element={<><DemoPersonaBar /><HomeownerPage /></>} />
           </Routes>
         </BrowserRouter>

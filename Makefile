@@ -1,4 +1,4 @@
-.PHONY: dev migrate seed openapi gate gate-backend gate-frontend
+.PHONY: dev migrate seed openapi pitch gate gate-backend gate-frontend
 
 BACKEND := cd backend &&
 
@@ -13,6 +13,16 @@ seed:
 
 openapi:
 	$(BACKEND) uv run python -m reonsight.scripts.export_openapi
+
+# Static pitch deck in docs/pitch: open index.html, nothing has to run. Rebuild after editing features/pitch.
+PITCH_PHOTOS := 1l7ird1l7ird1l7i j2dsl7j2dsl7j2ds g9h527g9h527g9h5
+pitch:
+	cd frontend && pnpm exec vite build --config vite.pitch.config.ts
+	rm -rf docs/pitch/dataset docs/pitch/deck
+	mkdir -p "docs/pitch/dataset/Hackathon Images"
+	cp frontend/public/favicon.svg docs/pitch/
+	cp -R frontend/public/deck docs/pitch/deck
+	for p in $(PITCH_PHOTOS); do cp "data/data_reonic_big_hack/Hackathon Images/Gemini_Generated_Image_$$p.jpeg" "docs/pitch/dataset/Hackathon Images/"; done
 
 gate-backend:
 	$(BACKEND) uv run ruff check . && uv run ruff format --check . && uv run pytest -q

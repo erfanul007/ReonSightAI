@@ -408,3 +408,14 @@ order). A call the recording lacks fails as `ModelUnavailable`, so the run ends 
 answer. Purpose: the stage demo runs in seconds with no key or network and lands the recorded result. Rejected:
 shipping hand-written "AI" results to the backend (not honest); relying on the per-site extraction cache (a new
 site misses it, and the Skeptic is not cached).
+
+### D53 — The pitch is slides in the app, with a static copy in the repo
+
+2026-11-29. The pitch deck is a route of the app (`/pitch`, `frontend/src/features/pitch/`) so it uses the real tokens,
+fonts, status chips and bots, and it is linked from the top bar. `make pitch` builds the same slides into
+`docs/pitch/` as one classic script and one stylesheet with the fonts inlined, so `docs/pitch/index.html` opens from
+the file system with nothing running. The built files and the photos they use are committed for that reason, and the
+target is not part of the gate. The screenshots in `frontend/public/deck/` are real runs on the challenge dataset
+(Birkenallee 3, Ahornweg 2). The value slide is an illustration with the presenter's own assumptions, never a measured
+figure. Rejected: a PDF (no motion, no live sliders); an ES-module build (browsers block module scripts on `file://`);
+a single-file plugin (a new dependency for one page).

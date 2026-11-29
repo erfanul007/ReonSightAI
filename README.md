@@ -89,6 +89,10 @@ progress streams live.
 fake model, then the frontend lint, tests and build. It never calls a paid API. Live tests are opt-in:
 `RUN_LIVE_TESTS=1 uv run --project backend pytest -m live`.
 
+**The pitch.** Open [`docs/pitch/index.html`](docs/pitch/index.html) in a browser: the slides run with nothing
+started. Arrow keys or a click move on, `F` is full screen. The same slides are in the running app at `/pitch`
+("The pitch" in the top bar). Their source is `frontend/src/features/pitch/`; `make pitch` rebuilds the static copy.
+
 **Frontend.** The frontend is a separate React app (see [frontend/README.md](frontend/README.md)). Its API contract is
 [`backend/openapi.json`](backend/openapi.json); a gate test fails if the code drifts from it. In development Vite
 proxies `/api`. For the demo, FastAPI serves the built app (`frontend/dist`) from the same port.
