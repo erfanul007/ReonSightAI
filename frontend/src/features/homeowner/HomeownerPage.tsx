@@ -11,6 +11,9 @@ import { buildHouseModel, IsoHouse } from '@/features/house'
 import { cn } from '@/lib/utils'
 import { homeownerTasks, taskKind, taskMarkers, taskStatus, type TaskStatus } from './tasks'
 
+/** sessionStorage flag set by the installer's demo role switch (holds the site to return to). */
+export const DEMO_PERSONA_KEY = 'reonsight:demo-persona'
+
 type Answer = string | File[] | 'unknown'
 
 // A 4xx on the invite means the link is expired, revoked or wrong; anything else is a connection problem.
@@ -93,6 +96,7 @@ function LinkProblem({
 }) {
   return (
     <main role={action ? 'alert' : undefined} className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 bg-bg px-[22px] pt-[68px] pb-8 text-center text-ink">
+      <LogoMark className="mx-auto mb-6" />
       <h1 className={H}>{title}</h1>
       <p className="text-[15.5px] leading-normal text-muted">{text}</p>
       <div className="mt-auto grid gap-2">

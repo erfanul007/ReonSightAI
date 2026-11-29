@@ -28,7 +28,7 @@ const CAPTIONS = [
   ['What we flagged', 'Risks, gaps and conflicts'],
 ]
 
-const VIEW_H = 370
+const VIEW_H = 300
 const NODE_W = 132
 const x = (col: number) => 12 + col * 176
 
@@ -114,6 +114,16 @@ export function EvidenceFlow({ snapshot, className }: EvidenceFlowProps) {
     return [{ key: `${l.from}-${l.to}`, d: `M${x1} ${y1} C ${x1 + 60} ${y1}, ${x2 - 60} ${y2}, ${x2} ${y2}`, w: 2 + (22 * l.value) / maxLink, color: COLOR[b.id] }]
   })
 
+  // Before a count exists the columns still read as one flow: a thin dashed guide, never sized like data.
+  const linked = new Set(ribbons.map((r) => r.key))
+  const guides = nodes.flatMap((a) => nodes.filter((b) => COLUMN[b.id] === COLUMN[a.id] + 1 && !linked.has(`${a.id}-${b.id}`)).map((b) => {
+    const x1 = x(COLUMN[a.id]) + NODE_W
+    const x2 = x(COLUMN[b.id])
+    const y1 = a.y + a.h / 2
+    const y2 = b.y + b.h / 2
+    return { key: `${a.id}-${b.id}`, d: `M${x1} ${y1} C ${x1 + 22} ${y1}, ${x2 - 22} ${y2}, ${x2} ${y2}` }
+  }))
+
   const label = `From ${(['photos', 'videos', 'statements', 'notes'] as const).map((g) => `${counts.sources[g]} ${g}`).join(', ')} to ${counts.facts} facts, ${counts.components} components, ${counts.answered} answered and ${counts.open} open checklist items, ${counts.flagged} flagged, ${counts.blockers} blocking`
 
   return (
@@ -130,6 +140,9 @@ export function EvidenceFlow({ snapshot, className }: EvidenceFlowProps) {
       </header>
 
       <svg viewBox={`0 0 860 ${VIEW_H}`} className="w-full" role="img" aria-label={label} data-testid="evidence-flow">
+        {guides.map((g) => (
+          <path key={g.key} d={g.d} fill="none" stroke="var(--color-stone)" strokeWidth={1.5} strokeDasharray="2 6" strokeLinecap="round" />
+        ))}
         {ribbons.map((r) => (
           <g key={r.key} data-link={r.key}>
             <motion.path d={r.d} fill="none" stroke={r.color} strokeOpacity={0.28} strokeLinecap="round" initial={false} animate={{ strokeWidth: r.w }} />

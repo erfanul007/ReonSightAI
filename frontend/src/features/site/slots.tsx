@@ -11,7 +11,7 @@ import { EvidenceFlow } from '@/features/evidence-flow'
 import { Report } from '@/features/report'
 import { EvidenceViewer, WhyTrail } from '@/features/why'
 import { X1_COPY } from '@/features/assistant'
-import { failedGrey, useChangedIds } from '@/lib/motion'
+import { Enter, failedGrey, phaseIn, useChangedIds } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { overlay, type SitePhase } from './phase'
 
@@ -125,10 +125,11 @@ function Overlays({ snapshot }: { snapshot: SiteSnapshot }) {
   return (
     <>
       {view.startsWith('why:') && (
-        <div className="grid gap-2">
-          <Button variant="ghost" className="justify-self-end" onClick={() => drop('view')}>Close</Button>
+        <Enter key={view} preset={phaseIn} className="grid gap-2">
+          <Button variant="ghost" className="justify-self-end"
+            onClick={() => setParams((p) => { if (p.get('from') === 'report') p.set('view', 'report'); else p.delete('view'); p.delete('from'); return p })}>Close</Button>
           <WhyTrail snapshot={snapshot} itemId={view.slice(4)} onOpenEvidence={openEvidence} />
-        </div>
+        </Enter>
       )}
       {evidenceId && (
         <EvidenceViewer snapshot={snapshot} evidenceId={evidenceId} tSeconds={num('t')} segmentIndex={num('seg')}
@@ -142,10 +143,12 @@ function Overlays({ snapshot }: { snapshot: SiteSnapshot }) {
 export function CanvasSlot({ phase, ...props }: SlotProps & { phase: Exclude<SitePhase, 'start'> }) {
   const slot = phase === 'working' ? <WorkingSlot {...props} />
     : phase === 'needs-you' ? <NeedsYouSlot {...props} /> : <ReportSlot {...props} />
+  const [params] = useSearchParams()
+  const trailOnly = phase === 'report' && (params.get('view') ?? '').startsWith('why:')
   return (
     <div className="grid content-start gap-4">
       <Overlays snapshot={props.snapshot} />
-      {slot}
+      {!trailOnly && slot}
     </div>
   )
 }

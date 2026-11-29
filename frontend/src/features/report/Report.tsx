@@ -1,5 +1,6 @@
 // RF (ui-ux/canvas/report.html): R3's house as the hero (left), R1's verdict and attention beside it (372 px), the
 // checklist bars and provenance under the house.
+import { reportCsv } from './reportCsv'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -100,18 +101,22 @@ export function Report({ snapshot, siteId }: ReportProps) {
                 onSuccess: (blob) => download(blob, `${siteId}-report.json`), onError: () => setExportError(true) }) }}>
               Export data
             </Button>
+            <Button variant="link" className="min-h-8 text-xs text-sage enabled:hover:text-white"
+              onClick={() => download(reportCsv(snapshot), `${siteId}-report.csv`)}>
+              Export CSV
+            </Button>
           </div>
           {approve.isError && <p role="alert" className="text-xs text-coral-soft">{X1_COPY.approveFailed(approve.error.message)}</p>}
           {exportError && <p role="alert" className="text-xs text-coral-soft">{X1_COPY.exportFailed}</p>}
         </Tile>
 
-        <Tile className="min-h-0 overflow-y-auto lg:flex-1">
+        <Tile className="min-h-0 overflow-y-auto pb-20 lg:flex-1">
           <h2 className="mb-2.5 flex justify-between text-xs font-semibold text-muted">
             <span>Needs attention · by who acts</span><span className="tabular">{m.attention.length}</span>
           </h2>
           {m.attention.length ? (
             <ol aria-label="Needs attention" className="grid">
-              {m.attention.map((r, i) => <Attention key={r.key} row={r} n={i + 1} onWhy={(id) => setParam('view', `why:${id}`)} />)}
+              {m.attention.map((r, i) => <Attention key={r.key} row={r} n={i + 1} onWhy={(id) => setParams((p) => { p.set('view', `why:${id}`); p.set('from', 'report'); return p })} />)}
             </ol>
           ) : (
             <p className="text-sm text-muted">Nothing needs attention.</p>
@@ -123,13 +128,13 @@ export function Report({ snapshot, siteId }: ReportProps) {
       <div className="grid content-start gap-3.5 md:grid-cols-[1.6fr_1fr] lg:col-start-1 lg:row-start-2">
         <Tile className="px-[18px] py-3.5">
           <h2 className="mb-2.5 text-xs font-semibold text-muted">Checklist · {answered} of {applicable} answered</h2>
-          <ul aria-label="Checklist by block" className="grid gap-x-7 sm:grid-cols-2">
+          <ul aria-label="Checklist by block" className="grid">
             {m.bars.filter((b) => b.applicable).map((b, i) => {
               const p = (100 * b.answered) / b.applicable
               return (
                 <li key={`${i}-${b.name}`} data-testid="bar" data-answered={b.answered} data-applicable={b.applicable}
-                  className="grid grid-cols-[minmax(0,128px)_1fr_44px] items-center gap-2.5 py-1 text-[13px]">
-                  <span className="truncate" title={b.name}>{b.name}</span>
+                  className="grid grid-cols-[minmax(0,1.6fr)_1fr_44px] items-center gap-2.5 py-1 text-[13px] leading-tight">
+                  <span>{b.name}</span>
                   <span className="flex h-2.5 overflow-hidden rounded-full bg-sand">
                     <i className="block h-full bg-leaf" style={{ width: `${p}%` }} />
                     {p < 100 && <i className="block h-full bg-sun" style={{ width: `${100 - p}%` }} />}

@@ -14,7 +14,7 @@ const evidenceIds = new Map<string, Map<string, string>>()
 const cachedEvidenceId = (siteId: string, id: string) => evidenceIds.get(siteId)?.get(id) ?? id
 
 // The backend run has no stage or counts, so live progress is read from the events it streams (replayed on subscribe).
-type Progress = { runId: string; stage: RunStage; processed: Set<string> }
+type Progress = { runId: string; stage: RunStage; processed: Set<string>; announced?: boolean }
 const progress = new Map<string, Progress>()
 const STAGE_OF: Partial<Record<RunEvent['kind'], RunStage>> = {
   'analysis.started': 'planning', 'evidence.processed': 'extracting', 'finding.proposed': 'analysing',
@@ -24,7 +24,9 @@ export function trackProgress(e: RunEvent) {
   const stage = e.payload.stage ?? STAGE_OF[e.kind]
   if (!stage || !e.runId) return
   const p = progress.get(e.siteId)?.runId === e.runId ? progress.get(e.siteId)! : { runId: e.runId, stage, processed: new Set<string>() }
-  p.stage = stage
+  // D45: once the backend announces stages (`stage.started`), a stage guessed from an event kind never overrides one
+  if (e.payload.stage) p.announced = true
+  if (e.payload.stage || !p.announced) p.stage = stage
   if (e.kind === 'evidence.processed' && e.payload.evidenceId) p.processed.add(e.payload.evidenceId)
   progress.set(e.siteId, p)
 }
@@ -230,6 +232,10 @@ export const httpApi: Api = {
     const token = new URL(invite.url).pathname.split('/').at(-1)
     if (!token) throw new Error('The backend did not return an invitation token.')
     return { token: decodeURIComponent(token), siteId, url: invite.url, expiresAt: invite.expires_at }
+  },
+
+  async asProfessional() {
+    await postJson('/demo/persona', { role: 'professional' })
   },
 
   async getInvitation(token) {

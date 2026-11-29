@@ -99,6 +99,11 @@ describe('OpenAPI mappers', () => {
     expect(mapRun(fixture.site.latest_run).status).toBe('running')
     expect(mapRun({ ...fixture.site.latest_run!, status: 'interrupted' }).status).toBe('failed')
     expect(mapRun(null).status).toBe('idle')
+    // a finished run made from older input is stale (Start is offered again); a run still going is not
+    const done = { ...fixture.site.latest_run!, status: 'completed' as const, input_revision: 3 }
+    expect(mapRun(done, 4).status).toBe('stale')
+    expect(mapRun(done, 3).status).toBe('completed')
+    expect(mapRun({ ...done, status: 'running' }, 4).status).toBe('running')
   })
 
   it('treats never-analysed items as not analysed instead of missing', () => {

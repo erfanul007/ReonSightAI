@@ -158,7 +158,7 @@ function homeownerInput(s: SiteSnapshot, e: Evidence, at: string): AssistantMess
     from: 'assistant',
     at,
     trigger: 'answer.published',
-    text: `The homeowner sent a ${KIND_WORD[e.kind][0]}: ${e.label}. It now backs ${plural(backs, 'answer')}.`,
+    text: `The homeowner sent a ${KIND_WORD[e.kind][0]}${/\.\w{3,4}$/.test(e.label) ? '' : `: ${e.label}`}. It now backs ${plural(backs, 'answer')}.`,
     card: { kind: 'uploads', evidenceIds: [e.id] },
   }
 }

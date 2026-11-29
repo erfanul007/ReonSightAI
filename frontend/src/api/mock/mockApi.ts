@@ -348,6 +348,8 @@ export const mockApi: Api = {
     })
   },
 
+  async asProfessional() {}, // the mock has no session
+
   async getInvitation(token) {
     await latency(110)
     const site = siteForToken(token)
@@ -421,8 +423,15 @@ export const mockApi: Api = {
     await latency(400)
     const site = snapshot(siteId)
     const open = site.findings.filter((entry) => entry.state === 'open')
-    const finding = open.find((entry) => entry.blocksReadiness) ?? open[0]
-    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [question], actions: [] }
+    const words = question.toLowerCase().match(/[a-zäöüß]{5,}/g) ?? []
+    const score = (entry: (typeof open)[number]) => {
+      const text = `${entry.title} ${entry.whyItMatters} ${entry.nextStep}`.toLowerCase()
+      return words.filter((word) => text.includes(word)).length
+    }
+    const best = [...open].sort((a, b) => score(b) - score(a))[0]
+    const general = /block|open|missing|need|planning|ready|homeowner/i.test(question)
+    const finding = general ? (open.find((entry) => entry.blocksReadiness) ?? open[0]) : best && score(best) > 0 ? best : undefined
+    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [], actions: [] }
     const actions: CopilotAction[] = [
       ...finding.itemIds.slice(0, 1).map((itemId) => ({ type: 'focus_item' as const, itemId })),
       ...finding.entityIds.slice(0, 1).map((entityId) => ({ type: 'highlight_entity' as const, entityId })),

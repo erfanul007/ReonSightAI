@@ -129,7 +129,7 @@ export function QuestionStage({
           </Tile>
         )}
         {others.length > 0 && (
-          <Tile>
+          <Tile className="min-h-24 overflow-y-auto">
             <Eyebrow as="h3" caps={false} className="mb-2.5">Other evidence</Eyebrow>
             <ul className="grid gap-2">
               {others.map((ref) => (
@@ -138,7 +138,7 @@ export function QuestionStage({
             </ul>
           </Tile>
         )}
-        <Tile className="flex min-h-0 grow flex-col gap-2 overflow-y-auto">
+        <Tile className="flex min-h-44 shrink-0 grow basis-0 flex-col gap-2 overflow-y-auto">
           <nav aria-label="Up next" className="contents">
             <Eyebrow as="h3" caps={false} className="mb-0.5">Up next</Eyebrow>
             <ul className="grid gap-2">

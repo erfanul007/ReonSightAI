@@ -5326,6 +5326,7 @@
                     "kind": {
                       "enum": [
                         "analysis.started",
+                        "stage.started",
                         "evidence.processed",
                         "finding.proposed",
                         "finding.reviewed",

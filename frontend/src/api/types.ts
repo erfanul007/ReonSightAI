@@ -281,6 +281,7 @@ export type SiteSnapshot = {
 
 export type RunEventKind =
   | 'analysis.started'
+  | 'stage.started'
   | 'evidence.processed'
   | 'finding.proposed'
   | 'finding.reviewed'
@@ -325,6 +326,8 @@ export interface Api {
   actOnFinding(siteId: string, findingId: string, cmd: FindingCommand, expectedRevision: number): Promise<SiteSnapshot>
   answerClarification(siteId: string, clarificationId: string, answer: string | string[] | 'unknown'): Promise<SiteSnapshot>
   createInvitation(siteId: string): Promise<Invitation>
+  /** Demo persona switch back (D31): drops a homeowner session this browser took by opening an invite. */
+  asProfessional(): Promise<void>
   /** Homeowner side, token-scoped */
   getInvitation(token: string): Promise<{ siteId: string; siteName: string; askedBy: string; requests: Clarification[] }>
   submitInvitation(token: string, clarificationId: string, answer: string | File[] | 'unknown'): Promise<void>

@@ -6,7 +6,7 @@ import { api } from '@/api'
 import type { Evidence, SiteSnapshot } from '@/api/types'
 import { seedSnapshot } from '@/test/seedSnapshot'
 import { overlay, sitePhase } from './phase'
-import { SitePage } from './SitePage'
+import { crewFor, SitePage } from './SitePage'
 
 const snap = (patch: Partial<SiteSnapshot> = {}, run: Partial<SiteSnapshot['run']> = {}): SiteSnapshot => ({
   ...structuredClone(seedSnapshot),
@@ -119,5 +119,44 @@ describe('layoutFor after a failed run', () => {
     expect(layoutFor('report', '', true)).toBe('working')
     expect(layoutFor('report', 'report', true)).toBe('report')
     expect(layoutFor('report', '', false)).toBe('report')
+  })
+})
+
+describe('mini bots (D41)', () => {
+  it('a restored page plays no rebuild; a layout change after mount sends the crew', async () => {
+    const { bots } = await import('@/features/bots')
+    const work = vi.spyOn(bots, 'work')
+    let current = states['needs-you']
+    vi.spyOn(api, 'getSnapshot').mockImplementation(() => Promise.resolve(current))
+    vi.spyOn(api, 'subscribe').mockReturnValue(() => undefined)
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={['/sites/site-demo']}>
+          <Routes><Route path="/sites/:siteId" element={<SitePage />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    await screen.findByRole('region', { name: 'Assistant' })
+    expect(work).not.toHaveBeenCalled()
+    current = states.report
+    await qc.invalidateQueries()
+    await waitFor(() => expect(work).toHaveBeenCalledTimes(1))
+    expect(work.mock.calls[0][0].map((s) => `${s.name}: ${s.say}`)).toEqual(expect.arrayContaining([expect.stringMatching(/^Tick: \d+ of \d+ answered$/)]))
+  })
+})
+
+describe('crewFor (D44): a bot only where there is work, saying the real numbers', () => {
+  it('nobody is out when nothing is happening', () => {
+    expect(crewFor(states['needs-you'], 'needs-you', 0).steady).toEqual([])
+    expect(crewFor(snap({}, { status: 'failed', stage: 'linking' }), 'working', 0).steady).toEqual([])
+  })
+  it('the stage picks who works and the line carries the counts', () => {
+    const at = (stage: SiteSnapshot['run']['stage']) =>
+      crewFor(snap({}, { status: 'running', stage, processedSources: 3 }), 'working', 0).steady.map((s) => `${s.name}: ${s.say}`)
+    expect(at('extracting')[0]).toMatch(/^Lens: Looking: 3 of \d+ read$/)
+    expect(at('analysing')).toHaveLength(1)
+    expect(at('analysing')[0]).toMatch(/^Tick: \d+ answered · \d+ to go$/)
+    expect(at('verifying')[0]).toMatch(/^Doubt: \d+ flagged · \d+ blocking$/)
   })
 })

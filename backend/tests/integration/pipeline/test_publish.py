@@ -110,6 +110,13 @@ async def test_v1_like_run_publishes_supported_answers_flags_and_events(
     assert {"evidence.processed", "answer.published", "finding.proposed", "clarification.required"} <= set(
         kinds
     )
+    # D45: every stage is announced as it starts, in pipeline order
+    stages = [
+        e["data"]["payload"]["stage"]
+        for e in parse_sse((await client.get(f"/api/v1/sites/{site.id}/events?follow=false")).text)
+        if e["event"] == "stage.started"
+    ]
+    assert stages == ["extracting", "linking", "analysing", "verifying", "publishing"]
     assert detail["revision"] > 0
 
 

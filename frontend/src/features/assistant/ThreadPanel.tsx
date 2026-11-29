@@ -54,11 +54,11 @@ export function ThreadPanel({
     >
       {/* `.as .hd`: 30 px sun badge, Bricolage 700 18, status text in sage on the right. */}
       <header className="flex min-h-[30px] items-center gap-2.5 font-display text-lg leading-none font-bold tracking-normal text-on-ink">
-        <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[10px] bg-sun text-[15px] text-ink">☀</span>
+        <span aria-hidden data-bot-home className="grid size-[30px] shrink-0 place-items-center rounded-[10px] bg-sun text-[15px] text-ink">☀</span>
         Assistant
         {status && <small className="ml-auto font-sans text-xs font-medium text-sage">{status}</small>}
       </header>
-      <ol role="log" aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-1">
+      <ol role="log" aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_14px)]">
         {messages.map((m) => (
           <Enter
             as="li"

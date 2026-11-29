@@ -343,12 +343,31 @@ NODES = [
 ]
 
 
+# D45: the stage a node opens, in the words the UI shows. Nodes not listed work inside the stage before them.
+STAGE_OF = {
+    "extract": "extracting",
+    "resolve_entities": "linking",
+    "analyze": "analysing",
+    "verify": "verifying",
+    "publish": "publishing",
+}
+
+
+def _announced(name: str, stage: str):
+    async def node(state: RunState, config: RunnableConfig) -> RunState:
+        ctx = _ctx(config)
+        await events.emit(ctx.site_id, ctx.run_id, ctx.input_revision, "stage.started", {"stage": stage})
+        return await globals()[name](state, config)  # looked up per call so tests can wrap a node
+
+    return node
+
+
 @cache
 def compiled():
     graph = StateGraph(RunState)
     module = globals()
     for name in NODES:
-        graph.add_node(name, module[name])  # looked up at compile time so tests can wrap a node
+        graph.add_node(name, _announced(name, STAGE_OF[name]) if name in STAGE_OF else module[name])
     graph.add_edge(START, NODES[0])
     for a, b in itertools.pairwise(NODES):
         graph.add_edge(a, b)

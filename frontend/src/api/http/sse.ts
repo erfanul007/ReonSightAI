@@ -3,7 +3,7 @@ import { apiUrl, sitePath } from './client'
 import type * as Wire from './schema'
 
 const KINDS: RunEventKind[] = [
-  'analysis.started', 'evidence.processed', 'finding.proposed', 'finding.reviewed',
+  'analysis.started', 'stage.started', 'evidence.processed', 'finding.proposed', 'finding.reviewed',
   'answer.published', 'clarification.required', 'analysis.completed', 'analysis.failed',
 ]
 const STAGES: readonly string[] = ['planning', 'extracting', 'linking', 'analysing', 'verifying', 'publishing']

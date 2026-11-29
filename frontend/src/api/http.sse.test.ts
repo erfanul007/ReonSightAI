@@ -86,4 +86,8 @@ it('reads live run progress from the event stream (the backend run has no stage 
   expect(run).toMatchObject({ stage: 'extracting', processedSources: 2 })
   expect(run.totalSources).toBe(s.evidence.filter((e) => !e.derivedFrom).length)
   expect(withProgress({ ...s, run: { ...s.run, status: 'completed' } }).run.processedSources).toBe(0)
+  // D45: an announced stage wins over one guessed from a later event's kind
+  trackProgress({ ...ev('stage.started'), payload: { stage: 'verifying' } })
+  trackProgress(ev('finding.proposed'))
+  expect(withProgress(s).run.stage).toBe('verifying')
 })

@@ -71,22 +71,33 @@ function visibility(s: SiteSnapshot, actions: (ConditionalAction | undefined)[],
   return vis
 }
 
-export function checklistBars(s: SiteSnapshot): BlockBar[] {
+export type ShownItem = { block: SiteSnapshot['checklist']['blocks'][number]; segment: string; item: Answerable; answer?: SiteSnapshot['answers'][string] }
+
+/** Every answerable item the report counts (visibility `shown`), in template order. The CSV export and the bars share it. */
+export function shownItems(s: SiteSnapshot): ShownItem[] {
   const seen = new Map<string, Applicability>()
-  return s.checklist.blocks.map((b) => {
-    let answered = 0
-    let applicable = 0
+  const rows: ShownItem[] = []
+  for (const b of s.checklist.blocks)
     for (const seg of b.segments)
       for (const i of seg.items) {
         if (!isAnswerable(i)) continue
         const a = s.answers[i.id]
         const vis = a ? a.applicability : visibility(s, [b.conditionalAction, seg.conditionalAction, i.conditionalAction], seen)
         seen.set(i.id, vis)
-        if (vis !== 'shown') continue
-        applicable++
-        if (a?.status === 'filled') answered++
+        if (vis === 'shown') rows.push({ block: b, segment: seg.name, item: i, answer: a })
       }
-    return { name: b.name, answered, applicable }
+  return rows
+}
+
+export function checklistBars(s: SiteSnapshot): BlockBar[] {
+  const shown = shownItems(s)
+  // the dataset repeats block names per product ("Step 1 - Grid operator registration"); the first segment tells them apart
+  const dup = new Set(s.checklist.blocks.map((b) => b.name).filter((n, i, all) => all.indexOf(n) !== i))
+  return s.checklist.blocks.map((b) => {
+    const mine = shown.filter((r) => r.block === b)
+    const applicable = mine.length
+    const answered = mine.filter((r) => r.answer?.status === 'filled').length
+    return { name: dup.has(b.name) && b.segments[0]?.name ? `${b.name} · ${b.segments[0].name}` : b.name, answered, applicable }
   })
 }
 
