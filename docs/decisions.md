@@ -232,7 +232,7 @@ sites); keeping R3F 3D (two house implementations, WebGL fallback).
 
 ### D36 — The assistant speaks first through templates
 
-Date: 2026-11-29. The assistant's messages in the site workspace are pure code templates built from the snapshot and
+2026-11-29. The assistant's messages in the site workspace are pure code templates built from the snapshot and
 the events seen this session (run started, progress, findings that block, analysis completed or failed, homeowner
 answers). Each message carries a typed card: a question to decide, the SMS draft, a retry, the report. Free-typed
 questions go to the copilot (C3), and its brief is the only model-written text in the thread. Rejected: having the
