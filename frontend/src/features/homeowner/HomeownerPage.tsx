@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { shortName } from '@/lib/domain'
 import { motion, useReducedMotion } from 'motion/react'
 import { useParams } from 'react-router'
 import type { Clarification } from '@/api/types'
@@ -103,7 +104,7 @@ export function HomeownerPage() {
   if (current) {
     return (
       <Column>
-        <Header siteName={data.siteName} sub={sub} done={doneCount} total={tasks.length} />
+        <Header siteName={shortName(data.siteName)} sub={sub} done={doneCount} total={tasks.length} />
         <TaskView
           key={current.request.id}
           task={current}
@@ -155,7 +156,7 @@ export function HomeownerPage() {
 
   return (
     <Column>
-      <Header siteName={data.siteName} sub={`Invited by ${name}`} done={doneCount} total={tasks.length} />
+      <Header siteName={shortName(data.siteName)} sub={`Invited by ${name}`} done={doneCount} total={tasks.length} />
       <main className="flex flex-col gap-4 px-5 pt-3 pb-4">
         {usingDevFallback && (
           <p role="note" className="rounded-btn bg-sun-soft px-3.5 py-2.5 text-[13px] text-sun-text">

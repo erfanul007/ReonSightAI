@@ -452,7 +452,7 @@ function zoneAnchors(
     utility_room: { at: [model.basement ? 3.4 : 1.1, D, model.basement ? H * 0.2 : H * 0.42], step: [0.75, 0, 0] },
     basement: { at: [0.85, D, -CELLAR * 0.52], step: [0.9, 0, 0] },
     grid_connection: { at: [W - 0.5, D, 1.32], step: [0, 0, 0.62] },
-    outside: { at: g.hpTop ?? [-0.9, D - 1.2, 0.35], step: [0, -1.05, 0] },
+    outside: { at: g.hpTop ?? [-0.2, D + 1.2, 0.3], step: [0.9, 0, 0] },
     annexRoof: g.annexFace ? onQuad(g.annexFace, 0.5, 0.45) : null,
   }
 }

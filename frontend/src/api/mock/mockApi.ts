@@ -316,7 +316,7 @@ export const mockApi: Api = {
     const site = siteForToken(token)
     return {
       siteName: site.site.name,
-      askedBy: site.site.isDemo ? 'Tom Berger' : 'Your installer',
+      askedBy: site.site.isDemo ? 'Clara Consultant' : 'Your installer',
       requests: structuredClone(site.clarifications.filter((request) => request.respondent === 'homeowner' && request.state === 'open')),
     }
   },
