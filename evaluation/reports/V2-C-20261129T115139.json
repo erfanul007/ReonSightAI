@@ -1,0 +1,2992 @@
+{
+  "visit": "V2",
+  "variant": "C",
+  "site_id": "01a22722-3ed7-750b-8d64-9cd13dceef96",
+  "run_status": "completed",
+  "error": null,
+  "model": "gemini-4-neon",
+  "model_calls": 36,
+  "seconds": 213.9,
+  "prompt_versions": {
+    "video": "video@2",
+    "vision": "vision@2",
+    "planner": "planner@2",
+    "baseline": "baseline@2",
+    "checklist": "checklist@3",
+    "transcript": "transcript@2",
+    "entity_resolution": "entity_resolution@4"
+  },
+  "commit": "7fe6de8",
+  "fixture_version": "4",
+  "keyframes": {
+    "video-01@10s": "01a22723-3b5f-753b-8e16-ffcc1c3010a1",
+    "video-01@14s": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+  },
+  "evidence_sources": {
+    "01a22722-3f5c-7621-88d1-739159d09d66": "photo-05",
+    "01a22722-3f49-77ca-acfc-4888e7bc4c1b": "photo-04",
+    "01a22722-3f28-7262-bd12-1393e93caa4e": "photo-02",
+    "01a22722-3f39-7047-8306-129a9ca671c6": "photo-03",
+    "01a22722-3f65-73af-9227-5594218bbda9": "transcript-01",
+    "01a22722-3f14-76be-a7cf-66cef20bac24": "photo-01",
+    "01a22722-4070-7416-b4a4-1899224f8323": "video-01",
+    "01a22723-3b5f-753b-8e16-ffcc1c3010a1": "video-01@10s",
+    "01a22723-3bb2-753b-9fa8-6c8e518c546c": "video-01@14s"
+  },
+  "reference_integrity": {
+    "resolvable": 210,
+    "total": 210
+  },
+  "answers": {
+    "6c27d96c-a094-4a04-a792-66b929c22029": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "7c0e8c64-0a1e-4bd0-8cd9-d630a13a38e8"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "The customer explicitly stated they want the whole roof and all available roof space used for PV. Skeptic: Speaker 3 explicitly states they want the whole roof used ('All of it', #77, #270).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I want the whole roof used. All of it.",
+            "segment": 77
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Use all of it.",
+            "segment": 270
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "b5e75f13-f2fc-4213-8877-e749616d3f8e": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "5658cef7-0066-4811-9465-6be36adc046a"
+      },
+      "confidence": 0.8,
+      "source_kind": "reported",
+      "reason": "The customer wants one integrated system and one app, with a dynamic electricity tariff planned for the whole house. Skeptic: Speaker 2 states they want everything to talk to each other in one system and one app (#276).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "You get a dynamic tariff, and it's for the whole house.",
+            "segment": 132
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "One system, one app. Not five different things.",
+            "segment": 276
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "7715652d-e2de-475b-9653-781ce74620f3": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "409f7ad8-414c-4014-9461-a28450eae8d7": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "9e6950c6-70b7-4121-acb7-f4a348826585": {
+      "status": "conflict",
+      "value": {
+        "type": "Radio",
+        "part_id": "01f71abe-0b92-4e40-ba72-73718b31accf"
+      },
+      "confidence": 0.85,
+      "source_kind": "reported",
+      "reason": "The customer stated they want the project carried out before the heating season, as soon as possible, though the realistic schedule discussed is 2 to 3 months. Skeptic: Although Speaker 2 first says 'As soon as possible' (#312), they immediately revise it to 'Let's be realistic. Two, three months from now' (#315).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Before the heating season. As soon as possible.",
+            "segment": 312
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two, three months from now.",
+            "segment": 315
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "b9ff8b42-c19f-4c29-977e-0a5eaaf41984": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No information in the sources indicates whether the customer has received a competing offer.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "3a610b58-00e9-4a9f-8250-dfde30075803": {
+      "status": "needs_human",
+      "value": {
+        "text": "Considering balcony railing with integrated PV modules; wants 15 kWh battery storage indoors (not outside); wants all work done in one go with 2 weeks' notice to clear the basement; wants one integrated system and one app; wants 2 air conditioners for the top floor; wants references and all calculations in writing.",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Summarizes the additional customer wishes reported in the transcript. Skeptic: Balcony PV railing (#79), work in one go (#317), 2 weeks' notice to clear out (#182), one system/app (#276), 2 air conditioners for the top floor (#286), references (#39), and calculations in writing (#325) are supported; however, the transcript excerpt only says 'Fifteen' (#259) and 'down here' (#182), without establishing that it refers to a 15 kWh battery storage or a basement.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I'd like to see something before we talk about money.",
+            "segment": 39
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I saw these railings with solar modules built in-",
+            "segment": 79
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Let me think about it.",
+            "segment": 285
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "But I need two weeks' notice to clear everything out down here.",
+            "segment": 182
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "No. All in one go. One construction site, not five.",
+            "segment": 317
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Fifteen.",
+            "segment": 259
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Not outside, I hope.",
+            "segment": 264
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "One system, one app. Not five different things.",
+            "segment": 276
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "She also wants two air conditioners for the top floor.",
+            "segment": 286
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And I want everything in writing. All the calculations.",
+            "segment": 325
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "e38f2040-5ad2-462f-8bc6-6a44b1dc9762": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "5f14b66f-ab89-4d37-acaa-bddc0666d4fd"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "The homeowner explicitly stated that the building is not heritage listed. Skeptic: Speaker 2 explicitly states the building is not listed (#17).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "No, no. Not listed.",
+            "segment": 17
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "f2e029d6-2700-460b-b79b-1c1789c52e39": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": "bb8e651a-8ac4-492d-8c14-71aaee98c515"
+      },
+      "confidence": 0.85,
+      "source_kind": "reported",
+      "reason": "The homeowners are reported as living in the middle floor of the house since 2000. Skeptic: Primary residence is supported (#29, #38) and past renovations suggest ownership (#10, #20), but legal ownership is not explicitly stated in the transcript.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "My mother has her flat downstairs. Our son lives right at the top, there's no kitchen up there, though. And we're in the middle.",
+            "segment": 29
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Since 2000. Twenty-six years now.",
+            "segment": 38
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.8,
+      "source_kind": "reported",
+      "reason": "Scaffolding is reported as planned for the front and back of the house, and photo-01 shows an accessible scaffolding area. Skeptic: Transcript #231 only says 'Front and back, that's enough' without explicitly mentioning scaffolding or confirming whether it can be erected.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Front and back, that's enough.",
+            "segment": 231
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "b3d365c5-3e1b-44f1-a790-d3f8cb089a81": {
+      "status": "needs_human",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "806a352f-7026-44bc-9101-d8dc8f9bd449": [
+            "01a22722-3f14-76be-a7cf-66cef20bac24"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "photo-01 clearly shows the scaffolding area along the building with no quality issues. Skeptic: photo-01 shows one roof/wall face and a gable end with overgrown bushes, but does not cover every side of the house that would need scaffolding.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "4e92c68d-178d-421d-bfe0-e730784e6feb": {
+      "status": "needs_human",
+      "value": {
+        "text": "1ESY1161842907; 1EBZ0104472318",
+        "type": "Freetext"
+      },
+      "confidence": 0.8,
+      "source_kind": "reported",
+      "reason": "Both meter numbers are reported, but whether the two meters will be merged has not yet been confirmed. Skeptic: Both meter numbers are stated in the transcript, while whether the meters will be merged is not settled, supporting the needs_human status.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one E S Y, one one six one, eight four two, nine zero seven",
+            "segment": 118
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "One E B Z, zero one zero four, four seven two, three one eight",
+            "segment": 121
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "c492d8da-7a50-4054-b0ee-6a3420847abf": {
+      "status": "needs_human",
+      "value": {
+        "text": "Detached house, officially one house with no separate flats (350-360 m2 living area including basement). Oldest part built 1920, extended 1940s, gutted 1999-2000. High wind exposure reported. Scaffolding planned for front and back. Main roof reported as 1970s grey corrugated fibre cement sheets (possible asbestos).",
+        "type": "Freetext"
+      },
+      "confidence": 0.85,
+      "source_kind": "visual_observation",
+      "reason": "Summarises key reported and observed building facts relevant to PV planning, including the reported 1970s corrugated fibre-cement roof. Skeptic: Most reported details match transcript-01 (#19, #20, #33, #59, #64, #225) and photo-01 shows a detached house, but scaffolding being planned for front and back is not explicitly stated in #231, and photo-01 shows interlocking roof tiles rather than corrugated sheets.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The oldest part is from 1920.",
+            "segment": 19
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Then they built on in the forties.",
+            "segment": 19
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And in '99, 2000 we gutted the whole thing.",
+            "segment": 20
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Officially it's one house. No separate flats",
+            "segment": 33
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "we get wind up here",
+            "segment": 59
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "With the basement, three-fifty, three-sixty.",
+            "segment": 225
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Front and back, that's enough.",
+            "segment": 231
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The main roof is still the old grey corrugated sheets from the seventies. Fibre cement.",
+            "segment": 64
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "1aa2942f-cf3c-4dbc-bd41-354d75390a11": {
+      "status": "missing",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "842e9534-7f80-452a-b4af-4f8159b44e9a": [
+            "01a22722-3f14-76be-a7cf-66cef20bac24",
+            "01a22722-3f5c-7621-88d1-739159d09d66"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Both photos show the main gable roof surfaces planned for PV coverage. Skeptic: Photo-01 and photo-05 show pitched roof surfaces with solar thermal panels, but the 'Roof surfaces not to cover' slot is empty, supporting the 'missing' status for the overall item.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22722-3f5c-7621-88d1-739159d09d66"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "faf31360-166e-49e0-b2e1-0448c2138fc5": {
+      "status": "filled",
+      "value": {
+        "text": "Approx. 40 degrees on the main roof; dormers are flatter.",
+        "type": "Freetext"
+      },
+      "confidence": 0.7,
+      "source_kind": "reported",
+      "reason": "Reported in the transcript as approximately 40 degrees on the main roof, with flatter dormers. Skeptic: Speaker 2 directly states in transcript-01 (#62) that the main roof pitch is around 40 degrees and the dormers are flatter.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "More like forty. Forty on the main roof.",
+            "segment": 62
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The dormers are flatter.",
+            "segment": 62
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b": {
+      "status": "conflict",
+      "value": {
+        "type": "Radio",
+        "part_id": null
+      },
+      "confidence": 0.5,
+      "source_kind": "visual_observation",
+      "reason": "Sources disagree on the main roof covering: reported as both 1970s grey corrugated fibre-cement sheets and Frankfurt pans, while photos show dark grey/grey-brown interlocking concrete tiles on the main gable roof and corrugated fibre-cement sheeting on a pitched roof. Dormers are reported to have beaver tail tiles. Skeptic: The sources genuinely conflict on the roof covering: photo-01 and photo-05 show dark grey interlocking concrete tiles (Frankfurt pan style), photo-03 shows weathered grey corrugated fibre-cement sheets, and transcript-01 mentions beaver tails on dormers (#63), 1970s fibre-cement sheets on the main roof (#64), and Frankfurt pans (#65).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22722-3f5c-7621-88d1-739159d09d66"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "These on the dormers look like beaver tails.",
+            "segment": 63
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The main roof is still the old grey corrugated sheets from the seventies. Fibre cement.",
+            "segment": 64
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Frankfurt pans, okay.",
+            "segment": 65
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22722-3f39-7047-8306-129a9ca671c6"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "8386b490-4831-4fd2-b8b1-2b2029872d15": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "9b1143a1-f60c-4c6a-8344-c20a9f6817ee": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5": [
+            "01a22723-3b5f-753b-8e16-ffcc1c3010a1",
+            "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Keyframes show the open meter cabinet and electricity meters inside. Skeptic: Both video-01@10s and video-01@14s clearly show open meter cabinets with their doors swung open, exposing the meters, fuses, and wiring inside.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@10s",
+          "evidence_id": "01a22723-3b5f-753b-8e16-ffcc1c3010a1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "95a7efc3-2acd-4307-a42a-d973f618f6bc": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "a26318e2-382e-40e9-a795-680e89ef7f04"
+      },
+      "confidence": 0.9,
+      "source_kind": "visual_observation",
+      "reason": "Observed as a detached house and reported as officially one house with no separate flats. Skeptic: Photo-01 shows a detached house and Speaker 2 confirms it is officially one house with no separate flats and an open stairwell.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Officially it's one house. No separate flats",
+            "segment": 33
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "9e18fc3f-02f8-4064-bc94-9179ee9393de": {
+      "status": "needs_human",
+      "value": {
+        "type": "Radio",
+        "part_id": "b174a574-ffc1-40ec-9b8d-82e9fa590dd1"
+      },
+      "confidence": 0.85,
+      "source_kind": "visual_observation",
+      "reason": "Both video observations and the homeowner's report show an original 1960s meter cabinet with a wooden mounting board, screw-in fuses, and no free meter space, indicating replacement is required. Skeptic: The images (video-01@10s, video-01@14s) show open meter cabinets with wooden mounting boards, screw-in fuses, and limited space, and Speaker 2 reports it is from the 1960s with no free space; however, Speaker 1 explicitly defers to the planner ('I'll film it so the planner can see'), so whether replacement is required must be settled by a qualified expert.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 14.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 10.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@10s",
+          "evidence_id": "01a22723-3b5f-753b-8e16-ffcc1c3010a1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "original one from the sixties",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "no free space in there",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Wooden board",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "screw-in fuses",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 13.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "adf45a2f-3f33-4c4f-a737-c1ea25e40034": {
+      "status": "filled",
+      "value": {
+        "text": "Main electricity meter: 1ESY1161842907; Mother's electricity meter: 1EBZ0104472318",
+        "type": "Freetext"
+      },
+      "confidence": 0.85,
+      "source_kind": "reported",
+      "reason": "Both electricity meter numbers in the cabinet were reported during the walkthrough. Skeptic: Speaker 1 plainly reads out both meter numbers verbatim in transcript-01 (#118 and #121), matching the proposed text.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one E S Y, one one six one, eight four two, nine zero seven",
+            "segment": 118
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "One E B Z, zero one zero four, four seven two, three one eight",
+            "segment": 121
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a": {
+      "status": "filled",
+      "value": {
+        "type": "Checkbox",
+        "part_ids": [
+          "9bf40ee2-5231-49c2-af35-8b44eccbd5eb"
+        ]
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Reported 300 L solar hot water storage tank under the stairs and 200 L hot water capacity in the existing oil boiler; no instantaneous water heater is reported. Skeptic: Speaker 2 reports an existing 300 L solar tank working with a boiler that has another 200 L of storage.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And the boiler has another two hundred.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Solar tank under the stairs.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Three hundred litres.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "1de0a7b5-efbc-484b-8b99-b7894753754a": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "1e25cf27-ece9-4fd2-9654-33b056c08c90"
+      },
+      "confidence": 0.95,
+      "source_kind": "visual_observation",
+      "reason": "Existing roof-mounted flat-plate solar thermal collectors are visible in photos and confirmed in the transcript. Skeptic: Both photo-01 and photo-05 show roof-mounted flat-plate solar thermal collectors with copper piping, and transcript-01 confirms the existing solar thermal system.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22722-3f5c-7621-88d1-739159d09d66"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "if the solar thermal comes off",
+            "segment": 269
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "4a8e978c-35ba-49ef-b311-dc0b423a03d7": {
+      "status": "filled",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "755742a1-44b7-4967-87e8-8d4a28a44bd9": [
+            "01a22722-3f14-76be-a7cf-66cef20bac24",
+            "01a22722-3f5c-7621-88d1-739159d09d66"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Both photos show the roof-mounted solar thermal collectors and piping from outside. Skeptic: Both photo-01 and photo-05 show exterior views of the roof-mounted solar thermal collectors, matching the 'Solar thermal system, outside view' slot.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22722-3f5c-7621-88d1-739159d09d66"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "bbb6898c-dffd-44d9-8e06-a42e5643d9de": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": "reported",
+      "reason": "Two meters are present (one paid separately by the homeowner's mother), but whether they need merging is not stated.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "two meters in here",
+            "segment": 112
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The second one is my mother's.",
+            "segment": 113
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "She pays her own electricity.",
+            "segment": 113
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "aeea755f-d220-41f8-9175-f22d35fbc349": {
+      "status": "needs_human",
+      "value": {
+        "text": "Existing 300 L solar hot water tank under the stairs (planned for removal) and 200 L hot water capacity in the 1997 oil boiler. Existing solar thermal system supports hot water (two collectors broken, planned for removal). Reported demand includes two morning showers and long baths with hot water topped up; a 300 L hot water tank is proposed with the heat pump.",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Summarizes the reported existing hot water storage, solar thermal support, usage habits, and proposed tank. Skeptic: The 300 L solar tank under the stairs, 200 L boiler capacity, broken collectors, planned removal, reported shower/bath demand, and proposed 300 L tank are in transcript-01, but the boiler being a '1997 oil' boiler is not mentioned in the provided evidence.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Hot water, and it helps the heating a bit.",
+            "segment": 15
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two of them are broken. You can't get spare parts, the manufacturer went bust.",
+            "segment": 71
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I'd take it off and, uh, put PV there.",
+            "segment": 72
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And the boiler has another two hundred.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Solar tank under the stairs.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Three hundred litres.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That goes. Once it's empty.",
+            "segment": 192
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "With the heat pump you'd get a three hundred litre hot water tank.",
+            "segment": 155
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "We've got two showers going in the morning.",
+            "segment": 156
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "He lies in there for hours and keeps letting hot water in.",
+            "segment": 157
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0": {
+      "status": "missing",
+      "value": {
+        "type": "Image",
+        "slots": {
+          "a154952f-5a94-4b6b-b528-904b8e5683f7": [
+            "01a22722-3f28-7262-bd12-1393e93caa4e"
+          ]
+        }
+      },
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Shows the existing wall-mounted boiler, flue pipe, expansion vessel, and heating pipework in the utility room. Skeptic: Photo-02 shows the wall-mounted boiler with pipes and red expansion vessel for the 'Current heating system' slot, while no readable nameplate photo is provided, supporting the missing status.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22722-3f28-7262-bd12-1393e93caa4e"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "4de79312-09c1-4786-af04-56ff91d32a12": {
+      "status": "filled",
+      "value": {
+        "text": "76 cm clear width, 185 cm lowest height (access via basement stairs only).",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Reported in transcript that basement stairs are the only access route, with 76 cm clear width and 185 cm lowest height. Skeptic: Transcript confirms the stairs are the only access route (#166, #170) with 76 cm clear width (#169, #171) and 185 cm lowest height (#170, #171).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Only way, yes.",
+            "segment": 166
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Seventy-six clear.",
+            "segment": 169
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one eighty-five. That's the lowest point.",
+            "segment": 170
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "f2efc498-c270-4a19-8943-9f390c5c98c6": {
+      "status": "needs_human",
+      "value": {
+        "text": "Utility/boiler room is currently cluttered with stored items and will not be cleared before the end of October; dark discoloration patch visible on the concrete floor; 12 cm clearance left to the door. Existing 1997 oil boiler (35 kW), oil tanks (approx. 3,500 L oil remaining), and 300 L solar tank under the stairs are planned for removal.",
+        "type": "Freetext"
+      },
+      "confidence": 0.85,
+      "source_kind": "visual_observation",
+      "reason": "Compiled from visual observations of the utility room and reported details on basement readiness, door clearance, and existing heating components to be removed. Skeptic: Photo-02 shows a cluttered utility/boiler room and a dark discoloration patch on the concrete floor, and transcript-01 supports the end-of-October clearing timeline (#314), 12 cm door clearance (#176), 1997 35 kW boiler (#142, #144), 3,500 L oil remaining (#150), 300 L solar tank under the stairs (#154), and removal of the oil tanks and old boiler (#300). However, the transcript does not confirm that the 300 L solar tank is planned for removal.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22722-3f28-7262-bd12-1393e93caa4e"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "1997",
+            "segment": 142
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Thirty-five kilowatt",
+            "segment": 144
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "dismantling the old boiler",
+            "segment": 300
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "There's still about three and a half thousand litres in there.",
+            "segment": 150
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Removing the oil tanks",
+            "segment": 300
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Solar tank under the stairs.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Three hundred litres.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That goes. Once it's empty.",
+            "segment": 192
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And I've only got twelve centimetres left to the door.",
+            "segment": 176
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I won't have the basement cleared before the end of October.",
+            "segment": 314
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "5dd345d5-89fc-4db5-a60c-31599a7fdf5c": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "a2aa5384-bca5-49f5-8528-3055955fa440": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "47566c1b-17c6-4817-9bdc-70113588cc01"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "The distance from the proposed outdoor heat pump location along the garage wall to the neighbour's back wall is reported as 7.40 m, which falls in the 5-10 m range. Skeptic: Speaker 1 states the distance is 7.40 m ('Seven forty') to the neighbour's back wall (#202), which falls within the 5-10 m range.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Seven forty. To their back wall.",
+            "segment": 202
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "c72e7218-9c14-4299-84a9-f85a80aee8dc": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "79565e30-ddba-4d23-8c30-919750cdd168"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Reported that the current digital meter is not smart and will be replaced with a smart meter by the grid operator. Skeptic: Speaker 1 states the existing digital meter is not smart and will be swapped for a smart meter by the grid operator.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "You'll get a smart meter from the grid operator.",
+            "segment": 126
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Digital, but not smart.",
+            "segment": 128
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0": {
+      "status": "filled",
+      "value": {
+        "text": "Proposed outdoor unit location is at the back in the yard along the garage wall on a self-poured concrete plinth, 12 to 15 m from the indoor room. Proposed core hole exits just above the garage window through a 50 to 60 cm sandstone wall with 25 cm of concrete in front. Rats and mice are present, so lines are planned in a metal duct along the wall. Potential neighbour privacy wall up to 1.75 m.",
+        "type": "Freetext"
+      },
+      "confidence": 0.85,
+      "source_kind": "reported",
+      "reason": "Summarizes the reported outdoor unit placement, plinth plan, distance to indoor room, wall penetration location and wall construction, pest protection, and potential neighbour privacy wall. Skeptic: All stated details are directly supported by transcript-01: yard location 12-15 m away (#173), garage wall and self-poured concrete plinth (#194), 50-60 cm sandstone wall with 25 cm concrete (#174), core hole above garage window (#212), rats/mice and planned metal duct (#206-#207), and potential 1.75 m neighbour privacy wall (#204).",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Outside at the back is the yard, that's where I'd want the unit.",
+            "segment": 173
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That's twelve, fifteen metres from here.",
+            "segment": 173
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Along the garage wall. I'd dig out here, pour a foundation, raise it up and put the unit on top. A nice concrete plinth.",
+            "segment": 194
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "outside spot for the core hole. There, just above the garage window.",
+            "segment": 212
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The walls down here are sandstone, fifty, sixty centimetres.",
+            "segment": 174
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And then another twenty-five of concrete in front.",
+            "segment": 174
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "We have rats and mice out here.",
+            "segment": 206
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "the lines go in a metal duct along the wall.",
+            "segment": 207
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "A privacy wall, up to one seventy-five.",
+            "segment": 204
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "04111cdb-40ae-4417-a193-33ded8e28e7d": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "Customer's date of birth is not mentioned in the provided sources.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No § 14a EnWG module option is mentioned in the provided sources.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No control box connection type (EEBUS or relay contact) is mentioned in the provided sources.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "0c08e347-ba0f-481b-875a-622e45450818": {
+      "status": "filled",
+      "value": {
+        "type": "Radio",
+        "part_id": "3ce3e0ff-d955-4e79-ab40-d9734e8a7678"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Reported that the homeowner's son has an existing plug-in balcony PV system on the upper balcony. Skeptic: Speaker 2 reports an existing plug-in balcony PV system with two panels and an 800 W micro-inverter.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Jonas has that plug-in thing on his balcony. Up top.",
+            "segment": 83
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "your son's balcony kit",
+            "segment": 125
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "f730f804-c238-4e42-aa2e-a58745297225": {
+      "status": "filled",
+      "value": {
+        "text": "Plug-in balcony PV system: 2 panels (approx. 400 W each), 800 W micro-inverter (manufacturer unknown), installed summer 2024.",
+        "type": "Freetext"
+      },
+      "confidence": 0.85,
+      "source_kind": "reported",
+      "reason": "Details of the existing plug-in balcony PV system are reported in the transcript, though the manufacturer is unknown. Skeptic: Speaker 2 states all listed details: plug-in balcony system, 2 panels of about 400 W each, 800 W micro-inverter, unknown manufacturer, installed in summer 2024.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Jonas has that plug-in thing on his balcony. Up top.",
+            "segment": 83
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two panels. Four hundred watt each, I think.",
+            "segment": 86
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "an eight hundred watt inverter, one of those little micro ones",
+            "segment": 86
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "No idea. Something cheap off the internet.",
+            "segment": 88
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Summer before last. So 2024.",
+            "segment": 90
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "02312763-1094-45f4-89a8-7df62a843f2e": {
+      "status": "filled",
+      "value": {
+        "text": "1ESY1161842907 (main meter); 1EBZ0104472318 (second meter)",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Both electricity meter numbers are reported in the transcript. Skeptic: Speaker 1 reads out both meter numbers: 1ESY1161842907 as the main meter and 1EBZ0104472318 as the mother's second meter.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one E S Y, one one six one, eight four two, nine zero seven",
+            "segment": 118
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "One E B Z, zero one zero four, four seven two, three one eight",
+            "segment": 121
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "28e68255-1c6f-4cec-93a1-f13444060f26": {
+      "status": "filled",
+      "value": {
+        "text": "Basement, in the middle, right next to the boiler room.",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Meter cabinet location is reported as in the middle of the basement, right next to the boiler room. Skeptic: Speaker 2 and the video narration confirm the meter cabinet is in the basement, in the middle, right next to the boiler room.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Basement, in the middle.",
+            "segment": 106
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Right next to the boiler room.",
+            "segment": 107
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 1.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "2541a74d-d6fb-4c29-b866-1a159bdac688": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Keyframes show the electricity meters in the meter cabinet. Skeptic: video-01@10s shows an old analog Ferraris meter and video-01@14s shows an analog meter alongside a grey digital meter, but in neither image is a meter number or 1.8.0 reading legible.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@10s",
+          "evidence_id": "01a22723-3b5f-753b-8e16-ffcc1c3010a1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "05b94107-b12a-45c5-9682-a538d7f8a6e4": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "c53e0089-f574-4d16-87e6-12e4046ac946": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "148134d0-069e-402e-8098-3799af32c279": {
+      "status": "needs_human",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "Photo quality check requires human review, and close-up photos of the meters and service connection box are still missing.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "6e3005da-1499-4a57-91de-79d6f15719b5": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "The customer's date of birth is not recorded in the site knowledge.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "493519fa-c6eb-463f-bc3b-1585317f8716": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "No selection for reduced grid fees (§ 14a EnWG) is recorded.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "562091a5-de37-4c4a-93a9-500f85b53a52": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "The connection type to the control box is not recorded.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "8d990f28-3dc4-43fc-9476-e34b06c5bb4f": {
+      "status": "filled",
+      "value": {
+        "text": "Main meter: 1ESY1161842907; Mother's meter: 1EBZ0104472318",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "Both electricity meter numbers are reported in the transcript. Skeptic: Speaker 1 explicitly reads out both the main meter number (1ESY1161842907) and the mother's meter number (1EBZ0104472318) in the transcript.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one E S Y, one one six one, eight four two, nine zero seven",
+            "segment": 118
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "One E B Z, zero one zero four, four seven two, three one eight",
+            "segment": 121
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "56a5c6e3-8b48-4181-9015-1ba7b54b6282": {
+      "status": "filled",
+      "value": {
+        "text": "Basement, in the middle, right next to the boiler room",
+        "type": "Freetext"
+      },
+      "confidence": 0.9,
+      "source_kind": "reported",
+      "reason": "The meter cabinet location is reported as in the middle of the basement, right next to the boiler room. Skeptic: Speaker 2 states the meters are in the basement, in the middle, right next to the boiler room, and the video narration confirms the meter cabinet is in the basement.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Basement, in the middle.",
+            "segment": 106
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Right next to the boiler room.",
+            "segment": 107
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 1.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "3f99f655-a4fe-4fc8-87d0-411c9d5083c7": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "Whether to apply for a meter is not confirmed; only a planned smart meter replacement by the grid operator is mentioned.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "8725cdfd-dd2a-4a6f-8de6-a927291132ab": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.8,
+      "source_kind": "visual_observation",
+      "reason": "Keyframe shows the digital electricity meter in the meter cabinet, though a clear close-up photo is still needed to read the meter number and 1.8.0 reading. Skeptic: The keyframe shows a wide view of the open meter cabinet with two meters, fuses, and breakers, but it is too far away and blurry to read either the meter number or the 1.8.0 reading.",
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        }
+      ],
+      "applicability": "shown"
+    },
+    "ddae4772-80e2-452f-b0a7-d32d8fc084e9": {
+      "status": "missing",
+      "value": null,
+      "confidence": null,
+      "source_kind": null,
+      "reason": "No supporting evidence found.",
+      "evidence": [],
+      "applicability": "shown"
+    },
+    "025b3032-678d-4113-828c-ac733e37f1cf": {
+      "status": "missing",
+      "value": null,
+      "confidence": 0.0,
+      "source_kind": null,
+      "reason": "Photo quality checks have not been verified, and some uploaded photos have quality issues such as unreadable labels or cut-off subjects.",
+      "evidence": [],
+      "applicability": "shown"
+    }
+  },
+  "findings": [
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Scaffolding area photos incomplete",
+      "item_ids": [
+        "b3d365c5-3e1b-44f1-a790-d3f8cb089a81"
+      ],
+      "fingerprint": "missing:scaffolding area photos incomplete|4fc31a8b1339e431",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Front and back, that's enough.",
+            "segment": 231
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": true,
+      "title": "Possible asbestos in 1970s corrugated fibre-cement roofing",
+      "item_ids": [
+        "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b"
+      ],
+      "fingerprint": "asbestos_suspected|2c3b2a4b82fb617a",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The main roof is still the old grey corrugated sheets from the seventies. Fibre cement.",
+            "segment": 64
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22722-3f39-7047-8306-129a9ca671c6"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: service connection box, closed",
+      "item_ids": [
+        "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
+      ],
+      "fingerprint": "promise:connection_box",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I'll photograph that one closed.",
+            "segment": 139
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: spot for the new indoor unit",
+      "item_ids": [
+        "7715652d-e2de-475b-9653-781ce74620f3"
+      ],
+      "fingerprint": "promise:indoor",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Let me take a picture of the spot.",
+            "segment": 164
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: core hole, inside",
+      "item_ids": [
+        "409f7ad8-414c-4014-9461-a28450eae8d7"
+      ],
+      "fingerprint": "promise:penetration_inside",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Okay. Let me photograph where the core hole goes from inside. Here, up by the ceiling, in this corner. Outside that comes out just above the garage window.",
+            "segment": 181
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Existing plug-in balcony PV system",
+      "item_ids": [],
+      "fingerprint": "existing_installation|e3b0c44298fc1c14",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Jonas has that plug-in thing on his balcony. Up top.",
+            "segment": 83
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two panels. Four hundred watt each, I think.",
+            "segment": 86
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "an eight hundred watt inverter, one of those little micro ones",
+            "segment": 86
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "No idea. Something cheap off the internet.",
+            "segment": 88
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Summer before last. So 2024.",
+            "segment": 90
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "your son's balcony kit",
+            "segment": 125
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": true,
+      "title": "Suspected asbestos in 1970s corrugated fibre-cement roof",
+      "item_ids": [
+        "c492d8da-7a50-4054-b0ee-6a3420847abf"
+      ],
+      "fingerprint": "asbestos_suspected|5092025a80540142",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The main roof is still the old grey corrugated sheets from the seventies. Fibre cement.",
+            "segment": 64
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Multiple roof obstacles present",
+      "item_ids": [
+        "c492d8da-7a50-4054-b0ee-6a3420847abf"
+      ],
+      "fingerprint": "roof_obstacles|5092025a80540142",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "the building office made me put those dormers on. The little triangle ones.",
+            "segment": 10
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "They're all over the roof now.",
+            "segment": 12
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one of the dormers and the chimney",
+            "segment": 69
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The snow guards and the roof steps have to be moved, too.",
+            "segment": 98
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "the bits next to the roof window",
+            "segment": 269
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Roof obstacles reducing usable PV area",
+      "item_ids": [
+        "1aa2942f-cf3c-4dbc-bd41-354d75390a11"
+      ],
+      "fingerprint": "roof_obstacles|901d1b86e9d901d9",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "the building office made me put those dormers on. The little triangle ones.",
+            "segment": 10
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "They're all over the roof now.",
+            "segment": 12
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one of the dormers and the chimney",
+            "segment": 69
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The snow guards and the roof steps have to be moved, too.",
+            "segment": 98
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "the bits next to the roof window",
+            "segment": 269
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "four dormers on the east side",
+            "segment": 54
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "West face, that's free apart from the roof window.",
+            "segment": 68
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Close-up roof tile photo missing",
+      "item_ids": [
+        "8386b490-4831-4fd2-b8b1-2b2029872d15"
+      ],
+      "fingerprint": "missing:close up roof tile photo missing|155d5746eee5a47d",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": true,
+      "title": "Meter cabinet requires replacement",
+      "item_ids": [
+        "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+        "9b1143a1-f60c-4c6a-8344-c20a9f6817ee"
+      ],
+      "fingerprint": "meter_cabinet_replacement|3945a7b215db0988",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 14.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 10.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@10s",
+          "evidence_id": "01a22723-3b5f-753b-8e16-ffcc1c3010a1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "original one from the sixties",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "no free space in there",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Wooden board",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "screw-in fuses",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 13.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Existing solar thermal system to be decommissioned",
+      "item_ids": [
+        "1de0a7b5-efbc-484b-8b99-b7894753754a",
+        "4a8e978c-35ba-49ef-b311-dc0b423a03d7"
+      ],
+      "fingerprint": "existing_installation|5f71eba7f7e8027a",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-01",
+          "evidence_id": "01a22722-3f14-76be-a7cf-66cef20bac24"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22722-3f5c-7621-88d1-739159d09d66"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two of them are broken. You can't get spare parts, the manufacturer went bust.",
+            "segment": 71
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I'd take it off and, uh, put PV there.",
+            "segment": 72
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "They run from the basement up through the whole stairwell.",
+            "segment": 73
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "They have to be sealed properly.",
+            "segment": 75
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Proposed 300 L hot water tank may be undersized for reported demand",
+      "item_ids": [
+        "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+        "aeea755f-d220-41f8-9175-f22d35fbc349"
+      ],
+      "fingerprint": "risk:proposed 300 l hot water tank may be undersized for reported|ff1594d7b105593d",
+      "established": false,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And the boiler has another two hundred.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Three hundred litres.",
+            "segment": 154
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "With the heat pump you'd get a three hundred litre hot water tank.",
+            "segment": 155
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "We've got two showers going in the morning.",
+            "segment": 156
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "He lies in there for hours and keeps letting hot water in.",
+            "segment": 157
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: outdoor unit location with surroundings",
+      "item_ids": [
+        "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9"
+      ],
+      "fingerprint": "promise:outdoor",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Okay. Picture of the location, with a bit of the surroundings...",
+            "segment": 211
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Tight basement access for heat pump indoor unit and tanks",
+      "item_ids": [
+        "4de79312-09c1-4786-af04-56ff91d32a12"
+      ],
+      "fingerprint": "indoor_access_risk|b80c4cf59bc1989f",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "The indoor unit is sixty wide, that goes through.",
+            "segment": 171
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Only way, yes.",
+            "segment": 166
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Seventy-six clear.",
+            "segment": 169
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "one eighty-five. That's the lowest point.",
+            "segment": 170
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And I've only got twelve centimetres left to the door.",
+            "segment": 176
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing readable nameplate photo of current heating system",
+      "item_ids": [
+        "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0"
+      ],
+      "fingerprint": "missing:missing readable nameplate photo of current heating system|736e02f59c0313bb",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing photos of planned indoor unit location and interior wall penetration",
+      "item_ids": [
+        "7715652d-e2de-475b-9653-781ce74620f3",
+        "409f7ad8-414c-4014-9461-a28450eae8d7"
+      ],
+      "fingerprint": "missing:missing photos of planned indoor unit location and interior |13e53aa13acd11d4",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Basement clearing and oil tank removal required before installation",
+      "item_ids": [
+        "f2efc498-c270-4a19-8943-9f390c5c98c6"
+      ],
+      "fingerprint": "risk:basement clearing and oil tank removal required before insta|2f36ae7ea4f45022",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22722-3f28-7262-bd12-1393e93caa4e"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "There's still about three and a half thousand litres in there.",
+            "segment": 150
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Removing the oil tanks",
+            "segment": 300
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "I won't have the basement cleared before the end of October.",
+            "segment": 314
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing photos of outdoor heat pump location and outside wall penetration",
+      "item_ids": [
+        "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+        "5dd345d5-89fc-4db5-a60c-31599a7fdf5c"
+      ],
+      "fingerprint": "missing:missing photos of outdoor heat pump location and outside wal|eafbfc4cbaac1a07",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": true,
+      "title": "Meter cabinet replacement likely required",
+      "item_ids": [
+        "c72e7218-9c14-4299-84a9-f85a80aee8dc"
+      ],
+      "fingerprint": "meter_cabinet_replacement|baba9cc761db0d86",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 14.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 10.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@10s",
+          "evidence_id": "01a22723-3b5f-753b-8e16-ffcc1c3010a1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "original one from the sixties",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Wooden board",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "screw-in fuses",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: core hole, outside",
+      "item_ids": [
+        "5dd345d5-89fc-4db5-a60c-31599a7fdf5c"
+      ],
+      "fingerprint": "promise:penetration_outside",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And one of the outside spot for the core hole. There, just above the garage window.",
+            "segment": 212
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "risk",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "Existing plug-in balcony PV system present",
+      "item_ids": [
+        "0c08e347-ba0f-481b-875a-622e45450818",
+        "f730f804-c238-4e42-aa2e-a58745297225"
+      ],
+      "fingerprint": "existing_installation|082a8a9fd8d9bbfc",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Jonas has that plug-in thing on his balcony. Up top.",
+            "segment": 83
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Two panels. Four hundred watt each, I think.",
+            "segment": 86
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "an eight hundred watt inverter, one of those little micro ones",
+            "segment": 86
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Summer before last. So 2024.",
+            "segment": 90
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "your son's balcony kit",
+            "segment": 125
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Missing close-up photos of meters and service connection box",
+      "item_ids": [
+        "2541a74d-d6fb-4c29-b866-1a159bdac688",
+        "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+        "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
+      ],
+      "fingerprint": "missing:missing close up photos of meters and service connection box|311d73254b17dcda",
+      "established": true,
+      "evidence": []
+    },
+    {
+      "kind": "risk",
+      "severity": "high",
+      "blocks_readiness": true,
+      "title": "Meter cabinet replacement likely required",
+      "item_ids": [
+        "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+        "3f99f655-a4fe-4fc8-87d0-411c9d5083c7"
+      ],
+      "fingerprint": "meter_cabinet_replacement|ba666566fa974515",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 14.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 10.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@10s",
+          "evidence_id": "01a22723-3b5f-753b-8e16-ffcc1c3010a1"
+        },
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "video-01@14s",
+          "evidence_id": "01a22723-3bb2-753b-9fa8-6c8e518c546c"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "original one from the sixties",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "no free space in there",
+            "segment": 110
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Wooden board",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "screw-in fuses",
+            "segment": 111
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "video_time",
+            "t_seconds": 13.0
+          },
+          "source_id": "video-01",
+          "evidence_id": "01a22722-4070-7416-b4a4-1899224f8323"
+        }
+      ]
+    },
+    {
+      "kind": "quality",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "photo-02: photo quality (label unreadable)",
+      "item_ids": [],
+      "fingerprint": "quality|photo-02|e3b0c44298fc1c14",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-02",
+          "evidence_id": "01a22722-3f28-7262-bd12-1393e93caa4e"
+        }
+      ]
+    },
+    {
+      "kind": "quality",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "photo-03: photo quality (subject cut off)",
+      "item_ids": [],
+      "fingerprint": "quality|photo-03|e3b0c44298fc1c14",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-03",
+          "evidence_id": "01a22722-3f39-7047-8306-129a9ca671c6"
+        }
+      ]
+    },
+    {
+      "kind": "quality",
+      "severity": "info",
+      "blocks_readiness": false,
+      "title": "photo-05: photo quality (subject cut off)",
+      "item_ids": [],
+      "fingerprint": "quality|photo-05|e3b0c44298fc1c14",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "whole_image"
+          },
+          "source_id": "photo-05",
+          "evidence_id": "01a22722-3f5c-7621-88d1-739159d09d66"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: close-up of a roof tile",
+      "item_ids": [
+        "8386b490-4831-4fd2-b8b1-2b2029872d15"
+      ],
+      "fingerprint": "promise:roof_tile",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Perfect, I'll take a close-up of one later.",
+            "segment": 67
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Thanks. Close-up of the tile... and the back. Good.",
+            "segment": 104
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: meter number and 1.8.0 reading",
+      "item_ids": [
+        "2541a74d-d6fb-4c29-b866-1a159bdac688",
+        "8725cdfd-dd2a-4a6f-8de6-a927291132ab"
+      ],
+      "fingerprint": "promise:meter_1_8_0",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "Let me get a photo, so the number and the one-point-eight reading are both on it.",
+            "segment": 119
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        },
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "And your mother's. One E B Z, zero one zero four, four seven two, three one eight. Photo.",
+            "segment": 121
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    },
+    {
+      "kind": "missing",
+      "severity": "medium",
+      "blocks_readiness": false,
+      "title": "Promised on site, not in the visit: feed-in reading 2.8.0",
+      "item_ids": [
+        "05b94107-b12a-45c5-9682-a538d7f8a6e4"
+      ],
+      "fingerprint": "promise:meter_2_8_0",
+      "established": true,
+      "evidence": [
+        {
+          "locator": {
+            "type": "transcript_segment",
+            "quote": "That's your son's balcony kit. Photo of that as well.",
+            "segment": 125
+          },
+          "source_id": "transcript-01",
+          "evidence_id": "01a22722-3f65-73af-9227-5594218bbda9"
+        }
+      ]
+    }
+  ],
+  "clarifications": [
+    {
+      "kind": "single_choice",
+      "question": "Has the customer already received an offer from a competitor?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take a photo from the ground of the other side of the house (front or back) where scaffolding will stand.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take a close-up photo of one of the spare roof tiles stored in the garage so we can identify the tile type.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "professional_review",
+      "question": "Verify the exact roof covering on the main roof and dormers, resolve whether corrugated fibre-cement sheets are present on the main roof, and assess potential asbestos risk before PV planning.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take a clear close-up photo of the nameplate on your current oil boiler.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please document the exact planned standing location for the new heat pump indoor unit with a photo.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please document the planned interior wall penetration point to the outside with a photo.",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take a photo of the planned outdoor heat pump location along the garage wall in the back yard, showing the surrounding area.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take a photo from outside showing the wall area just above the garage window where the core hole is planned.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Should the two electricity meters in the basement be merged into one?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please take clear close-up photos of the electricity meters (showing the meter numbers and 1.8.0/2.8.0 readings) and the closed service connection box.",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Which § 14a EnWG option for reduced grid fees should be selected?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "free_text",
+      "question": "What is the customer's date of birth?",
+      "target_role": "homeowner"
+    },
+    {
+      "kind": "single_choice",
+      "question": "Which option for reduced grid fees (§ 14a EnWG) should be selected?",
+      "target_role": "professional"
+    },
+    {
+      "kind": "request_photo",
+      "question": "Please provide a clear close-up photo of the electricity meter showing the readable meter number and the current 1.8.0 reading.",
+      "target_role": "professional"
+    }
+  ],
+  "readiness": {
+    "ready": false,
+    "blocking_finding_ids": [
+      "01a22725-8347-73c2-bc83-ab912d2956a4",
+      "01a22725-8343-716e-a787-340eb6196aeb",
+      "01a22725-834c-779e-9602-b6284f5922fd",
+      "01a22725-8362-763c-8575-a03a25a8e2c9",
+      "01a22725-8367-77ca-b818-5a279c968fb5"
+    ],
+    "unresolved_required_item_ids": [
+      "9e6950c6-70b7-4121-acb7-f4a348826585",
+      "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+      "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+      "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+      "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+      "8386b490-4831-4fd2-b8b1-2b2029872d15",
+      "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+      "7715652d-e2de-475b-9653-781ce74620f3",
+      "409f7ad8-414c-4014-9461-a28450eae8d7",
+      "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+      "5dd345d5-89fc-4db5-a60c-31599a7fdf5c"
+    ]
+  }
+}

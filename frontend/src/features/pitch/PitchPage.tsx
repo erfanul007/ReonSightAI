@@ -1,9 +1,10 @@
 // The pitch as slides inside the app, so it uses the real tokens, fonts, bots and status chips (UI_UX §2).
 // Keys: → / Space next, ← back, Home / End, F fullscreen. A click on the stage also goes forward.
-// Screenshots in public/deck are real runs on the challenge dataset (Birkenallee 3, Ahornweg 2), not mock data.
+// Screenshots in public/deck are real runs on the challenge dataset (Birkenallee 3, Ahornweg 2), not mock data. Logos in public/deck/logos:
+// Simple Icons (CC0) and the partners' own marks.
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Camera, Check, ChevronLeft, ChevronRight, Hand, Quote, ShieldQuestion, X } from 'lucide-react'
+import { ArrowRight, Ban, Camera, ChevronLeft, ChevronRight, ClipboardCheck, Ear, FileCheck, Hand, MessageSquareText, Quote, Ruler, ShieldQuestion, Sparkles, TriangleAlert, X, Zap } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo, LogoMark, StatusChip, type ChipStatus } from '@/components/ui'
 import { Bot } from '@/features/bots/Bot'
@@ -17,7 +18,7 @@ const EASE = [0.16, 1, 0.3, 1] as const
 const STATIC = import.meta.env.BASE_URL === './'
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 // Challenge dataset photos, as used in the test visits (evaluation/scripts/build_visits.py).
-const PHOTO = { cabinet: '1l7ird1l7ird1l7i', asbestos: 'j2dsl7j2dsl7j2ds', box: 'g9h527g9h527g9h5' }
+const PHOTO = { cabinet: '1l7ird1l7ird1l7i', asbestos: 'j2dsl7j2dsl7j2ds' }
 
 /** Fades and lifts in when `on`; stays in the layout while hidden so nothing jumps. */
 function R({ on = true, delay = 0, x = 0, y = 18, className, children }: { on?: boolean; delay?: number; x?: number; y?: number; className?: string; children: ReactNode }) {
@@ -69,20 +70,31 @@ function Crew({ name, say, size = 1.5, working, delay = 0, className }: { name: 
   )
 }
 
+/** A partner or technology logo on a white tile, so one file works on light and ink slides. Files: public/deck/logos. */
+const Brand = ({ name, className }: { name: string; className?: string }) => (
+  <span className={cn('grid size-11 shrink-0 place-items-center rounded-[12px] border border-line bg-white p-2', className)}>
+    <img src={asset(`deck/logos/${name.includes('.') ? name : `${name}.svg`}`)} alt="" draggable={false} className="size-full object-contain" />
+  </span>
+)
+
 // ---------- 1 · title
 
 function TitleSlide() {
   return (
-    <div className="grid h-full grid-cols-[0.82fr_1.18fr] items-center gap-12">
+    <div className="grid h-full grid-cols-[1fr_1fr] items-center gap-10">
       <div>
         <R><Logo className="mb-10 origin-left scale-125" /></R>
-        <R delay={0.12}><Title className="text-[88px]">Visit once.<br /><span className="text-leaf">Plan right.</span></Title></R>
-        <R delay={0.28}><p className="mt-7 max-w-[430px] text-[22px] leading-snug text-muted">The site-visit copilot for solar, storage and heat pump installers.</p></R>
-        <R delay={0.42}><p className="mt-9 inline-block rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-semibold">Reonic track · Big Berlin Hack 2026</p></R>
+        <R delay={0.12}><Title className="text-[76px] whitespace-nowrap">No surprises on<br /><span className="text-leaf">installation day.</span></Title></R>
+        <R delay={0.28}><p className="mt-7 max-w-[450px] text-[22px] leading-snug text-muted">ReonSight turns one site visit into a planning checklist your planner can trust.</p></R>
+        <R delay={0.42}>
+          <p className="mt-9 inline-flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 pr-5 pl-1.5 text-[13px] font-semibold">
+            <Brand name="reonic" className="size-8 rounded-full border-0 p-0" />Reonic track · Big Berlin Hack 2026
+          </p>
+        </R>
       </div>
       <R delay={0.3} x={40} y={0} className="relative pt-[70px]">
-        <Crew name="Link" say="259 facts into one house" delay={1.1} className="absolute top-0 left-8" />
-        <Crew name="Doubt" say="16 items block planning" working delay={1.5} className="absolute top-0 right-24" />
+        <Crew name="Link" say="259 facts found" delay={1.1} className="absolute top-0 left-8" />
+        <Crew name="Doubt" say="16 points still open" working delay={1.5} className="absolute top-0 right-24" />
         <Frame src="report.jpg" alt="The report for Birkenallee 3: a schematic house with flagged components and the verdict 'Not yet'" label="Birkenallee 3 · the report" className="rotate-1" />
       </R>
     </div>
@@ -119,33 +131,68 @@ function PainSlide({ step }: { step: number }) {
       </div>
       <R on={step >= 2} className="mt-5 flex items-baseline gap-4 text-[20px] font-semibold text-on-ink">
         <span className="font-display text-[46px] leading-none tracking-[-0.03em] text-sun">55</span>
-        <span>checklist fields, typed by hand after every visit. <span className="text-sage">The costly ones are the easy ones to miss.</span></span>
+        <span>checklist fields, typed by hand after every visit. <span className="text-sage">The expensive ones are the easy ones to miss.</span></span>
       </R>
     </div>
   )
 }
 
-// ---------- 3 · the idea
+// ---------- 3 · how it works, in the installer's day (PRD §2 journey)
+
+const JOURNEY = [
+  { icon: Camera, when: 'On site', who: 'Consultant', title: 'Shoot, film, talk.', body: 'Photos, a walkthrough clip, the conversation or a voice note. No new habits.' },
+  { icon: Sparkles, when: 'Minutes later', who: 'ReonSight', title: 'The checklist is drafted.', body: 'Every field comes with its proof, or is marked open.' },
+  { icon: ClipboardCheck, when: 'Review', who: 'Consultant', title: 'Check, not type.', body: 'Accept, correct or reject each answer. Risks come first.' },
+  { icon: MessageSquareText, when: 'Gaps', who: 'Homeowner', title: 'A missing photo by SMS.', body: 'The homeowner gets a message and sends it. No second visit.' },
+  { icon: FileCheck, when: 'Handover', who: 'Planner', title: 'Ready to plan, or not yet.', body: 'The planner gets the checklist and a report, with every risk settled.' },
+]
+
+function JourneySlide() {
+  return (
+    <div className="flex h-full flex-col">
+      <R><Kicker>How it works</Kicker></R>
+      <R delay={0.1}><Title className="text-[54px]">From the doorstep to the <span className="text-leaf">planner's desk.</span></Title></R>
+      <div className="mt-10 grid flex-1 grid-cols-5 gap-4">
+        {JOURNEY.map(({ icon: Icon, when, who, title, body }, i) => (
+          <R key={when} delay={0.25 + i * 0.14}>
+            <Sticker className={cn('relative flex h-full flex-col px-5 py-5', who === 'ReonSight' && 'bg-ink text-on-ink')}>
+              <div className="flex items-center justify-between">
+                <span className="grid size-[50px] place-items-center rounded-[15px] border-2 border-ink bg-sun text-ink"><Icon aria-hidden className="size-6" strokeWidth={2.25} /></span>
+                <span className={cn('font-display text-[40px] leading-none tracking-[-0.03em]', who === 'ReonSight' ? 'text-ink-line' : 'text-line')}>{i + 1}</span>
+              </div>
+              <p className={cn('mt-5 text-[12.5px] font-bold tracking-[.1em] uppercase', who === 'ReonSight' ? 'text-sun' : 'text-sun-text')}>{when} · {who}</p>
+              <p className="mt-1.5 font-display text-[23px] leading-tight tracking-[-0.02em]">{title}</p>
+              <p className={cn('mt-2.5 text-[15.5px] leading-snug', who === 'ReonSight' ? 'text-sage' : 'text-muted')}>{body}</p>
+            </Sticker>
+          </R>
+        ))}
+      </div>
+      <R delay={1.1} className="pt-5 text-[19px] font-semibold">The consultant stops typing and starts reviewing. <span className="text-muted">The planner gets a visit they can build on.</span></R>
+    </div>
+  )
+}
+
+// ---------- 3 · the product
 
 const STATUSES: ChipStatus[] = ['filled', 'missing', 'conflict', 'needs_human']
 
-function IdeaSlide() {
+function ProductSlide() {
   const rows = [
-    { icon: Quote, title: 'It proves every answer', body: <>The photo, the video second or the exact sentence. One click away.</> },
-    { icon: ShieldQuestion, title: 'It doubts itself', body: <><span className="mb-1.5 flex flex-wrap gap-1.5">{STATUSES.map((s) => <StatusChip key={s} status={s} />)}</span>Unsure never becomes an answer.</> },
-    { icon: Hand, title: 'You stay in charge', body: <>Accept, correct or reject. An open critical risk blocks the handover.</> },
+    { icon: Quote, title: 'Every answer shows its source', body: <>The photo, the second of video or the exact sentence. One click.</> },
+    { icon: ShieldQuestion, title: "It says when it isn't sure", body: <><span className="mb-1.5 flex flex-wrap gap-1.5">{STATUSES.map((s) => <StatusChip key={s} status={s} />)}</span>Gaps and contradictions get flagged. Nothing is guessed.</> },
+    { icon: Hand, title: 'The consultant decides', body: <>Accept, correct or reject. An open asbestos or meter cabinet risk stops the handover to planning.</> },
   ]
   return (
     <div className="flex h-full flex-col">
-      <R><Kicker>The idea</Kicker></R>
-      <R delay={0.1}><Title className="text-[52px]">Not autofill. A copilot that knows<br />what it <span className="text-leaf">doesn't know.</span></Title></R>
+      <R><Kicker>Why installers can trust it</Kicker></R>
+      <R delay={0.1}><Title className="text-[50px]">Photos and the conversation go in.<br />A checklist <span className="text-leaf">with proof</span> comes out.</Title></R>
       <div className="mt-8 grid min-h-0 flex-1 grid-cols-[0.78fr_1.22fr] gap-10">
         <ul className="space-y-5">
           {rows.map(({ icon: Icon, title, body }, i) => (
             <motion.li key={title} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.35 + i * 0.3 }} className="flex gap-4">
               <span className="grid size-[54px] shrink-0 place-items-center rounded-[16px] border-2 border-ink bg-sun shadow-[0_4px_0_0_#10241c]"><Icon aria-hidden className="size-7" strokeWidth={2.25} /></span>
               <div>
-                <p className="font-display text-[25px] leading-tight tracking-[-0.02em]">{title}</p>
+                <p className="font-display text-[24px] leading-tight tracking-[-0.02em]">{title}</p>
                 <div className="mt-1 text-[15.5px] leading-snug text-muted">{body}</div>
               </div>
             </motion.li>
@@ -165,88 +212,101 @@ function IdeaSlide() {
   )
 }
 
-// ---------- 4 · closing the gap
+// ---------- 5 · the hard cases. Every line in quotes is a flag from the Birkenallee 3 run of 29 Nov
+// (evaluation/reports/V2-C-20261129T105700.json), as the pipeline wrote it.
 
-const VONAGE = 'M9.279 11.617l-4.54-10.07H0l6.797 15.296a.084.084 0 0 0 .153 0zm9.898-10.07s-6.148 13.868-6.917 15.565c-1.838 4.056-3.2 5.07-4.588 5.289a.026.026 0 0 0 .004.052h4.34c1.911 0 3.219-1.285 5.06-5.341C17.72 15.694 24 1.547 24 1.547z'
-const GEMINI = 'M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81'
-/** Brand marks from Simple Icons (CC0). Partners without a mark there show their name only. */
-const Mark = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="size-[18px] shrink-0"><path d={d} /></svg>
+const CASES = [
+  { icon: TriangleAlert, title: 'It knows what 1970s roof sheets mean', flag: 'Suspected asbestos in 1970s corrugated fibre-cement roof sheets', stop: true },
+  { icon: Ear, title: 'It hears one thing and sees another', flag: 'Conflicting roof covering and roof-face evidence between transcript and photos' },
+  { icon: Zap, title: 'It reads the fuse box', flag: 'Meter cabinet assessment needed due to screw-in fuses', stop: true },
+  { icon: Ruler, title: 'It thinks like an installer', flag: 'Narrow 60 cm side passage with gate and cables restricts outdoor unit access' },
+  { icon: Hand, title: 'It remembers the promised photo', flag: 'Promised on site, not in the visit: core hole, inside' },
+  { icon: Ban, title: 'It knows what is not your job', flag: 'Requested top-floor air conditioning outside company scope' },
+]
+
+function CasesSlide() {
+  return (
+    <div className="flex h-full flex-col">
+      <R><Kicker>One real run · Birkenallee 3 · 5 photos, 1 clip, 1 conversation</Kicker></R>
+      <R delay={0.1}><Title className="text-[54px]">Six things a busy consultant <span className="text-leaf">can miss.</span></Title></R>
+      <div className="mt-8 grid flex-1 grid-cols-3 grid-rows-2 gap-5">
+        {CASES.map(({ icon: Icon, title, flag, stop }, i) => (
+          <R key={title} delay={0.25 + i * 0.1}>
+            <Sticker className="flex h-full flex-col px-6 py-5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] border-2 border-ink bg-sun"><Icon aria-hidden className="size-5" strokeWidth={2.25} /></span>
+                <p className="font-display text-[21px] leading-tight tracking-[-0.02em]">{title}</p>
+              </div>
+              <p className="mt-3.5 font-mono text-[13.5px] leading-snug text-ink-2">"{flag}"</p>
+              {stop && <p className="mt-auto pt-2 text-[12.5px] font-bold tracking-[.08em] text-coral-text uppercase">Blocks planning until checked</p>}
+            </Sticker>
+          </R>
+        ))}
+      </div>
+      <p className="pt-3 text-[12px] text-muted">Quoted as the pipeline wrote them, 29 Nov 2026.</p>
+    </div>
+  )
+}
+
+// ---------- 4 · closing the gap
 
 function GapSlide({ step }: { step: number }) {
   return (
     <div className="grid h-full grid-cols-[1fr_410px] gap-14">
       <div className="flex flex-col">
-        <R><Kicker ink>No second trip</Kicker></R>
-        <R delay={0.1}><Title className="text-bg">A missing photo is a <span className="text-sun">text message.</span></Title></R>
+        <R><Kicker ink>Instead of a second visit</Kicker></R>
+        <R delay={0.1}><Title className="text-[50px] text-bg">Missing a photo? <span className="text-sun">Ask the homeowner by SMS.</span></Title></R>
         <R delay={0.25} className="mt-9">
           <div className="flex items-center gap-5 rounded-tile bg-surface px-6 py-5 text-ink">
             <div className="grid size-[92px] shrink-0 place-items-center overflow-hidden rounded-card border-2 border-dashed border-stone bg-sand">
               {step >= 1
-                ? <motion.div initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', duration: 0.6, bounce: 0.4, delay: 0.2 }} className="size-full"><Shot id={PHOTO.box} alt="The house connection box" /></motion.div>
+                ? <motion.div initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', duration: 0.6, bounce: 0.4, delay: 0.2 }} className="size-full"><Shot id={PHOTO.asbestos} alt="The grey corrugated roof sheets" /></motion.div>
                 : <Camera aria-hidden className="size-8 text-stone" />}
             </div>
             <div className="flex-1">
-              <p className="text-[13px] font-semibold text-muted">Checklist photo slot</p>
-              <p className="text-[21px] font-semibold">House connection box</p>
+              <p className="text-[13px] font-semibold text-muted">Required photo</p>
+              <p className="text-[21px] font-semibold">Close-up of the roof sheets</p>
             </div>
             <StatusChip key={step >= 1 ? 'f' : 'm'} status={step >= 1 ? 'filled' : 'missing'} className="px-3.5 py-1.5 text-[14px]" />
           </div>
         </R>
-        <R on={step >= 1} className="mt-5 text-[18px] text-sage">The homeowner sends it. The consultant accepts it. The checklist updates.</R>
-        <R delay={0.4} className="mt-auto flex gap-3 text-[14px] font-semibold text-on-ink">
-          <span className="flex items-center gap-2 rounded-full border border-ink-line px-4 py-2"><Mark d={VONAGE} />SMS by Vonage</span>
-          <span className="rounded-full border border-ink-line px-4 py-2">Nothing goes out until the consultant approves</span>
+        <R on={step >= 1} className="mt-5 text-[18px] text-sage">ReonSight writes the message. The consultant approves it. The homeowner replies with the photo, and the checklist fills in.</R>
+        <R delay={0.4} className="mt-auto flex items-center gap-3 text-[14px] font-semibold text-on-ink">
+          <Brand name="vonage" className="size-9" />
+          <span>Sent through Vonage, only after the consultant approves.</span>
         </R>
       </div>
       <R delay={0.3} x={40} y={0} className="relative self-center pt-[62px]">
-        <Crew name="Echo" say="Drafted from what is still open" delay={1.1} className="absolute top-0 left-[38%]" />
+        <Crew name="Echo" say="I wrote this from what is missing" delay={1.1} className="absolute top-0 left-[38%]" />
         <Frame src="sms.jpg" alt="The copilot's SMS draft to the homeowner, asking for a photo of the roof sheets, with an Approve and send button" label="Birkenallee 3 · SMS draft" />
       </R>
     </div>
   )
 }
 
-// ---------- 5 · the crew: agent workflow, knowledge graph, A2UI (AGENT_WORKFLOWS §2, §3)
+// ---------- 5 · the engine (AGENT_WORKFLOWS §2, §3)
 
 const STATIONS: { bots: string[]; role: string; note: string }[] = [
-  { bots: ['Sort'], role: 'Intake', note: 'Neutral IDs. Filenames are never read.' },
-  { bots: ['Scout'], role: 'Scope planner', note: 'Decides what this visit must prove.' },
-  { bots: ['Lens', 'Echo'], role: 'Investigators', note: 'One call per photo, clip and transcript chunk.' },
-  { bots: ['Link'], role: 'Knowledge graph', note: 'Facts become components of one house.' },
-  { bots: ['Tick'], role: 'Analyst', note: 'Answers each checklist segment, with citations.' },
-  { bots: ['Doubt'], role: 'Skeptic', note: 'Re-reads the original evidence. Rejects weak claims.' },
-  { bots: ['Rig'], role: 'Publisher', note: 'Code validates. One transaction.' },
+  { bots: ['Sort'], role: 'Intake', note: 'Takes in photos, clips, voice' },
+  { bots: ['Scout'], role: 'Planner', note: 'Decides what this visit must prove' },
+  { bots: ['Lens', 'Echo'], role: 'Investigators', note: 'Look and listen, one source at a time' },
+  { bots: ['Link'], role: 'Knowledge graph', note: 'Joins all facts into one picture of the house' },
+  { bots: ['Tick'], role: 'Analyst', note: 'Answers the checklist, with sources' },
+  { bots: ['Doubt'], role: 'Sceptic', note: 'Re-reads the evidence, rejects weak claims' },
+  { bots: ['Rig'], role: 'Publisher', note: 'Code checks every answer before it lands' },
 ]
-const ALLIES = [
-  { name: 'Gemini', d: GEMINI, job: 'eyes and brain' },
-  { name: 'Gradium', job: 'voice notes' },
-  { name: 'Vonage', d: VONAGE, job: 'homeowner SMS' },
-  { name: 'Tavily', job: 'equipment look-up' },
+const RULES = [
+  ['The AI proposes.', 'Fixed rules decide.'],
+  ['Two sources disagree?', 'Both are kept and shown.'],
+  ['Fix one answer.', 'Only that part runs again.'],
 ]
 
-function GraphMini() {
-  const node = 'stroke-ink [stroke-width:1.5]'
-  return (
-    <svg viewBox="0 0 300 74" className="h-[74px] w-full" role="img" aria-label="Two sources point at one component; one of them disagrees and the claim is kept as a conflict">
-      {[['M48 18 L138 37', 'var(--color-sage)', ''], ['M48 58 L138 37', 'var(--color-coral)', '4 4'], ['M162 37 L250 37', 'var(--color-sun)', '']].map(([d, stroke, dash], i) => (
-        <motion.path key={d} d={d} fill="none" stroke={stroke} strokeWidth={2.5} strokeDasharray={dash || undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 + i * 0.25 }} />
-      ))}
-      <circle cx={36} cy={18} r={11} className={cn(node, 'fill-sky')} /><text x={54} y={12} fontSize={9.5} className="fill-on-ink font-mono">photo-01 · seen</text>
-      <circle cx={36} cy={58} r={11} className={cn(node, 'fill-coral')} /><text x={54} y={72} fontSize={9.5} className="fill-on-ink font-mono">10:53 · said</text>
-      <circle cx={150} cy={37} r={14} className={cn(node, 'fill-sun')} /><text x={170} y={27} fontSize={9.5} className="fill-on-ink font-mono">meter cabinet</text>
-      <rect x={250} y={25} width={44} height={24} rx={7} className={cn(node, 'fill-leaf')} /><text x={272} y={41} fontSize={9.5} textAnchor="middle" className="fill-surface font-mono">item</text>
-    </svg>
-  )
-}
-
-function CrewSlide({ step }: { step: number }) {
-  const panel = 'rounded-tile border border-ink-line bg-white/5 px-5 py-4'
-  const head = 'mb-2 font-mono text-[11.5px] font-semibold tracking-[.12em] text-sun uppercase'
+function EngineSlide({ step }: { step: number }) {
   return (
     <div className="flex h-full flex-col text-on-ink">
-      <R><Kicker ink>Mission briefing · under the hood</Kicker></R>
-      <R delay={0.1}><Title className="text-[48px] text-bg">No giant prompt. <span className="text-sun">A crew with orders.</span></Title></R>
-      <div className="relative mt-6 grid grid-cols-7 gap-2">
+      <R><Kicker ink>The engine</Kicker></R>
+      <R delay={0.1}><Title className="text-[52px] text-bg">A crew of AI agents. <span className="text-sun">One job each.</span></Title></R>
+      <div className="relative mt-12 grid grid-cols-7 gap-2">
         <svg aria-hidden viewBox="0 0 1000 4" preserveAspectRatio="none" className="absolute top-[34px] right-[6%] left-[6%] h-1 w-[88%]">
           <motion.path d="M0 2h1000" stroke="var(--color-sun)" strokeWidth={3} strokeDasharray="3 9" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0.6 }} animate={{ pathLength: 1 }} transition={{ duration: 1.8, delay: 0.3, ease: 'easeInOut' }} />
         </svg>
@@ -257,44 +317,83 @@ function CrewSlide({ step }: { step: number }) {
             </div>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.2 }}>
               <p className="mt-2 font-mono text-[11.5px] font-semibold tracking-[.12em] text-sun uppercase">{bots.join(' + ')}</p>
-              <p className="mt-0.5 text-[15px] font-semibold">{role}</p>
-              <p className="mx-auto mt-0.5 max-w-[150px] text-[12px] leading-snug text-sage">{note}</p>
+              <p className="mt-0.5 text-[16px] font-semibold">{role}</p>
+              <p className="mx-auto mt-1 max-w-[150px] text-[13px] leading-snug text-sage">{note}</p>
             </motion.div>
           </div>
         ))}
       </div>
-      <R on={step >= 1} className="mt-5 grid grid-cols-3 gap-4">
-        <div className={panel}>
-          <p className={head}>Intel · knowledge graph</p>
-          <GraphMini />
-          <p className="mt-1.5 text-[13px] leading-snug text-sage">Evidence, claims and components per site. A walk of 1 to 2 hops feeds each answer. <span className="text-on-ink">Competing claims are kept, never merged away.</span></p>
-        </div>
-        <div className={panel}>
-          <p className={head}>Rules of engagement</p>
-          <ul className="space-y-1.5 text-[14px] leading-snug">
-            {['The model proposes. Code decides.', 'Typed contracts: option IDs and exact quotes are checked', 'A Skeptic verdict, then one repair round at most', 'A fix re-runs only the segments it touches', 'Tests drive the real loop with a scripted fake model'].map((t) => (
-              <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-sun" strokeWidth={3} />{t}</li>
-            ))}
-          </ul>
-        </div>
-        <div className={panel}>
-          <p className={head}>Comms · A2UI</p>
-          <p className="text-[14px] leading-snug">Open questions reach the consultant as A2UI v0.9 controls, generated per question.</p>
-          <p className="mt-2.5 flex flex-wrap gap-1.5 text-[12.5px] font-semibold">
-            {['Choice', 'Measurement', 'Photo', "I don't know"].map((t) => <span key={t} className="rounded-full border border-sage px-2.5 py-1">{t}</span>)}
-          </p>
-          <p className="mt-2.5 text-[13px] leading-snug text-sage">Live progress streams as events. <span className="text-on-ink">A human decision is never overwritten.</span></p>
-        </div>
-      </R>
-      <R on={step >= 2} className="mt-auto flex items-center gap-2.5">
-        <p className="mr-1 font-mono text-[11.5px] font-semibold tracking-[.12em] text-sun uppercase">Allies</p>
-        {ALLIES.map(({ name, d, job }) => (
-          <span key={name} className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-[13.5px] whitespace-nowrap">
-            {d && <Mark d={d} />}<b className="font-semibold">{name}</b><span className="text-sage">{job}</span>
-          </span>
+      <R on={step >= 1} className="mt-16 grid grid-cols-3 gap-5">
+        {RULES.map(([a, b]) => (
+          <div key={a} className="rounded-tile border border-ink-line bg-white/5 px-6 py-5">
+            <p className="font-display text-[25px] leading-tight tracking-[-0.02em]">{a}<br /><span className="text-sun">{b}</span></p>
+          </div>
         ))}
-        <span className="ml-auto font-mono text-[11px] whitespace-nowrap text-sage">LangGraph · Pydantic · PostgreSQL · NetworkX</span>
       </R>
+    </div>
+  )
+}
+
+// ---------- numbers. One batch of three full runs on 29 Nov 2026, 12:48, thinking level low (D58) (evaluation/reports/V{1,2,3}-C-20261129T115*.json),
+// tokens logged per call, priced at the Gemini list price ($3 input, $15 output and reasoning, per million tokens).
+// The totals in the bottom band add the five earlier runs of 28 and 29 Nov (docs/evaluation.md).
+
+const VISITS = [
+  { name: 'A clear house', caught: 'Old meter cabinet', risks: '1 of 1', min: '3.8', cost: '$2.54', links: 141 },
+  { name: 'A high-risk house', caught: 'Asbestos roof, old meter cabinet', risks: '2 of 2', min: '3.6', cost: '$2.71', links: 210 },
+  { name: 'A house full of contradictions', caught: 'Hot-water contradiction', risks: '1 of 1', min: '4.1', cost: '$2.47', links: 179 },
+]
+
+const Fig = ({ n, unit, ink }: { n: string; unit: string; ink?: boolean }) => (
+  <p className="tabular font-display text-[34px] leading-none tracking-[-0.03em]">
+    <span className={ink ? 'text-sun' : 'text-leaf'}>{n}</span><span className={cn('ml-1.5 font-sans text-[13px] font-semibold tracking-normal', ink ? 'text-sage' : 'text-muted')}>{unit}</span>
+  </p>
+)
+
+function NumbersSlide() {
+  return (
+    <div className="flex h-full flex-col">
+      <R><Kicker>Measured on Reonic's photos, transcripts and checklist</Kicker></R>
+      <R delay={0.1}><Title className="text-[54px]">It caught every risk that <span className="text-leaf">costs money.</span></Title></R>
+      <div className="mt-7 grid flex-1 grid-cols-4 gap-4">
+        {VISITS.map(({ name, caught, risks, min, cost, links }, i) => (
+          <R key={name} delay={0.25 + i * 0.12}>
+            <Sticker className="flex h-full flex-col px-5 py-5">
+              <p className="text-[12.5px] font-bold tracking-[.1em] text-sun-text uppercase">Visit {i + 1}</p>
+              <p className="mt-1 font-display text-[22px] leading-tight tracking-[-0.02em]">{name}</p>
+              <p className="mt-2.5 text-[14.5px] leading-snug text-muted">Caught: <span className="font-semibold text-ink">{caught}</span></p>
+              <div className="mt-auto space-y-3 pt-3">
+                <Fig n={risks} unit="critical risks" />
+                <Fig n={min} unit="minutes, hands off" />
+                <Fig n={cost} unit="AI cost" />
+                <p className="text-[13px] font-semibold text-muted">{links} of {links} source links valid</p>
+              </div>
+            </Sticker>
+          </R>
+        ))}
+        <R delay={0.65}>
+          <div className="flex h-full flex-col rounded-tile bg-ink px-5 py-5 text-on-ink">
+            <p className="text-[12.5px] font-bold tracking-[.1em] text-sun uppercase">Then a human steps in</p>
+            <p className="mt-1 font-display text-[22px] leading-tight tracking-[-0.02em]">Only what changed runs again.</p>
+            <div className="mt-auto space-y-4 pt-3">
+              <div>
+                <p className="mb-1.5 text-[14px] font-semibold">The consultant corrects an answer</p>
+                <Fig ink n="50" unit="seconds · 2 AI calls · $0.13" />
+              </div>
+              <div>
+                <p className="mb-1.5 text-[14px] font-semibold">The homeowner sends a new photo</p>
+                <Fig ink n="2.5" unit="minutes · 10 AI calls · $0.64" />
+              </div>
+            </div>
+          </div>
+        </R>
+      </div>
+      <R delay={0.85} className="mt-4 grid grid-cols-3 gap-4 rounded-tile border-2 border-ink bg-surface px-6 py-3.5">
+        <Fig n="4 of 4" unit="critical risks caught, in every run" />
+        <Fig n="2,628" unit="source links checked, all valid" />
+        <Fig n="0" unit="risky claims published without evidence" />
+      </R>
+      <p className="pt-2.5 text-[12px] text-muted">Three test visits built from the challenge dataset, expected answers written first. Run on 29 Nov 2026 with Gemini at list price; eight full runs in total. Before the model's reasoning level was set to low (D58), a run took 12 to 20 minutes and about $8.</p>
     </div>
   )
 }
@@ -302,78 +401,6 @@ function CrewSlide({ step }: { step: number }) {
 const Sticker = ({ className, children }: { className?: string; children: ReactNode }) => (
   <div className={cn('rounded-tile border-2 border-ink bg-surface shadow-sticker', className)}>{children}</div>
 )
-
-// ---------- 6 · proof (docs/evaluation.md, measured 2026-11-28)
-
-function Bar({ label, n, of, on, tone, delay }: { label: string; n: number; of: number; on: boolean; tone: string; delay: number }) {
-  return (
-    <div className="flex items-center gap-4">
-      <p className="w-[124px] shrink-0 text-[15px] font-semibold text-muted">{label}</p>
-      <div className="h-8 flex-1 overflow-hidden rounded-full border-2 border-ink bg-surface">
-        <motion.div className={cn('h-full rounded-full', tone)} initial={{ width: 0 }} animate={{ width: on ? `${(n / of) * 100}%` : 0 }} transition={{ duration: 0.9, ease: EASE, delay }} />
-      </div>
-      <p className="tabular w-16 shrink-0 font-display text-[26px] tracking-[-0.02em]">{n}<span className="text-stone">/{of}</span></p>
-    </div>
-  )
-}
-
-function ProofSlide({ step }: { step: number }) {
-  return (
-    <div className="flex h-full flex-col">
-      <R><Kicker>How we know it works</Kicker></R>
-      <R delay={0.1}><Title>Same model. Same three visits.</Title></R>
-      <div className="mt-6 grid grid-cols-[1.35fr_1fr] gap-8">
-        <R delay={0.25}>
-          <Sticker className="px-7 py-5">
-            <p className="mb-3 text-[17px] font-semibold">Critical risks flagged</p>
-            <div className="space-y-3">
-              <Bar label="Our pipeline" n={4} of={4} on tone="bg-leaf" delay={0.5} />
-              <Bar label="One big prompt" n={0} of={4} on tone="bg-stone" delay={0.5} />
-            </div>
-            <p className="mt-4 mb-3 text-[17px] font-semibold">All expected flags</p>
-            <div className="space-y-3">
-              <Bar label="Our pipeline" n={7} of={7} on tone="bg-leaf" delay={0.8} />
-              <Bar label="One big prompt" n={0} of={7} on tone="bg-stone" delay={0.8} />
-            </div>
-          </Sticker>
-        </R>
-        <div className="grid gap-5">
-          <R delay={0.4} x={30} y={0}>
-            <div className="rounded-tile bg-ink px-7 py-5 text-on-ink">
-              <p className="tabular font-display text-[50px] leading-none tracking-[-0.03em] text-sun">1,448<span className="text-[28px] text-sage"> / 1,448</span></p>
-              <p className="mt-2 text-[16px] font-semibold">citations lead to a real source</p>
-            </div>
-          </R>
-          <R delay={0.55} x={30} y={0}>
-            <div className="rounded-tile bg-ink px-7 py-5 text-on-ink">
-              <p className="font-display text-[50px] leading-none tracking-[-0.03em] text-sun">0</p>
-              <p className="mt-2 text-[16px] font-semibold">critical claims without evidence</p>
-            </div>
-          </R>
-        </div>
-      </div>
-      <R on={step >= 1} className="mt-5">
-        <div className="flex items-center gap-7 rounded-tile border-2 border-dashed border-coral bg-coral-soft px-7 py-3">
-          <p className="w-[150px] shrink-0 font-display text-[21px] leading-tight tracking-[-0.02em] text-coral-text">Where it still misses</p>
-          <div className="flex flex-1 items-end gap-5">
-            {[['Clear house', 94], ['High-risk house', 77], ['Conflicts and gaps', 80]].map(([name, pct], i) => (
-              <div key={name} className="flex-1">
-                <p className="text-[13px] font-semibold text-ink-2">{name}</p>
-                <div className="relative mt-1.5 h-5 rounded-full bg-surface">
-                  <motion.div className={cn('h-full rounded-full', (pct as number) >= 90 ? 'bg-leaf' : 'bg-coral')} initial={false} animate={{ width: step >= 1 ? `${pct}%` : 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.2 + i * 0.12 }} />
-                  <i aria-hidden className="absolute -top-1 left-[90%] h-7 w-0.5 bg-ink" />
-                </div>
-                <p className="tabular mt-1 text-[14px] font-bold">{pct}% answers right</p>
-              </div>
-            ))}
-          </div>
-          <p className="w-[170px] shrink-0 text-[13.5px] leading-snug font-semibold text-ink-2">Target 90%.<br />1 or 2 photos per visit in the wrong slot.<br />11 to 20 min per visit.</p>
-        </div>
-      </R>
-      <p className="mt-auto pt-2 text-[12px] text-muted">Three fictional test visits with answers written first, one run each, measured 28 Nov. The one-prompt baseline is scored only on flags in a form the scorer recognises.</p>
-    </div>
-  )
-}
 
 // ---------- 7 · business impact (the presenter's own numbers; nothing here is measured)
 
@@ -430,7 +457,7 @@ function ImpactSlide() {
               <span className="flex items-center gap-2"><i aria-hidden className="size-3 rounded-full bg-sun" />{Math.round(r.paperwork)} h less paperwork</span>
               <span className="flex items-center gap-2"><i aria-hidden className="size-3 rounded-full bg-leaf" />{Math.round(r.trips)} h of second trips avoided</span>
             </div>
-            <p className="mt-auto pt-4 text-[13px] leading-snug text-sage">An illustration, not a measurement. Assumes a {REVIEW_MIN} minute review instead of typing, and half of second trips avoided. Surprises on installation day come on top.</p>
+            <p className="mt-auto pt-4 text-[13px] leading-snug text-sage">Your numbers, simple math: a {REVIEW_MIN} minute review instead of typing, and half of the second trips avoided. Surprises on installation day come on top.</p>
           </div>
         </R>
       </div>
@@ -438,7 +465,90 @@ function ImpactSlide() {
   )
 }
 
-// ---------- 8 · close
+// ---------- 8 · partners (README "Partner technologies"; each one is a thin adapter in backend/src/reonsight/integrations)
+
+const PARTNERS = [
+  { logo: 'googlegemini', name: 'Google Gemini', job: 'The eyes and the brain', how: 'Reads every photo, clip and sentence, fills the checklist, then double-checks its own work.', where: 'Every stage · the copilot' },
+  { logo: 'gradium', name: 'Gradium', job: 'The ears', how: 'A voice note spoken on site becomes a transcript. You can also just ask the copilot out loud.', where: 'Voice notes · voice ask' },
+  { logo: 'vonage', name: 'Vonage', job: 'The line to the homeowner', how: 'Texts the homeowner for the one photo that is missing, after the consultant approves.', where: 'Follow-up SMS' },
+  { logo: 'tavily', name: 'Tavily', job: 'The lookup', how: 'Finds the data sheet for the inverter or boiler from the model number on its label.', where: 'Equipment references' },
+  { logo: 'aikido.png', name: 'Aikido', job: 'The guard', how: 'Reviewed the whole repository. 46 findings, one of them high, ranked into our hardening list.', where: 'Code security review' },
+]
+
+function PartnersSlide() {
+  return (
+    <div className="flex h-full flex-col">
+      <R><Kicker>Partner tracks</Kicker></R>
+      <R delay={0.1}><Title className="text-[54px]">Five partners. <span className="text-leaf">Five real jobs.</span></Title></R>
+      <div className="mt-9 grid flex-1 grid-cols-5 gap-4">
+        {PARTNERS.map(({ logo, name, job, how, where }, i) => (
+          <R key={name} delay={0.25 + i * 0.12}>
+            <Sticker className="flex h-full flex-col px-5 py-6">
+              <Brand name={logo} className="size-16 rounded-[16px] p-3" />
+              <p className="mt-5 font-display text-[24px] leading-tight tracking-[-0.02em]">{name}</p>
+              <p className="mt-1 text-[14px] font-bold tracking-[.06em] text-sun-text uppercase">{job}</p>
+              <p className="mt-4 text-[15.5px] leading-snug text-muted">{how}</p>
+              <p className="mt-auto pt-4 font-mono text-[12px] font-semibold text-ink-2">{where}</p>
+            </Sticker>
+          </R>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ---------- 9 · under the hood: a glance, not a tour
+
+const STACK = [
+  ['langgraph', 'LangGraph', 'the pipeline'],
+  ['pydantic', 'Pydantic', 'typed contracts'],
+  ['postgresql', 'PostgreSQL', 'one source of truth'],
+  ['fastapi', 'FastAPI', 'API and live events'],
+  ['python', 'Python', 'backend'],
+  ['react', 'React', 'the app'],
+  ['typescript', 'TypeScript', 'end to end types'],
+  ['ffmpeg', 'ffmpeg', 'video keyframes'],
+]
+const EXTRAS = [
+  'A knowledge graph of every house',
+  'Questions rendered as A2UI v0.9 controls',
+  '"I\'ll send a photo of that": spoken promises are checked',
+  'Live progress, streamed while the crew works',
+  'A recorded run replays with no network',
+  '540+ tests, none calls a paid API',
+]
+
+function HoodSlide() {
+  return (
+    <div className="flex h-full flex-col text-on-ink">
+      <R><Kicker ink>For the curious</Kicker></R>
+      <R delay={0.1}><Title className="text-[54px] text-bg">There is a lot <span className="text-sun">under the hood.</span></Title></R>
+      <div className="mt-9 grid grid-cols-4 gap-3.5">
+        {STACK.map(([logo, name, job], i) => (
+          <R key={name} delay={0.25 + i * 0.06}>
+            <div className="flex items-center gap-3.5 rounded-tile border border-ink-line bg-white/5 px-4 py-3.5">
+              <Brand name={logo} />
+              <div>
+                <p className="text-[17px] leading-tight font-semibold">{name}</p>
+                <p className="text-[13px] text-sage">{job}</p>
+              </div>
+            </div>
+          </R>
+        ))}
+      </div>
+      <div className="mt-11 grid grid-cols-3 gap-x-8 gap-y-6">
+        {EXTRAS.map((t, i) => (
+          <R key={t} delay={0.8 + i * 0.08} className="flex items-baseline gap-3 text-[19px] font-semibold">
+            <i aria-hidden className="size-2 shrink-0 -translate-y-0.5 rounded-full bg-sun" />{t}
+          </R>
+        ))}
+      </div>
+      <R delay={1.4} className="mt-auto pb-3 text-[15px] text-sage">Built on Reonic's own checklist blocks and option IDs, so it reads any checklist made from them.</R>
+    </div>
+  )
+}
+
+// ---------- 10 · close
 
 function CloseSlide() {
   return (
@@ -448,8 +558,7 @@ function CloseSlide() {
       </motion.div>
       <R delay={0.2}><Title className="text-[96px]">Visit once. <span className="text-leaf">Plan right.</span></Title></R>
       <R delay={0.4}><p className="mt-5 text-[23px] text-muted">Fewer second trips. Fewer surprises on installation day. Less paperwork.</p></R>
-      <R delay={0.55}><p className="mt-2 text-[16px] font-semibold text-sun-text">Built on Reonic's own checklist blocks and option IDs.</p></R>
-      <div className="mt-8 flex items-end gap-3">
+      <div className="mt-9 flex items-end gap-3">
         {['Sort', 'Scout', 'Lens', 'Echo', 'Link', 'Tick', 'Doubt', 'Rig'].map((b, i) => <Crew key={b} name={b} size={1.25} delay={0.8 + i * 0.09} />)}
       </div>
       <p className="mt-1.5 font-mono text-[11.5px] font-semibold tracking-[.14em] text-muted uppercase">The crew, reporting for duty</p>
@@ -470,11 +579,15 @@ type SlideDef = { id: string; tone: 'light' | 'ink'; steps: number; render: (ste
 const SLIDES: SlideDef[] = [
   { id: 'Title', tone: 'light', steps: 0, render: () => <TitleSlide /> },
   { id: 'The problem', tone: 'ink', steps: 2, render: (s) => <PainSlide step={s} /> },
-  { id: 'The idea', tone: 'light', steps: 0, render: () => <IdeaSlide /> },
-  { id: 'No second trip', tone: 'ink', steps: 1, render: (s) => <GapSlide step={s} /> },
-  { id: 'The crew', tone: 'ink', steps: 2, render: (s) => <CrewSlide step={s} /> },
-  { id: 'Proof', tone: 'light', steps: 1, render: (s) => <ProofSlide step={s} /> },
+  { id: 'How it works', tone: 'light', steps: 0, render: () => <JourneySlide /> },
+  { id: 'The product', tone: 'light', steps: 0, render: () => <ProductSlide /> },
+  { id: 'Hard cases', tone: 'light', steps: 0, render: () => <CasesSlide /> },
+  { id: 'Ask the homeowner', tone: 'ink', steps: 1, render: (s) => <GapSlide step={s} /> },
+  { id: 'The engine', tone: 'ink', steps: 1, render: (s) => <EngineSlide step={s} /> },
+  { id: 'Numbers', tone: 'light', steps: 0, render: () => <NumbersSlide /> },
   { id: 'Value', tone: 'light', steps: 0, render: () => <ImpactSlide /> },
+  { id: 'Partners', tone: 'light', steps: 0, render: () => <PartnersSlide /> },
+  { id: 'Under the hood', tone: 'ink', steps: 0, render: () => <HoodSlide /> },
   { id: 'Close', tone: 'light', steps: 0, render: () => <CloseSlide /> },
 ]
 const STEPS = SLIDES.map((s) => s.steps)

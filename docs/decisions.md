@@ -476,3 +476,13 @@ set and the model used its default. One live photo call: 9.4 s on low against 14
 thinking tokens). `gemini-4-neon` refuses `minimal`, so low is the floor.
 Open: the accuracy figures in `docs/evaluation.md` were measured at the default level and have not been re-scored
 on low. `AI_THINKING_LEVEL=high` restores the measured setting.
+
+### D59 — The pitch shows measured figures per visit, from the runs on low
+
+2026-11-29. The Numbers slide shows one card per test visit (critical risks, wall time, model cost, reference
+integrity) and one for the update steps, all from the 29 Nov batch on `AI_THINKING_LEVEL=low`
+(`docs/evaluation.md`). Cost is tokens logged per call at the Gemini list price. This answers the open point of D58
+for the safety outputs: critical flag recall and reference integrity held on low. The deck leaves out answer accuracy
+and the failure list; they stay in `docs/evaluation.md` and the README. The Aikido card states the review result as
+exported (46 findings, 1 high, all open), not a fix. Rejected: the one-pass baseline bars (its 0 of 4 was a
+scoring-format lower bound).

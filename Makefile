@@ -15,7 +15,7 @@ openapi:
 	$(BACKEND) uv run python -m reonsight.scripts.export_openapi
 
 # Static pitch deck in docs/pitch: open index.html, nothing has to run. Rebuild after editing features/pitch.
-PITCH_PHOTOS := 1l7ird1l7ird1l7i j2dsl7j2dsl7j2ds g9h527g9h527g9h5
+PITCH_PHOTOS := 1l7ird1l7ird1l7i j2dsl7j2dsl7j2ds
 pitch:
 	cd frontend && pnpm exec vite build --config vite.pitch.config.ts
 	rm -rf docs/pitch/dataset docs/pitch/deck

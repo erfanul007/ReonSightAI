@@ -89,3 +89,25 @@ Reports: `V2-C-20261128T191301.json` and `V2-C-20261128T214356.json`.
   narration (D25), and the transcripts are adapted for V2 and V3.
 - **Latency.** gemini-4-neon at 10 concurrent calls means about 11–20 minutes per cold visit. A professional
   correction takes about 3 minutes.
+
+## 29 Nov 2026: thinking level low (D58), with cost
+
+One batch of three full runs on commit `7fe6de8` (`AI_THINKING_LEVEL=low`), fixtures v4, all three in parallel. Tokens
+were logged per call and priced at the Gemini list price ($3 input, $15 output and thinking, per million tokens).
+Reports: `V1-C-20261129T115155.json`, `V2-C-20261129T115139.json`, `V3-C-20261129T115535.json`.
+
+| Metric | V1 | V2 | V3 |
+| --- | --- | --- | --- |
+| Model calls, wall time | 38, 230 s | 36, 214 s | 36, 249 s |
+| Model cost | $2.54 | $2.71 | $2.47 |
+| Reference integrity | 141/141 | 210/210 | 179/179 |
+| Critical flag recall | 1/1 | 2/2 | 1/1 |
+| Critical unsupported claims | 0 | 0 | 0 |
+| Supported answer accuracy | 11/12 (92%) | 9/12 (75%) | 3/4 (75%) |
+
+- **Updates (V3).** The correction re-ran one segment: 2 calls, 50 s, $0.13, correction retained. The new photo re-ran
+  three segments: 10 calls, 150 s, $0.64, run `completed`.
+- **Against the default level.** Two runs the same morning on commit `76015d5` (no thinking level set): V2 took 732 s
+  and $7.74 (394 K thinking tokens against 83 K on low), V3 took 1100 s. Safety outputs were the same on both levels.
+  Reports: `V2-C-20261129T105700.json`, `V3-C-20261129T111729.json`.
+- **Limit.** One run per visit on low, so the accuracy figures say nothing about rates.
