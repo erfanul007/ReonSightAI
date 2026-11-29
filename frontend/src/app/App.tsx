@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
 import { BotLayer } from '@/features/bots'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Check, ChevronDown } from 'lucide-react'
 import { BrowserRouter, Link, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router'
 import { api } from '@/api'
 import { useSites } from '@/api/hooks'
@@ -16,32 +17,61 @@ import { PromiseLedgerPage } from '@/features/promises'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, retry: 1 } } })
 
-/** Demo persona switch (D31): the same browser shows the homeowner's page for the open site, or the demo site. */
-function RoleSwitch() {
+// The two demo users (D31, D56). There is no login: the installer is the default, the homeowner is one invite away.
+const INSTALLER = { initials: 'CC', name: 'Clara Consultant', role: 'Installer' }
+const HOMEOWNER = { initials: 'HF', name: 'Hanna Fischer', role: 'Homeowner' }
+
+/** The user chip is a menu: who you are, and the other profile to switch to (the homeowner of the open site). */
+function ProfileMenu() {
   const navigate = useNavigate()
   const sites = useSites().data ?? []
   const here = useMatch('/sites/:siteId')?.params.siteId
-  const siteId = here ?? (sites.find((s) => s.isDemo) ?? sites[0])?.id
+  const site = sites.find((s) => s.id === here) ?? sites.find((s) => s.isDemo) ?? sites[0]
+  const [open, setOpen] = useState(false)
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   async function asHomeowner() {
-    if (!siteId) return
+    if (!site) return
     setState('busy')
     try {
-      const invite = await api.createInvitation(siteId)
-      sessionStorage.setItem(DEMO_PERSONA_KEY, siteId)
+      const invite = await api.createInvitation(site.id)
+      sessionStorage.setItem(DEMO_PERSONA_KEY, site.id)
       navigate(new URL(invite.url, location.origin).pathname)
     } catch {
       setState('failed')
     }
   }
-  const tab = 'min-h-8 rounded-full px-3 text-[12.5px] font-semibold'
+  const avatar = 'grid size-7 shrink-0 place-items-center rounded-full font-display text-[11px]'
+  const row = 'flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-[13px]'
   return (
-    <div role="group" aria-label="View as" className="flex items-center gap-0.5 rounded-full border border-line bg-surface p-[3px]">
-      <span aria-current="true" className={`${tab} grid place-items-center bg-ink text-on-ink`}>Installer</span>
-      <button type="button" disabled={!siteId || state === 'busy'} onClick={() => void asHomeowner()}
-        title="See what the homeowner gets for this site" className={`${tab} text-muted transition enabled:hover:text-ink disabled:cursor-progress`}>
-        {state === 'failed' ? 'Homeowner · try again' : 'Homeowner'}
+    <div className="relative" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-2.5 rounded-full border border-line bg-surface py-[5px] pr-2.5 pl-[5px] text-[13px] font-semibold transition hover:border-ink">
+        <span aria-hidden className={`${avatar} bg-sky-soft text-sky`}>{INSTALLER.initials}</span>
+        {INSTALLER.name}
+        <ChevronDown aria-hidden className={`size-4 text-muted transition ${open ? 'rotate-180' : ''}`} />
       </button>
+      {open && (
+        <>
+          <button type="button" aria-label="Close the menu" tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-30 cursor-default" />
+          <div role="menu" aria-label="Switch profile" className="absolute right-0 z-40 mt-2 w-[290px] rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_30px_-12px_rgb(16_36_28/35%)]">
+            <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-bold tracking-[.04em] text-muted uppercase">Switch profile</p>
+            <div role="menuitemradio" aria-checked="true" tabIndex={0} className={`${row} bg-sand`}>
+              <span aria-hidden className={`${avatar} bg-sky-soft text-sky`}>{INSTALLER.initials}</span>
+              <span className="min-w-0 flex-1"><b className="block">{INSTALLER.name}</b><small className="text-muted">{INSTALLER.role}</small></span>
+              <Check aria-hidden className="size-4 text-leaf" strokeWidth={3} />
+            </div>
+            <button type="button" role="menuitemradio" aria-checked="false" disabled={!site || state === 'busy'} onClick={() => void asHomeowner()}
+              className={`${row} transition enabled:hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60`}>
+              <span aria-hidden className={`${avatar} bg-sun-soft text-sun-text`}>{HOMEOWNER.initials}</span>
+              <span className="min-w-0 flex-1">
+                <b className="block">{HOMEOWNER.name}</b>
+                <small className="block truncate text-muted">{site ? `${HOMEOWNER.role} · ${site.address?.split(',')[0] || site.name}` : `${HOMEOWNER.role} · open a site first`}</small>
+              </span>
+            </button>
+            {state === 'failed' && <p role="alert" className="px-2.5 py-1.5 text-xs font-semibold text-coral-text">That didn't switch. Try again.</p>}
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -50,13 +80,18 @@ function RoleSwitch() {
 function InstallerShell() {
   const home = useMatch('/')
   const { pathname } = useLocation()
+  // A browser left in the homeowner role (its site gone, or an installer page opened by hand) is refused the
+  // installer's data. Switch back once instead of telling the installer the API is offline.
+  const sites = useSites()
+  const qc = useQueryClient()
+  const refused = [401, 403].includes((sites.error as { status?: number } | null)?.status ?? 0) // bad session, or a homeowner's
+  useEffect(() => {
+    if (refused) void api.asProfessional().then(() => qc.invalidateQueries()).catch(() => undefined)
+  }, [refused, qc])
   return (
     <div className="flex h-full flex-col">
-      <AppBar className={`mx-4 mt-4 shrink-0 [&>span:last-child]:ml-0 ${home ? '' : 'max-md:hidden'}`}>
-        <div className="ml-auto flex items-center gap-3 max-md:hidden">
-          <Link to="/pitch" className="min-h-8 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-muted transition hover:text-ink">The pitch</Link>
-          <RoleSwitch />
-        </div>
+      <AppBar className={`mx-4 mt-4 shrink-0 ${home ? '' : 'max-md:hidden'}`} userSlot={<ProfileMenu />}>
+        <Link to="/pitch" className="ml-auto min-h-8 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-muted transition hover:text-ink max-md:hidden">The pitch</Link>
       </AppBar>
       {/* one journey: a page change rises in like every other step, never a hard cut */}
       <motion.div key={pathname} initial={phaseIn.initial} animate={phaseIn.animate} transition={phaseIn.transition} className="min-h-0 flex-1">
@@ -80,7 +115,7 @@ function DemoPersonaBar() {
   }
   return (
     <div className="sticky top-0 z-20 flex items-center justify-center gap-3 bg-ink px-4 py-2 text-[12.5px] font-semibold text-on-ink">
-      <span><span className="mr-1.5 rounded-md bg-sun px-1.5 py-0.5 text-[10.5px] font-bold text-ink">DEMO</span>Viewing as the homeowner</span>
+      <span><span className="mr-1.5 rounded-md bg-sun px-1.5 py-0.5 text-[10.5px] font-bold text-ink">DEMO</span>Viewing as {HOMEOWNER.name}, the homeowner</span>
       <button type="button" onClick={() => void back()} className="min-h-8 rounded-full bg-surface px-3 text-ink hover:bg-sun-soft">Back to installer</button>
     </div>
   )

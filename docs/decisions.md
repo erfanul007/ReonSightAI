@@ -444,3 +444,13 @@ only skipped a question whose text was identical (hot water was asked six ways).
   layout is unchanged.
 - The interface no longer states the two-minute clip limit. The limit itself (D11) still applies on upload.
 Rejected: a source column on clarifications (a migration an hour before the freeze).
+
+### D56 — The user chip is a profile menu with two named users; a refused installer page switches back
+
+2026-11-29. Refines D31. The "Installer / Homeowner" pill is gone: the user chip in the app bar opens a menu that
+lists both demo users, Clara Consultant (installer) and Hanna Fischer (homeowner of the open site), and switching is
+choosing the other profile. The homeowner profile is disabled until a site exists. The switch still issues an invite
+for that site, as before.
+A browser left in the homeowner role used to see "API offline" on the installer's home page, because the site list
+is refused with 403 (seen after the site it was invited to was deleted), or with 401 when the session cookie is
+no longer valid. The installer shell now switches back to the installer once on either and reloads the data. There is still no login (D27), so this grants nothing new.

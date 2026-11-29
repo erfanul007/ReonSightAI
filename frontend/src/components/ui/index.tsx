@@ -289,10 +289,12 @@ export function Logo({ className, markClassName, tone = 'dark' }: { className?: 
 /** Desktop app bar (every board frame's `.nav`): logo mark + wordmark left, the signed-in user chip right. */
 export function AppBar({
   user = { initials: 'CC', name: 'Clara Consultant' },
+  userSlot,
   children,
   className,
 }: {
   user?: { initials: string; name: string }
+  userSlot?: ReactNode // replaces the plain user chip, e.g. with the profile menu
   children?: ReactNode
   className?: string
 }) {
@@ -302,10 +304,12 @@ export function AppBar({
         <Logo />
       </Link>
       {children}
-      <span className="ml-auto flex items-center gap-2.5 rounded-full border border-line bg-surface py-[5px] pr-3 pl-[5px] text-[13px] font-semibold">
-        <span aria-hidden className="grid size-7 place-items-center rounded-full bg-sky-soft font-display text-[11px] text-sky">{user.initials}</span>
-        {user.name}
-      </span>
+      {userSlot ?? (
+        <span className="ml-auto flex items-center gap-2.5 rounded-full border border-line bg-surface py-[5px] pr-3 pl-[5px] text-[13px] font-semibold">
+          <span aria-hidden className="grid size-7 place-items-center rounded-full bg-sky-soft font-display text-[11px] text-sky">{user.initials}</span>
+          {user.name}
+        </span>
+      )}
     </header>
   )
 }
