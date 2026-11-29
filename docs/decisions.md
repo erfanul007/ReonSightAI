@@ -367,3 +367,15 @@ for callers that do not stream. The default thinking level is kept (owner's call
 A row whose file is gone returns 404; the frontend loads the site without that source's text, and a home card that
 cannot load says so. The snapshot refetch on run events is debounced (150 ms): subscribing replays the event history,
 which reloaded the whole site once per event (about 430 requests on opening a large site, now 22).
+
+### D49 — Prompts state what the code enforces; flags and questions are budgeted
+
+2026-11-29. Every agent prompt now names its inputs and the rules code already applies to its output (entity types
+in all three extraction prompts, quote and slot limits, evidence refs on findings, the copilot's citation-or-unknown
+rule). Per segment the Analyst raises every trigger that applies plus at most 3 further findings, and at most 3
+clarifications, one fact each; bank details, signatures and ID documents are asked only of the professional; the app
+adds "I don't know", the model never does. The Skeptic judges the claim a status makes, so a `conflict` or a
+catch-all `needs_human` can be supported. All prompt versions are bumped, so cached model outputs are not reused.
+Supersedes nothing. Open: clarifications are not de-duplicated across segments, tense is not stored on assertions,
+and items a professional has decided are filtered out of the Analyst's context, so its conflict rule for them
+never fires.
