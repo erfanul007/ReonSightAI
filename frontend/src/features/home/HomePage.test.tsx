@@ -74,4 +74,46 @@ describe('home routing', () => {
     await waitFor(() => expect(create).toHaveBeenCalledWith({ name: 'Ahornweg 2, Potsdam', address: 'Ahornweg 2, Potsdam' }))
     expect(await screen.findByText(/landed new-1 +1 files/)).toBeTruthy()
   })
+  // jsdom has no MediaRecorder: the same fake the composer tests use
+  class FakeRecorder {
+    mimeType = 'audio/webm'
+    state = 'inactive'
+    ondataavailable: ((e: { data: Blob }) => void) | null = null
+    onstop: (() => void) | null = null
+    stream: MediaStream // the recorder releases its tracks on stop
+    constructor(stream: MediaStream) { this.stream = stream }
+    start() { this.state = 'recording' }
+    stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob(['opus'], { type: this.mimeType }) }); this.onstop?.() }
+  }
+  const microphone = () => {
+    vi.stubGlobal('MediaRecorder', FakeRecorder)
+    vi.stubGlobal('navigator', { ...navigator, mediaDevices: { getUserMedia: () => Promise.resolve({ getTracks: () => [{ stop: () => {} }] }) } })
+  }
+  const speak = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask by voice' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and ask' }))
+  }
+
+  it('a spoken question is heard, then routed like a typed one', async () => {
+    microphone()
+    const heard = vi.spyOn(api, 'transcribeQuestion').mockResolvedValue("What's open at Birkenallee 3?")
+    renderHome()
+    await screen.findByText('Lindenweg 7')
+    await speak()
+    expect(await screen.findByText(/your message names it/)).toBeTruthy()
+    expect(heard.mock.calls[0][0]).toBe('a') // shortcut under test: transcription borrows the first site
+    await screen.findByText(/landed b What's open at Birkenallee 3\?/, undefined, { timeout: 4000 })
+    vi.unstubAllGlobals()
+  })
+
+  it('says so when the question was not heard, and routes nothing', async () => {
+    microphone()
+    vi.spyOn(api, 'transcribeQuestion').mockRejectedValue(new Error('stt down'))
+    renderHome()
+    await screen.findByText('Lindenweg 7')
+    await speak()
+    expect((await screen.findByRole('alert')).textContent).toMatch(/didn't catch that/)
+    expect(screen.queryByText(/names it|Which site/)).toBeNull()
+    vi.unstubAllGlobals()
+  })
 })

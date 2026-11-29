@@ -419,3 +419,12 @@ target is not part of the gate. The screenshots in `frontend/public/deck/` are r
 (Birkenallee 3, Ahornweg 2). The value slide is an illustration with the presenter's own assumptions, never a measured
 figure. Rejected: a PDF (no motion, no live sliders); an ES-module build (browsers block module scripts on `file://`);
 a single-file plugin (a new dependency for one page).
+
+### D54 — Voice ask on the home page, transcribed through the first site
+
+2026-11-29. Supersedes the voice spec's line that kept the microphone off the home composer (D46). The owner asked for
+it: a consultant lands on home and expects to speak there too. The home composer now records a question, has it
+transcribed and routes the heard text exactly like a typed one (the site it names, or the "which site?" question).
+Transcription stays the per-site route of D46 and the audio is still discarded, so home borrows the first site's
+route; an installer with no site yet gets no microphone on home. Open: a site-less transcribe route removes that
+limit. Rejected for now: adding that route (backend, contract and mock changes one hour before the freeze).

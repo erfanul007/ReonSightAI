@@ -143,8 +143,10 @@ export function Composer({
               </span>
             )}
           </button>
+          {alert}
           <div className="mt-2.5 -mb-1.5 flex items-center gap-2">
             {field}
+            {mic}
             {send}
           </div>
         </div>

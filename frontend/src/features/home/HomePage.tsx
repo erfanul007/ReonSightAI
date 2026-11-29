@@ -2,10 +2,11 @@
 // names (matchSite); when nothing names one, the assistant asks once: an existing site, or a new visit (address only).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { api } from '@/api'
 import { useCreateSite, useSites, useSnapshot } from '@/api/hooks'
 import type { SiteSnapshot, SiteSummary } from '@/api/types'
 import { Button, TextInput } from '@/components/ui'
-import { Composer, pillState, type PillTone } from '@/features/assistant'
+import { Composer, pillState, X1_COPY, type PillTone } from '@/features/assistant'
 import { buildHouseModel, IsoHouse } from '@/features/house'
 import type { SiteHandoff } from '@/features/site/SitePage'
 import { cn } from '@/lib/utils'
@@ -131,12 +132,25 @@ export function HomePage() {
   const list = sites.data ?? []
 
   async function route(input: { ask?: string; files?: File[] }) {
+    setVoice(null)
     const fromFiles = input.files ? await textOf(input.files) : { text: '', from: null }
     const byAsk = input.ask ? matchSite(input.ask, list) : null
     const byFiles = fromFiles.text ? matchSite(fromFiles.text, list) : null
     const match = byAsk ?? byFiles ?? undefined
     const reason = byAsk ? 'your message names it' : `${fromFiles.from} names it`
     setPending({ ...input, match, reason })
+  }
+
+  // A spoken question is heard, then routed like a typed one.
+  // shortcut: transcription is a per-site route and the audio is discarded (D46), so home borrows the first site; add a site-less route when an installer with no site yet must be able to speak.
+  const [voice, setVoice] = useState<'hearing' | 'failed' | null>(null)
+  async function hear(audio: File) {
+    setVoice('hearing')
+    try {
+      await route({ ask: await api.transcribeQuestion(list[0].id, audio) })
+    } catch {
+      setVoice('failed')
+    }
   }
 
   const pick = (site: SiteSummary | 'new', address?: string) => {
@@ -155,11 +169,13 @@ export function HomePage() {
         <Composer
           variant="drop"
           className="text-left"
-          pending={sites.isPending || create.isPending}
+          pending={sites.isPending || create.isPending || voice === 'hearing'}
           onSend={(ask) => void route({ ask })}
           onFiles={(files) => void route({ files })}
-          placeholder={list[0] ? `Or ask: "What's open at ${shortName(list[0])}?"` : 'Or ask a question'}
+          onVoice={list[0] ? (audio) => void hear(audio) : undefined}
+          placeholder={voice === 'hearing' ? X1_COPY.hearing : list[0] ? `Or ask: "What's open at ${shortName(list[0])}?"` : 'Or ask a question'}
         />
+        {voice === 'failed' && <p role="alert" className="mt-2 text-sm text-coral-text">{X1_COPY.voiceNotHeard}</p>}
         {!pending && list[0] && (
           <ul aria-label="Try asking" className="mt-3 flex flex-wrap justify-center gap-2">
             {[`What blocks planning at ${shortName(list[0])}?`, `What's still open at ${shortName(list[0])}?`, `What should I ask the homeowner at ${shortName(list[0])}?`].map((ask) => (
