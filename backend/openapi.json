@@ -1973,6 +1973,25 @@
         "title": "ItemState",
         "type": "object"
       },
+      "KeptEvidence": {
+        "properties": {
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "source_id"
+        ],
+        "title": "KeptEvidence",
+        "type": "object"
+      },
       "LookupReferences": {
         "description": "Look up \u2192 POST \u2026/entities/{entity_id}/references.",
         "properties": {
@@ -2143,6 +2162,97 @@
           "role"
         ],
         "title": "PersonaIn",
+        "type": "object"
+      },
+      "PromiseCounts": {
+        "properties": {
+          "kept": {
+            "title": "Kept",
+            "type": "integer"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "noted": {
+            "title": "Noted",
+            "type": "integer"
+          },
+          "promised": {
+            "title": "Promised",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "promised",
+          "kept",
+          "missing",
+          "waiting",
+          "noted"
+        ],
+        "title": "PromiseCounts",
+        "type": "object"
+      },
+      "PromiseLedger": {
+        "properties": {
+          "analysed": {
+            "title": "Analysed",
+            "type": "boolean"
+          },
+          "consultant_speaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consultant Speaker"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/PromiseCounts"
+          },
+          "promises": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenPromise"
+            },
+            "title": "Promises",
+            "type": "array"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenReading"
+            },
+            "title": "Readings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "consultant_speaker",
+          "analysed",
+          "counts",
+          "promises",
+          "readings"
+        ],
+        "title": "PromiseLedger",
+        "type": "object"
+      },
+      "PromiseRequestIn": {
+        "properties": {
+          "expected_revision": {
+            "title": "Expected Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "PromiseRequestIn",
         "type": "object"
       },
       "ProposeClarification": {
@@ -2648,6 +2758,294 @@
           "name"
         ],
         "title": "SiteIn",
+        "type": "object"
+      },
+      "SpokenPromise": {
+        "description": "A shot the consultant announced out loud, and whether it came home.",
+        "properties": {
+          "clarification_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarification Id"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id"
+          },
+          "homeowner_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/KeptEvidence"
+            },
+            "title": "Homeowner Evidence",
+            "type": "array"
+          },
+          "homeowner_safe": {
+            "title": "Homeowner Safe",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Item Ids",
+            "type": "array"
+          },
+          "item_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Title"
+          },
+          "kept_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/KeptEvidence"
+            },
+            "title": "Kept Evidence",
+            "type": "array"
+          },
+          "medium": {
+            "enum": [
+              "photo",
+              "video"
+            ],
+            "title": "Medium",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "request_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Question"
+          },
+          "request_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "answered",
+                  "dismissed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request State"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "integer"
+          },
+          "shots": {
+            "title": "Shots",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "kept",
+              "missing",
+              "waiting",
+              "noted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "t_seconds": {
+            "title": "T Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "evidence_id",
+          "segment",
+          "t_seconds",
+          "quote",
+          "medium",
+          "subject",
+          "rule",
+          "item_ids",
+          "item_title",
+          "status",
+          "kept_evidence",
+          "shots",
+          "homeowner_safe",
+          "request_question",
+          "finding_id",
+          "clarification_id",
+          "request_state",
+          "homeowner_evidence"
+        ],
+        "title": "SpokenPromise",
+        "type": "object"
+      },
+      "SpokenReading": {
+        "description": "A meter number or register reading read aloud, compared with the checklist.",
+        "properties": {
+          "check": {
+            "enum": [
+              "matches",
+              "differs",
+              "not_in_checklist",
+              "info"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "checklist_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checklist Value"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Item Ids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "meter_number",
+              "register_1_8_0",
+              "register_2_8_0"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "meter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meter"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "t_seconds": {
+            "title": "T Seconds",
+            "type": "number"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "evidence_id",
+          "kind",
+          "value",
+          "unit",
+          "meter",
+          "segment",
+          "t_seconds",
+          "quote",
+          "check",
+          "item_ids",
+          "checklist_value"
+        ],
+        "title": "SpokenReading",
         "type": "object"
       },
       "StatusCounts": {
@@ -7288,6 +7686,252 @@
         "summary": "Create Invite",
         "tags": [
           "invites"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_id}/promises": {
+      "get": {
+        "operationId": "get_promises_api_v1_sites__site_id__promises_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromiseLedger"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "summary": "Get Promises",
+        "tags": [
+          "promises"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_id}/promises/{promise_id}:request": {
+      "post": {
+        "description": "Ask the homeowner for a promised photo with a safe, fixed question (spec decision 5).",
+        "operationId": "request_promised_photo_api_v1_sites__site_id__promises__promise_id__request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "promise_id",
+            "required": true,
+            "schema": {
+              "title": "Promise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromiseRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clarification"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "summary": "Request Promised Photo",
+        "tags": [
+          "promises"
         ]
       }
     },

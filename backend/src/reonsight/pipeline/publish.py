@@ -210,6 +210,8 @@ async def publish(
                 models.Finding.site_id == site_id,
                 models.Finding.state == "open",
                 models.Finding.fingerprint.not_in(fingerprints) if fingerprints else true(),
+                # promise findings have their own lifecycle (promises.ledger.sync_findings)
+                models.Finding.fingerprint.not_like("promise:%"),
             )
             .execution_options(synchronize_session=False)
         )
