@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight House Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Board 13: the house is generated per site from its entities, never one fixed drawing. Zones come from the backend
+   ontology (knowledge/ontology.py, vocab Zone): roof, attic, living, basement, utility_room, outside, grid_connection,
+   unplaced. Nothing is drawn that the evidence doesn't support. Two renderings of the same model: 2D section and
+   2.5D isometric. Not drift-checked. */
+:root { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF;
+  --coral: #E5533D; --line: #F0E3CC; --sand: #FBF4E6; --mint: #E3F3EA; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EDE7DC; color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+h1 { font: 800 32px/1.1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.lead { color: var(--muted); max-width: 940px; margin-top: 8px; }
+.rules { margin-top: 22px; background: #fff; border-radius: 20px; padding: 18px 22px; border: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 26px; }
+.rules h2 { grid-column: 1 / -1; font: 800 20px 'Bricolage Grotesque'; }
+.rules div { font-size: 13px; } .rules b { display: block; font-size: 13.5px; }
+.rules code { font: 600 11.5px ui-monospace, monospace; background: var(--sand); padding: 1px 5px; border-radius: 5px; }
+section { margin-top: 36px; }
+section > h2 { font: 800 24px/1.1 'Bricolage Grotesque'; letter-spacing: -0.02em; margin-bottom: 6px; }
+section > h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--sun); margin-right: 10px; font-size: 15px; vertical-align: 3px; }
+section > p { font-size: 13px; color: var(--muted); max-width: 900px; margin-bottom: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { background: #fff; border-radius: 22px; border: 1px solid var(--line); overflow: hidden; }
+.card .hd { padding: 14px 16px 6px; } .card .hd b { font: 800 18px 'Bricolage Grotesque'; display: block; } .card .hd small { color: var(--muted); font-size: 12.5px; }
+.tag { font: 700 10.5px Inter; padding: 2px 8px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; }
+.tag.demo { background: var(--ink); color: var(--sun); } .tag.test { background: #E6DEFF; color: #4B2FC2; } .tag.new { background: var(--sand); color: var(--muted); }
+.sky { background: linear-gradient(180deg, #DCEBFF, #FFF3DA); margin: 6px 12px; border-radius: 16px; position: relative; }
+.sky svg { display: block; width: 100%; height: 300px; }
+.tray { margin: 0 12px 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+.tray span { background: var(--sand); border: 1px dashed #C9BFAE; border-radius: 99px; padding: 3px 9px; color: var(--ink); font-weight: 600; }
+.why { margin: 0 12px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.why li { margin-left: 16px; }
+svg text { font-family: Inter, sans-serif; }
+.cap { font: 600 11px Inter; fill: #5D6B63; }
+@keyframes pulse { 0% { r: 9; opacity: .8; } 100% { r: 20; opacity: 0; } }
+.ring { fill: none; stroke: var(--coral); stroke-width: 2; animation: pulse 1.8s infinite; }
+@media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>Board 13: one house per site, built from its data</h1>
+  <p class="lead">There is no building geometry in the data. The backend gives every component a coarse <b>zone</b>
+    (<code>roof · attic · living · basement · utility_room · outside · grid_connection · unplaced</code>), and the
+    checklist never asks for storeys or rooms. So the house is a <b>schematic zone map, generated per site</b>: same
+    vocabulary everywhere, a different shape per site, and nothing drawn that the evidence doesn't support. Below, three
+    sites are rendered by the same rules, in two styles.</p>
+  <div class="rules"><h2>The rules (data → drawing)</h2>
+    <div><b>Buildings</b>One block per <code>building</code> entity; default one. A garage or annex gets its own smaller block only when an entity says it exists.</div>
+    <div><b>Roofs</b>One roof per <code>roof_surface</code>. Shape (gable, shed, flat) only when stated; otherwise a dashed outline, "shape unknown".</div>
+    <div><b>Storeys</b>Drawn only when stated. Otherwise one band labelled "storeys not known". No invented floors.</div>
+    <div><b>Basement</b>Only when an entity sits in <code>basement</code> or someone said there is one. A <code>utility_room</code> without that is a room on the ground level.</div>
+    <div><b>Components</b>Markers in their zone, existing solid, proposed dashed. More than 3 in a zone collapse to "+n".</div>
+    <div><b>Grid connection</b>A small box at the building's edge, only if one was found.</div>
+    <div><b>Unplaced</b>Anything without a zone goes to the tray under the house, never guessed onto it.</div>
+    <div><b>Always</b>"Schematic · not to scale". The homeowner sees the same shape with only their own markers.</div></div>
+
+  <section><h2><span>A</span>2D section</h2><p>A flat cutaway: blocks side by side, roofs as outlines, the basement below the ground line. The simplest to read and to generate. Close to what the boards already show.</p><div class="grid" id="flat"></div></section>
+  <section><h2><span>B</span>2.5D isometric</h2><p>The same model extruded isometrically: a volume and depth feel, roofs read as planes, without WebGL. Markers sit on faces. More "Living Property", and a little more generator work.</p><div class="grid" id="iso"></div></section>
+</div>
+<script>
+// Site specs as the frontend would derive them from entities (plus labels). C is a stress test, not a real site.
+const SITES = [
+  { name: 'Lindenweg 7', tag: ['demo', 'DEMO'], sub: 'From the demo entities',
+    buildings: [{ id: 'main', w: 5, d: 4, roof: 'gable', storeys: null, basement: true, label: 'Main house' }, { id: 'annex', w: 2.4, d: 3, roof: 'shed', storeys: 1, basement: false, label: 'Lower roof' }],
+    markers: [['main', 'roof', 'ok', 'Main roof'], ['annex', 'roof', 'risk', 'Lower roof'], ['main', 'basement', 'conf', 'Meter cabinet'], ['main', 'basement', 'ok', 'Oil boiler'], ['main', 'basement', 'ok', 'Solar tank'], ['main', 'outside', 'cand', 'Heat pump spot'], ['main', 'grid', 'k', 'Service box']],
+    unplaced: ['Wall penetration (route unclear)'],
+    why: ['2 roof surfaces → main gable + annex shed (both stated)', 'meter cabinet, boiler, tank in basement → basement drawn; 3 markers there', 'storeys never stated → one band, "not known"'] },
+  { name: 'Birkenallee 3', tag: ['new', 'EMPTY'], sub: 'No evidence yet',
+    buildings: [{ id: 'main', w: 5, d: 4, roof: 'unknown', storeys: null, basement: null, label: 'Building' }], markers: [], unplaced: [],
+    why: ['no entities → one neutral dashed block', 'roof shape unknown → dashed outline', 'no basement claim → none drawn'] },
+  { name: 'Layout stress test', tag: ['test', 'ILLUSTRATIVE'], sub: 'Not a real site: checks the rules hold',
+    buildings: [{ id: 'main', w: 4.4, d: 4, roof: 'flat', storeys: 3, basement: false, label: 'Apartment house' }, { id: 'garage', w: 2.2, d: 2.6, roof: 'gable', storeys: 1, basement: false, label: 'Garage' }],
+    markers: [['main', 'roof', 'ok', 'Flat roof'], ['main', 'living', 'conf', 'Meter cabinet'], ['main', 'living', 'ok', 'Gas boiler'], ['main', 'living', 'ok', 'Tank'], ['main', 'living', 'ok', 'Radiators'], ['garage', 'outside', 'ok', 'Wallbox'], ['main', 'outside', 'cand', 'HP spot']],
+    unplaced: ['Customer wish: battery', 'Second meter (location unknown)'],
+    why: ['flat roof + 3 storeys stated → 3 bands', 'no basement → technical room on the ground level', '4 markers in "living" → 3 shown + "+1"'] },
+]
+const COL = { ok: '#1F8A5B', risk: '#E5533D', conf: '#FFB020', cand: '#fff', k: '#2D6CDF' }
+const mk = (x, y, c, n, lbl) => `${c === 'risk' ? `<circle class="ring" cx="${x}" cy="${y}" r="9"/>` : ''}<circle cx="${x}" cy="${y}" r="9" fill="${COL[c]}" stroke="${c === 'cand' ? '#1F8A5B' : '#10241C'}" stroke-width="2" ${c === 'cand' ? 'stroke-dasharray="3 2"' : ''}/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${c === 'conf' || c === 'cand' ? '#10241C' : '#fff'}">${n}</text>${lbl ? `<text x="${x + 13}" y="${y + 4}" font-size="10.5" font-weight="600" fill="#10241C">${lbl}</text>` : ''}`
+const group = (site) => { const g = {}; site.markers.forEach((m, i) => { const k = m[0] + '|' + m[1]; (g[k] = g[k] || []).push([...m, i + 1]) }); return g }
+
+// ---------- 2D section ----------
+function flat(site) {
+  const U = 52, ground = 200; let x = 40, out = '', pos = {}
+  site.buildings.forEach((b) => {
+    const w = b.w * U, h = (b.storeys || 2) * 34, top = ground - h, unk = b.roof === 'unknown', dash = unk || b.basement === null ? 'stroke-dasharray="5 4"' : ''
+    const stroke = unk ? '#9AA59F' : '#10241C', fill = unk ? '#fff' : '#FFFDF7'
+    out += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="2" ${dash}/>`
+    if (b.storeys) for (let s = 1; s < b.storeys; s++) out += `<line x1="${x}" y1="${ground - s * 34}" x2="${x + w}" y2="${ground - s * 34}" stroke="#10241C" stroke-width="1" stroke-dasharray="2 3"/>`
+    else if (!unk) out += `<text class="cap" x="${x + 6}" y="${top + 14}">storeys not known</text>`
+    if (b.roof === 'gable') out += `<polygon points="${x - 8},${top} ${x + w / 2},${top - 60} ${x + w + 8},${top}" fill="#F0A88E" stroke="#10241C" stroke-width="2"/>`
+    if (b.roof === 'shed') out += `<polygon points="${x},${top} ${x + w},${top - 20} ${x + w},${top}" fill="#C9C2B6" stroke="#10241C" stroke-width="2"/>`
+    if (b.roof === 'flat') out += `<rect x="${x - 4}" y="${top - 6}" width="${w + 8}" height="6" fill="#C9C2B6" stroke="#10241C" stroke-width="2"/>`
+    if (unk) out += `<polygon points="${x - 8},${top} ${x + w / 2},${top - 56} ${x + w + 8},${top}" fill="none" stroke="#9AA59F" stroke-width="2" stroke-dasharray="5 4"/><text class="cap" x="${x + w / 2}" y="${top - 18}" text-anchor="middle">roof shape unknown</text>`
+    if (b.basement) out += `<rect x="${x}" y="${ground}" width="${w}" height="44" fill="#EDE4D3" stroke="#10241C" stroke-width="2" stroke-dasharray="5 4"/><text class="cap" x="${x + 6}" y="${ground + 56}">basement</text>`
+    pos[b.id] = { roof: [x + w / 2, b.roof === 'gable' ? top - 28 : top - 12], living: [x + 22, ground - 20], basement: [x + 22, ground + 22], outside: [x - 26, ground - 12], grid: [x + w + 14, ground - 22], w, x }
+    x += w + 26
+  })
+  out = `<line x1="0" y1="${ground}" x2="600" y2="${ground}" stroke="#10241C" stroke-width="2"/>` + out
+  Object.entries(group(site)).forEach(([k, list]) => {
+    const [bid, zone] = k.split('|'), p = pos[bid][zone], shown = list.slice(0, 3)
+    shown.forEach((m, i) => { const horiz = zone === 'basement' || zone === 'living'; out += mk(p[0] + (horiz ? i * 26 : 0), p[1] + (horiz ? 0 : i * 22), m[2], m[4], list.length === 1 || !horiz ? m[3] : '') })
+    if (list.length > 3) out += `<text x="${p[0] + 3 * 26 - 6}" y="${p[1] + 4}" font-size="11" font-weight="800" fill="#10241C">+${list.length - 3}</text>`
+    if (list.length > 1 && (zone === 'basement' || zone === 'living')) out += `<text class="cap" x="${p[0] - 8}" y="${p[1] + 24}">${list.slice(0, 3).map((m) => m[3]).join(' · ')}</text>`
+  })
+  return `<svg viewBox="0 0 600 300">${out}<text class="cap" x="590" y="292" text-anchor="end">Schematic · not to scale</text></svg>`
+}
+
+// ---------- 2.5D isometric ----------
+function iso(site) {
+  const S = 34, ox = 210, oy = 190
+  const P = (X, Y, Z) => [ox + (X - Y) * 0.866 * S, oy + (X + Y) * 0.5 * S - Z * S]
+  const poly = (pts, fill, stroke = '#10241C', extra = '') => `<polygon points="${pts.map((p) => P(...p).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round" ${extra}/>`
+  let X0 = 0, out = '', pos = {}
+  out += poly([[-3, -2, 0], [12, -2, 0], [12, 8, 0], [-3, 8, 0]], 'rgb(31 138 91 / 8%)', '#C9D8C9')
+  site.buildings.forEach((b) => {
+    const W = b.w, D = b.d, H = (b.storeys || 2) * 1.1, unk = b.roof === 'unknown', st = unk ? '#9AA59F' : '#10241C', dash = unk ? 'stroke-dasharray="4 3"' : '', f1 = unk ? '#fff' : '#FFFDF7', f2 = unk ? '#F6F6F4' : '#EFE8DA'
+    if (b.basement) { out += poly([[X0, D, -1.3], [X0 + W, D, -1.3], [X0 + W, D, 0], [X0, D, 0]], '#EDE4D3', '#10241C', 'stroke-dasharray="4 3"') + poly([[X0 + W, 0, -1.3], [X0 + W, D, -1.3], [X0 + W, D, 0], [X0 + W, 0, 0]], '#E2D7C2', '#10241C', 'stroke-dasharray="4 3"') }
+    out += poly([[X0, D, 0], [X0 + W, D, 0], [X0 + W, D, H], [X0, D, H]], f1, st, dash) + poly([[X0 + W, 0, 0], [X0 + W, D, 0], [X0 + W, D, H], [X0 + W, 0, H]], f2, st, dash)
+    if (b.storeys) for (let s = 1; s < b.storeys; s++) out += `<polyline points="${[P(X0, D, s * 1.1), P(X0 + W, D, s * 1.1), P(X0 + W, 0, s * 1.1)].map((p) => p.join(',')).join(' ')}" fill="none" stroke="#10241C" stroke-width="1" stroke-dasharray="2 3"/>`
+    const R = 1.6
+    if (b.roof === 'gable' || unk) {
+      const rf = unk ? 'none' : '#F0A88E', rs = unk ? '#9AA59F' : '#10241C'
+      out += poly([[X0, 0, H], [X0 + W, 0, H], [X0 + W, D / 2, H + R], [X0, D / 2, H + R]], unk ? 'none' : '#D98E74', rs, dash)
+      out += poly([[X0, D, H], [X0 + W, D, H], [X0 + W, D / 2, H + R], [X0, D / 2, H + R]], rf, rs, dash) + poly([[X0 + W, 0, H], [X0 + W, D, H], [X0 + W, D / 2, H + R]], unk ? 'none' : '#FFFDF7', rs, dash)
+    }
+    if (b.roof === 'shed') out += poly([[X0, 0, H + .6], [X0 + W, 0, H + .6], [X0 + W, D, H], [X0, D, H]], '#C9C2B6') + poly([[X0 + W, 0, H], [X0 + W, D, H], [X0 + W, 0, H + .6]], '#B7AFA2')
+    if (b.roof === 'flat') out += poly([[X0, 0, H], [X0 + W, 0, H], [X0 + W, D, H], [X0, D, H]], '#C9C2B6')
+    if (!b.storeys && !unk) { const [tx, ty] = P(X0 + .3, D, H - .35); out += `<text class="cap" x="${tx}" y="${ty}">storeys not known</text>` }
+    if (unk) { const [tx, ty] = P(X0 + W / 2, D / 2, H + R + .5); out += `<text class="cap" x="${tx}" y="${ty}" text-anchor="middle">roof shape unknown</text>` }
+    pos[b.id] = { roof: P(X0 + W / 2, D * 0.75, H + R * 0.5 + (b.roof === 'flat' ? -.7 : 0)), living: P(X0 + .8, D, 0.8), basement: P(X0 + .8, D, -0.65), outside: P(X0 - 1.2, D + 1.5, 0), grid: P(X0 + W, D * 0.3, 0.9) }
+    X0 += W + 1.2
+  })
+  Object.entries(group(site)).forEach(([k, list]) => {
+    const [bid, zone] = k.split('|'), p = pos[bid][zone], shown = list.slice(0, 3), horiz = zone === 'basement' || zone === 'living'
+    shown.forEach((m, i) => { out += mk(p[0] + (horiz ? i * 24 : 0), p[1] + (horiz ? i * 12 : i * 22), m[2], m[4], list.length === 1 || !horiz ? m[3] : '') })
+    if (list.length > 3) out += `<text x="${p[0] + 74}" y="${p[1] + 40}" font-size="11" font-weight="800" fill="#10241C">+${list.length - 3}</text>`
+    if (list.length > 1 && horiz) out += `<text class="cap" x="${p[0] - 10}" y="${p[1] + 50}">${list.slice(0, 3).map((m) => m[3]).join(' · ')}</text>`
+  })
+  return `<svg viewBox="0 0 600 300">${out}<text class="cap" x="590" y="292" text-anchor="end">Schematic · not to scale</text></svg>`
+}
+const card = (s, draw) => `<div class="card"><div class="hd"><b>${s.name}<span class="tag ${s.tag[0]}">${s.tag[1]}</span></b><small>${s.sub}</small></div><div class="sky">${draw(s)}</div>
+  <div class="tray">Unplaced: ${s.unplaced.length ? s.unplaced.map((u) => `<span>${u}</span>`).join('') : '<em>none</em>'}</div><ul class="why">${s.why.map((w) => `<li>${w}</li>`).join('')}</ul></div>`
+document.getElementById('flat').innerHTML = SITES.map((s) => card(s, flat)).join('')
+document.getElementById('iso').innerHTML = SITES.map((s) => card(s, iso)).join('')
+</script>
+</body>
+</html>

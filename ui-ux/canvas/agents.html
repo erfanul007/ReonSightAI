@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight Explainable Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Board 3: how the agents' work is explained, in D · Daylight Energy (board 1) and the J3 conversation-first
+   layout (board 2, phase "agents working": chat left, canvas right). Not drift-checked. */
+:root { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF;
+  --coral: #E5533D; --line: #F0E3CC; --sand: #FBF4E6; --mint: #E3F3EA; --deep: #1A332B; --sage: #9FB5AA; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EDE7DC; color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+.board > header h1 { font: 800 32px/1.1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.board > header p { color: var(--muted); max-width: 860px; margin-top: 8px; }
+.toc { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; padding: 12px 0; background: #EDE7DC; }
+.toc a { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px; border: 1px solid var(--line); }
+section.opt { margin-top: 44px; scroll-margin-top: 60px; }
+.opt-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 16px; }
+.opt-head h2 { grid-column: 1 / -1; font: 800 24px/1.1 'Bricolage Grotesque'; letter-spacing: -0.02em; }
+.opt-head h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--sun); margin-right: 10px; font-size: 16px; vertical-align: 3px; }
+.opt-head p { font-size: 13px; } .opt-head p b { display: block; font-size: 12px; color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.phase { min-width: 0; }
+.phase .lab { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
+.phase .lab i { font-style: normal; width: 22px; height: 22px; border-radius: 7px; background: var(--sun); display: grid; place-items: center; font: 800 12px 'Bricolage Grotesque'; }
+.phase .lab span { color: var(--muted); font-weight: 400; }
+.vp { border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px -22px rgb(40 30 0 / 40%), 0 0 0 1px rgb(0 0 0 / 6%); }
+.f { width: 1280px; height: 800px; position: relative; overflow: hidden; background: var(--bg); padding: 16px; display: grid; gap: 16px; grid-template-columns: 420px 1fr; }
+.canvas { display: grid; grid-template-rows: 64px 1fr; gap: 14px; min-height: 0; }
+.disp { font-family: 'Bricolage Grotesque', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@keyframes breathe { 50% { opacity: .5; } }
+@keyframes bar { from { width: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flow { to { stroke-dashoffset: -60; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--pulse); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.shim { background: linear-gradient(90deg, var(--ink) 40%, #C9A75A 50%, var(--ink) 60%) 0 0/200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.2s linear infinite; }
+
+.top { display: flex; align-items: center; gap: 14px; }
+.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.logo::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgb(255 176 32 / 25%); }
+.top h1 { font: 800 28px/1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.top small { color: var(--muted); font: 400 13px Inter; display: block; margin-top: 3px; }
+.pill { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); animation: breathe 1.2s infinite; }
+.tile { background: var(--surface); border-radius: 22px; padding: 18px 20px; border: 1px solid var(--line); position: relative; overflow: hidden; min-height: 0; }
+.tile h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+.tile.dark { background: var(--ink); color: #fff; border: 0; } .tile.dark h3 { color: var(--sage); }
+cite { font: 600 11px Inter; font-style: normal; color: var(--ink); background: var(--sun); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+.conf { font: 700 11px Inter; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.conf.hi { background: var(--mint); color: var(--leaf); } .conf.me { background: #FFF0D0; color: #8a5a00; } .conf.lo { background: #FDE4DF; color: #B2361F; }
+.kind { font: 700 10.5px Inter; color: var(--muted); }
+
+/* chat (J3 phase 2) */
+aside.as { background: var(--ink); color: #EAF2EE; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; min-height: 0; }
+.as .hd { display: flex; align-items: center; gap: 10px; font: 700 18px 'Bricolage Grotesque'; }
+.as .hd span { width: 30px; height: 30px; border-radius: 10px; background: var(--sun); display: grid; place-items: center; color: var(--ink); font-size: 15px; }
+.as .hd small { margin-left: auto; font: 500 12px Inter; color: var(--sage); }
+.thread { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding-top: 18px; font-size: 14px; }
+.msg { animation: rise .4s both; } .msg.me { align-self: flex-end; max-width: 85%; background: #24403A; padding: 9px 13px; border-radius: 16px 16px 4px 16px; }
+.work { font-size: 12.5px; color: var(--sage); } .work b { color: var(--sun); }
+.ask { background: var(--bg); color: var(--ink); border-radius: 18px; padding: 14px; }
+.ask .k { font-size: 11px; font-weight: 700; color: var(--coral); margin-bottom: 4px; }
+.ask .q { font: 700 17px/1.2 'Bricolage Grotesque'; margin-bottom: 10px; }
+.evid { display: grid; grid-template-columns: 70px 1fr; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.evid img { width: 70px; height: 54px; border-radius: 10px; object-fit: cover; }
+.o { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; font: 600 13px Inter; text-align: left; color: var(--ink); }
+.o.idk { border-style: dashed; border-color: #B9AE98; color: var(--muted); font-weight: 500; }
+.composer { margin-top: 12px; background: var(--deep); border-radius: 16px; padding: 12px 14px; color: #8FA79B; display: flex; justify-content: space-between; font-size: 14px; }
+.composer b { width: 30px; height: 30px; margin: -5px -6px -5px 0; border-radius: 10px; background: var(--sun); color: var(--ink); display: grid; place-items: center; }
+
+/* E1 · team cards */
+.team { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr auto; gap: 14px; min-height: 0; }
+.agc { border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); position: relative; min-height: 0; }
+.agc .id { display: flex; gap: 12px; align-items: center; }
+.agc .av { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font: 800 18px 'Bricolage Grotesque'; flex: none; }
+.agc .id b { font: 800 20px/1 'Bricolage Grotesque'; display: block; } .agc .id small { color: var(--muted); font-size: 12.5px; }
+.agc .st { margin-left: auto; font: 700 11.5px Inter; padding: 4px 10px; border-radius: 99px; }
+.agc .now { font-size: 14px; font-weight: 500; }
+.agc .nums { display: flex; gap: 18px; margin-top: auto; }
+.agc .nums div { font-size: 12px; color: var(--muted); } .agc .nums b { display: block; font: 800 26px/1 'Bricolage Grotesque'; color: var(--ink); letter-spacing: -0.02em; }
+.agc .last { display: flex; gap: 10px; align-items: center; font-size: 12.5px; background: var(--sand); border-radius: 12px; padding: 8px; }
+.agc .last img { width: 44px; height: 34px; border-radius: 8px; object-fit: cover; }
+.agc.done .av { background: var(--mint); color: var(--leaf); } .agc.done .st { background: var(--mint); color: var(--leaf); }
+.agc.on { border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--ink); } .agc.on .av { background: var(--sun); --pulse: rgb(255 176 32 / 60%); animation: pulse 1.8s infinite; } .agc.on .st { background: var(--sun); }
+.agc.wait { opacity: .62; } .agc.wait .av { background: var(--sand); color: var(--muted); } .agc.wait .st { background: var(--sand); color: var(--muted); }
+.relay { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.relay span { padding: 5px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); } .relay span.c { background: var(--ink); color: var(--sun); border-color: var(--ink); }
+.sheet { position: absolute; right: 0; top: 0; bottom: 0; width: 470px; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -24px 0 50px -20px rgb(40 30 0 / 30%); padding: 22px; display: flex; flex-direction: column; gap: 12px; animation: slide .5s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+.dec { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: var(--sand); font-size: 13px; }
+.dec img { width: 56px; height: 44px; border-radius: 9px; object-fit: cover; } .dec b { display: block; font-weight: 600; } .dec small { color: var(--muted); font-size: 12px; }
+
+/* E2 · evidence flow */
+.flowT { display: grid; grid-template-rows: auto 1fr auto; }
+.flow { width: 100%; height: 100%; }
+.flow .node rect { rx: 14; } .flow text { font: 600 13px Inter; fill: var(--ink); } .flow .big { font: 800 26px 'Bricolage Grotesque'; letter-spacing: -0.02em; }
+.flow .sub { font: 500 11.5px Inter; fill: var(--muted); }
+.flow .rib { fill: none; stroke-linecap: round; opacity: .28; }
+.flow .ant { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 3 17; animation: flow 1.6s linear infinite; opacity: .55; }
+.flow.trace .rib { opacity: .07; } .flow.trace .ant { opacity: 0; } .flow.trace .rib.t { opacity: .85; } .flow.trace .ant.t { opacity: 1; stroke: var(--ink); stroke-width: 2.4; }
+.flow.trace .node:not(.t) { opacity: .35; }
+.cols { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 12px; color: var(--muted); text-align: left; }
+.cols b { display: block; color: var(--ink); font: 700 13px Inter; }
+.why { display: flex; flex-direction: column; gap: 0; }
+.why .stp { display: grid; grid-template-columns: 30px 1fr; gap: 12px; position: relative; padding-bottom: 14px; }
+.why .stp::before { content: ''; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+.why .stp:last-child::before { display: none; }
+.why .n { width: 30px; height: 30px; border-radius: 10px; background: var(--ink); color: var(--sun); display: grid; place-items: center; font: 800 13px 'Bricolage Grotesque'; }
+.why .stp.bad .n { background: var(--coral); color: #fff; }
+.why .stp b { font-weight: 600; } .why .stp p { font-size: 12.5px; color: var(--muted); }
+.why img { width: 100%; height: 86px; object-fit: cover; border-radius: 12px; margin-top: 6px; }
+.why blockquote { margin-top: 6px; background: var(--sand); border-radius: 12px; padding: 8px 10px; font-size: 13px; font-style: italic; }
+
+/* E3 · receipts */
+.filters { display: flex; gap: 6px; } .filters span { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); }
+.filters span.c { background: var(--ink); color: #fff; border-color: var(--ink); }
+.feed { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+.rc { display: grid; grid-template-columns: 62px 34px 1fr auto; gap: 12px; align-items: start; padding: 11px 0; border-top: 1px solid var(--line); animation: rise .5s both; }
+.rc:first-child { border-top: 0; }
+.rc time { font: 500 11.5px 'JetBrains Mono'; color: var(--muted); padding-top: 7px; }
+.rc .av { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font: 800 14px 'Bricolage Grotesque'; }
+.rc .tx { font-size: 13.5px; } .rc .tx small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rc .tx .thumbs { display: flex; gap: 6px; margin-top: 6px; } .rc .tx .thumbs img { width: 52px; height: 38px; object-fit: cover; border-radius: 8px; }
+.rc.cur { background: linear-gradient(90deg, #FFF0D0, transparent); border-radius: 12px; padding-left: 8px; margin-left: -8px; }
+.rc.open { background: var(--surface); border: 2px solid var(--ink); border-radius: 18px; padding: 14px; box-shadow: 0 6px 0 var(--ink); margin: 6px 0; }
+.av.P { background: var(--mint); color: var(--leaf); } .av.I { background: var(--sun); color: var(--ink); } .av.A { background: #DCE8FF; color: var(--sky); } .av.S { background: #FDE4DF; color: var(--coral); } .av.Y { background: var(--ink); color: var(--sun); }
+.side { display: grid; grid-template-rows: auto 1fr; gap: 14px; min-height: 0; }
+.stat { display: flex; gap: 16px; } .stat div { font-size: 12px; color: var(--muted); } .stat b { display: block; font: 800 30px/1 'Bricolage Grotesque'; color: var(--ink); letter-spacing: -0.02em; }
+.house { position: relative; aspect-ratio: 600 / 380; width: 100%; }
+.house svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.house path, .house rect, .house polygon, .house line { fill: #FFFDF7; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.house .roofF { fill: #F0A88E; } .house .cut { fill: #EDE4D3; stroke-dasharray: 4 3; } .house .pv { fill: #2D4E8A; }
+.house .cand { fill: rgb(31 138 91 / 12%); stroke: var(--leaf); stroke-dasharray: 5 3; }
+.hs { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); font: 800 12px 'Bricolage Grotesque'; display: grid; place-items: center; box-shadow: 0 3px 0 var(--ink); }
+.hs.ok { background: var(--leaf); color: #fff; } .hs.risk { background: var(--coral); color: #fff; } .hs.conf { background: var(--sun); } .hs.cand { border-style: dashed; border-color: var(--leaf); color: var(--leaf); box-shadow: none; }
+.houseT { background: linear-gradient(180deg, #DCEBFF 0%, #FFF3DA 100%); border: 0; display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Board 3: explaining what the agents do</h1>
+    <p>Inside the J3 "agents working" phase (chat left, canvas right) in Daylight Energy. Three ways to make the
+      agents' work understandable to an installer, in business words. Each option shows the <b>live view</b> and its
+      <b>"why this answer?"</b> drill-down for the same item: the meter cabinet conflict. Agents keep their real
+      roles from AGENT_WORKFLOWS: Planner (Scope Planner), Investigator, Analyst, Skeptic.</p>
+  </header>
+  <nav class="toc"><a href="#E1">E1 · The team</a><a href="#E2">E2 · Evidence flow</a><a href="#E3">E3 · Receipts</a></nav>
+  <div id="mount"></div>
+</div>
+<script>
+const IMG = (f) => `../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_${f}.jpeg`
+const P23 = IMG('hsizg1hsizg1hsiz'), P24 = IMG('j2dsl7j2dsl7j2ds'), P05 = IMG('2lwd9u2lwd9u2lwd'), P46 = IMG('xue694xue694xue6'), P02 = IMG('1q04fs1q04fs1q04'), P13 = IMG('a7y88la7y88la7y8')
+
+const topbar = (pill) => `<div class="top"><div class="logo"></div><div><h1>Lindenweg 7</h1><small>Potsdam · PV, battery, heat pump · visit of 28 Nov</small></div><div class="pill"><i></i>${pill}</div></div>`
+const SPOTS = [[262, 118, 'ok', 1], [470, 222, 'risk', 2], [205, 344, 'conf', 3], [362, 344, 'ok', 4], [78, 298, 'cand', 5]]
+const SVG = `<svg viewBox="0 0 600 380" aria-hidden="true"><line x1="0" y1="320" x2="600" y2="320"/>
+  ${Array.from({ length: 13 }, (_, i) => `<line x1="${i * 50}" y1="320" x2="${i * 50 - 40}" y2="380"/>`).join('')}
+  <polygon class="roofF" points="130,176 280,64 430,176"/><polygon class="pv" points="184,146 249,98 294,131 230,179"/>
+  <rect x="150" y="176" width="260" height="144"/><rect x="185" y="206" width="44" height="40"/><rect x="330" y="206" width="44" height="40"/>
+  <rect x="258" y="252" width="44" height="68"/><path d="M410 232 L530 208 L530 320 L410 320 Z"/><path d="M410 232 L530 208 M420 240 L530 218 M420 250 L530 228"/>
+  <rect class="cut" x="150" y="320" width="260" height="50"/><rect class="cand" x="50" y="282" width="56" height="38" rx="4"/></svg>`
+const house = () => `<div class="house">${SVG}${SPOTS.map(([x, y, c, n]) => `<span class="hs ${c}" style="left:${x / 6}%;top:${y / 3.8}%">${n}</span>`).join('')}</div>`
+
+const chat = (extra = '') => `<aside class="as"><div class="hd"><span>☀</span>Assistant<small>working for you</small></div><div class="thread">
+  <div class="msg me">Here's the Lindenweg visit.</div>
+  <div class="msg">On it. The homeowner want solar and a heat pump <cite>2:47</cite>. On the right you can see who's doing what and why.</div>
+  <div class="work">Investigator · <b>photo 31 of 48</b></div>${extra}
+  <div class="ask"><div class="k">Conflict · found by the Investigator</div><div class="q">The photo and the homeowner disagree. Who's right?</div>
+  <div class="evid"><img src="${P23}" alt="Old cabinet"><div>Photo 23: screw-in fuses. Homeowner: "done new in 2000" <cite>10:53</cite></div></div>
+  <button class="o">The photo: cabinet is old</button><button class="o">The homeowner</button><button class="o idk">I don't know</button></div>
+  </div><div class="composer"><span>Ask "why?" about anything…</span><b>↑</b></div></aside>`
+const chatWhy = `<aside class="as"><div class="hd"><span>☀</span>Assistant<small>explaining</small></div><div class="thread">
+  <div class="msg me">Why didn't you just fill in the meter cabinet?</div>
+  <div class="msg">Because two sources disagree and I won't pick one silently. The photo shows screw-in fuses, which put "everything new" in doubt. The homeowner said it was done new in 2000 <cite>10:53</cite>.</div>
+  <div class="msg">The Skeptic agreed it can't be decided from the evidence, so it's your call. The full trail is on the right.</div>
+  </div><div class="composer"><span>Ask "why?" about anything…</span><b>↑</b></div></aside>`
+
+// ---------- E1 · The team ----------
+const agc = (cls, L, name, job, st, now, nums, last = '') => `<div class="agc ${cls}"><div class="id"><span class="av">${L}</span><div><b>${name}</b><small>${job}</small></div><span class="st">${st}</span></div>
+  <div class="now ${cls === 'on' ? 'shim' : ''}">${now}</div>${last}<div class="nums">${nums.map(([n, l]) => `<div><b>${n}</b>${l}</div>`).join('')}</div></div>`
+const team = `<div class="team">
+  ${agc('done', 'P', 'Planner', 'Decides what to check', 'Done', 'Picked PV, battery and heat pump from the homeowners\' wish at 2:47.', [['3', 'systems'], ['64', 'items apply']])}
+  ${agc('on', 'I', 'Investigator', 'Reads every photo, clip and statement', 'Working', 'Reading photo 31 of 48: an electrical cabinet.', [['126', 'things noticed'], ['9', 'components']], `<div class="last"><img src="${P23}" alt=""><div><b>Just found</b> Round Ferraris meter, screw-in fuses</div></div>`)}
+  ${agc('wait', 'A', 'Analyst', 'Turns facts into checklist answers', 'Next', 'Waits for the Investigator, then answers each item with its sources.', [['31', 'answered early'], ['33', 'to go']])}
+  ${agc('wait', 'S', 'Skeptic', 'Gives a second opinion', 'Waiting', 'Re-checks every answer against the original photo or quote.', [['0', 'checked'], ['0', 'pushed back']])}
+  <div class="relay">How they hand over: <span>Planner</span>→<span class="c">Investigator</span>→<span>Analyst</span>→<span>Skeptic</span>→<span>You</span></div></div>`
+const teamWhy = `<div class="team" style="position:relative">${team.replace('<div class="team">', '<div style="display:contents">')}
+  <div class="sheet"><div class="id" style="display:flex;gap:12px;align-items:center"><span class="av" style="width:44px;height:44px;border-radius:14px;background:var(--sun);display:grid;place-items:center;font:800 18px 'Bricolage Grotesque'">I</span><div><b class="disp" style="font:800 22px/1 'Bricolage Grotesque'">What the Investigator did</b><small style="color:var(--muted);display:block">Meter cabinet · 3 decisions</small></div></div>
+    <div class="dec"><img src="${P23}" alt=""><div><b>Seen: old cabinet, round meter, screw-in fuses</b><small>photo 23 · electrical</small></div><span class="conf hi">High</span></div>
+    <div class="dec"><img src="${P13}" alt=""><div><b>Seen: Ferraris meter, serial not legible</b><small>photo 13 · couldn't read the serial</small></div><span class="conf me">Medium</span></div>
+    <div class="dec" style="grid-template-columns:56px 1fr auto"><div style="width:56px;height:44px;border-radius:9px;background:#fff;display:grid;place-items:center;font:800 18px 'Bricolage Grotesque'">“</div><div><b>Said: "2000. Everything was done new with the renovation"</b><small>homeowner · transcript 10:53</small></div><span class="conf me">Reported</span></div>
+    <div style="background:var(--ink);color:#fff;border-radius:16px;padding:14px;font-size:13.5px"><b class="disp" style="font:700 16px 'Bricolage Grotesque';color:var(--sun)">So what?</b><br>Two sources disagree about the same cabinet. It didn't guess: it marked a conflict and asked you in the chat. The Skeptic will check your answer.</div></div></div>`
+
+// ---------- E2 · Evidence flow ----------
+const N = { ph: [0, 20, 150, '48', 'photos'], vd: [0, 190, 60, '9', 'clip stills'], tr: [0, 270, 130, '41', 'statements'],
+  ob: [1, 50, 320, '126', 'things noticed'], hs: [2, 60, 180, '9', 'components'], np: [2, 262, 70, '2', 'not placed'],
+  an: [3, 30, 140, '31', 'answered'], op: [3, 190, 160, '33', 'still open'], sk: [4, 80, 200, '0', 'double-checked'] }
+const L = [['ph', 'ob', 34], ['vd', 'ob', 14], ['tr', 'ob', 26], ['ob', 'hs', 38], ['ob', 'np', 10], ['ob', 'an', 16], ['hs', 'an', 24], ['hs', 'op', 18], ['an', 'sk', 14]]
+const COL = ['#FFB020', '#FFB020', '#2D6CDF', '#10241C', '#1F8A5B', '#B9AE98', '#1F8A5B', '#E5533D', '#10241C']
+const X = (c) => 12 + c * 176, W = 132
+function flow(trace = []) {
+  const keys = Object.keys(N), outs = {}, ins = {}
+  const ribs = L.map(([a, b, w], i) => {
+    const [ca, ya, ha] = N[a], [cb, yb, hb] = N[b]
+    outs[a] = (outs[a] || 0) + 1; ins[b] = (ins[b] || 0) + 1
+    const y1 = ya + ha * (0.25 + 0.25 * (outs[a] - 1)), y2 = yb + hb * (0.3 + 0.2 * (ins[b] - 1)), x1 = X(ca) + W, x2 = X(cb)
+    const d = `M${x1} ${y1} C ${x1 + 60} ${y1}, ${x2 - 60} ${y2}, ${x2} ${y2}`, t = trace.includes(a + '-' + b) ? 't' : ''
+    return `<path class="rib ${t}" d="${d}" stroke="${COL[keys.indexOf(b)]}" stroke-width="${w}"/><path class="ant ${t}" d="${d}" style="animation-delay:${i * -0.2}s"/>`
+  }).join('')
+  const nodes = keys.map((k, i) => {
+    const [c, y, h, n, l] = N[k], on = trace.some((t) => t.split('-').includes(k)) ? 't' : '', wait = k === 'sk'
+    return `<g class="node ${on}"><rect x="${X(c)}" y="${y}" width="${W}" height="${h}" fill="${wait ? '#fff' : i === 3 ? '#10241C' : '#fff'}" stroke="${COL[i]}" stroke-width="2" ${wait ? 'stroke-dasharray="6 5"' : ''}/>
+      <text class="big" x="${X(c) + 14}" y="${y + 36}" ${i === 3 ? 'style="fill:#FFB020"' : ''}>${n}</text><text x="${X(c) + 14}" y="${y + 56}" ${i === 3 ? 'style="fill:#fff"' : ''}>${l}</text>${wait ? `<text class="sub" x="${X(c) + 14}" y="${y + 76}">waits for answers</text>` : ''}</g>`
+  }).join('')
+  return `<svg class="flow ${trace.length ? 'trace' : ''}" viewBox="0 0 860 410" preserveAspectRatio="xMidYMid meet" role="img" aria-label="From 48 photos, 9 clip stills and 41 statements to 126 observations, 9 components, 11 answered and 13 open checklist items">${ribs}${nodes}</svg>`
+}
+const flowLive = `<div class="tile flowT"><h3><span>From evidence to answers · live</span><span>Investigator is on photo 31 of 48</span></h3>${flow()}
+  <div class="cols"><div><b>What we got</b>Your photos, clip and conversation</div><div><b>What we noticed</b>Investigator: each fact with its source</div><div><b>What's in the house</b>Facts grouped into components</div><div><b>What we answered</b>Analyst: checklist items with sources</div><div><b>Second opinion</b>Skeptic: re-checks each answer</div></div></div>`
+const flowWhy = `<div style="display:grid;grid-template-columns:1fr 330px;gap:14px;min-height:0"><div class="tile flowT"><h3><span>Why: meter cabinet type</span><span style="color:var(--coral)">trail highlighted</span></h3>${flow(['ph-ob', 'tr-ob', 'ob-hs', 'hs-op'])}<div></div></div>
+  <div class="tile why"><h3><span>The trail, step by step</span><span class="conf lo">Not answered</span></h3>
+    <div class="stp"><span class="n">1</span><div><b>Seen in photo 23</b><p>Round Ferraris meter, screw-in fuses</p><img src="${P23}" alt=""></div></div>
+    <div class="stp"><span class="n">2</span><div><b>Said at 10:53</b><blockquote>"2000. Everything was done new with the renovation."</blockquote></div></div>
+    <div class="stp"><span class="n">3</span><div><b>Both are about the meter cabinet</b><p>Old screw-in fuse fittings put "everything new" in doubt.</p></div></div>
+    <div class="stp bad"><span class="n">!</span><div><b>Left open and asked Clara</b><p>No guess. The Skeptic will check her answer.</p></div></div></div></div>`
+
+// ---------- E3 · Receipts ----------
+const rc = (t, a, txt, sub, extra = '', cls = '', right = '') => `<div class="rc ${cls}"><time>${t}</time><span class="av ${a}">${a === 'Y' ? 'C' : a}</span><div class="tx">${txt}<small>${sub}</small>${extra}</div>${right}</div>`
+const thumbs = (...p) => `<div class="thumbs">${p.map((s) => `<img src="${s}" alt="">`).join('')}</div>`
+const feed = (open) => `<div class="feed">
+  ${open ? '' : rc('10:44:31', 'I', '<span class="shim">Reading photo 31: an electrical cabinet</span>', 'Investigator · 31 of 48', '', 'cur')}
+  ${open ? rc('10:44:12', 'I', '<b>Found a conflict about the meter cabinet</b>', 'Investigator · seen vs said', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div><span class="kind">SEEN · PHOTO 23</span><img src="${P23}" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:12px;margin-top:4px"><small>Round meter, screw-in fuses</small></div><div><span class="kind">SAID · 10:53 · HOMEOWNER</span><blockquote style="margin-top:4px;background:var(--sand);border-radius:12px;padding:10px;font-style:italic;font-size:13px;height:96px">"2000. Everything was done new with the renovation."</blockquote><small>Transcript, segment 110</small></div></div>
+      <div style="margin-top:10px;font-size:13px"><b>What it did:</b> no answer for "Meter cabinet type". Asked Clara in the chat. <b>Next:</b> the Skeptic checks whatever she picks.</div>`, 'open', '<span class="conf lo">Needs you</span>')
+    : rc('10:44:12', 'I', '<b>Conflict:</b> photo 23 shows screw-in fuses, the homeowner said "done new in 2000"', 'Investigator · asked you in the chat', thumbs(P23), '', '<span class="conf lo">Needs you</span>')}
+  ${rc('10:43:50', 'A', '<b>Answered:</b> hot water from a solar storage cylinder', 'Analyst · early answer, 2 sources', thumbs(P46, P05), '', '<span class="conf hi">High</span>')}
+  ${rc('10:43:21', 'I', '<b>Noticed:</b> lower roof in weathered corrugated sheets, possibly asbestos cement', 'Investigator · flagged as a risk', thumbs(P24), '', '<span class="conf me">Suspected</span>')}
+  ${rc('10:42:58', 'I', '<b>Noticed:</b> clay-tile gable roof with existing PV on the south side', 'Investigator · photo 02', thumbs(P02), '', '<span class="conf hi">High</span>')}
+  ${open ? '' : rc('10:42:20', 'P', '<b>Planned:</b> checking PV, a battery and a heat pump; 64 checklist items apply', 'Planner · from the homeowners\' wish at 2:47', '', '', '<span class="conf hi">Done</span>')}</div>`
+const receipts = (open) => `<div style="display:grid;grid-template-columns:1fr 280px;gap:14px;min-height:0"><div class="tile" style="display:grid;grid-template-rows:auto 1fr;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="disp" style="font:800 20px 'Bricolage Grotesque'">What the team did</div><div class="filters"><span class="c">All</span><span>Planner</span><span>Investigator</span><span>Analyst</span><span>Skeptic</span></div></div>${feed(open)}</div>
+  <div class="side"><div class="tile"><h3>So far</h3><div class="stat"><div><b>126</b>noticed</div><div><b>31</b>answered</div><div><b>1</b>for you</div></div></div><div class="tile houseT">${house()}</div></div></div>`
+
+const OPTS = [
+  ['E1', 'The team', ['Idea', 'Each agent is a teammate card with its job in plain words, what it\'s doing right now, its numbers and its last find. Click a card and a sheet lists its decisions, with evidence and a "So what?".'],
+    ['Best at', 'The easiest to grasp in 3 seconds on stage: "4 specialists work your visit". It matches the role names in the docs, and the hand-over relay shows the order.'],
+    ['Risk', 'Shows who is working more than how a fact becomes an answer. The "why" of a single answer sits one click deeper.'],
+    [['Live view', 'Investigator working', `<div class="f">${chat()}<div class="canvas">${topbar('Investigator · photo 31 of 48')}${team}</div></div>`],
+     ['Why this answer?', 'Investigator card clicked', `<div class="f">${chatWhy}<div class="canvas">${topbar('Investigator · photo 31 of 48')}${teamWhy}</div></div>`]]],
+  ['E2', 'Evidence flow', ['Idea', 'One living Sankey from "what we got" to "what we answered": photos, clip stills and statements flow into facts, components and checklist answers, then the Skeptic. Particles move while the agents work. "Why?" lights up one answer\'s path.'],
+    ['Best at', 'Explainable AI in one picture: it shows the transformation from raw evidence to verified answers (UI_UX principle 2). A viral-grade animation, and the trace is a strong demo moment.'],
+    ['Risk', 'Abstract for a first-time installer, so the column captions carry it. Needs care to stay readable when the numbers are small.'],
+    [['Live view', 'evidence flowing', `<div class="f">${chat()}<div class="canvas">${topbar('Investigator · photo 31 of 48')}${flowLive}</div></div>`],
+     ['Why this answer?', 'trail for the meter cabinet', `<div class="f">${chatWhy}<div class="canvas">${topbar('Why: meter cabinet type')}${flowWhy}</div></div>`]]],
+  ['E3', 'Receipts', ['Idea', 'A plain-language log of every agent action, newest first, with time, who, the evidence thumbnails and a confidence label. Filter by agent. Any receipt expands to seen vs said, what it did and what happens next.'],
+    ['Best at', 'The most honest and auditable: nothing is hidden, and every line is a receipt. It doubles as the "what changed" history for the report and later runs.'],
+    ['Risk', 'A feed is the least spectacular on stage and can get long. It needs the counters and the house beside it to stay "alive".'],
+    [['Live view', 'receipts streaming in', `<div class="f">${chat()}<div class="canvas">${topbar('Investigator · photo 31 of 48')}${receipts(false)}</div></div>`],
+     ['Why this answer?', 'receipt expanded', `<div class="f">${chatWhy}<div class="canvas">${topbar('Why: meter cabinet type')}${receipts(true)}</div></div>`]]],
+]
+document.getElementById('mount').innerHTML = OPTS.map(([id, name, a, b, c, phases]) => `<section class="opt" id="${id}"><div class="opt-head"><h2><span>${id}</span>${name}</h2>${[a, b, c].map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</div>
+  <div class="strip">${phases.map(([t, s, html], i) => `<div class="phase"><div class="lab"><i>${i + 1}</i>${t} <span>· ${s}</span></div><div class="vp">${html}</div></div>`).join('')}</div></section>`).join('')
+const fit = () => document.querySelectorAll('.vp').forEach((v) => { v.firstElementChild.style.zoom = v.clientWidth / 1280 })
+addEventListener('resize', fit); fit()
+</script>
+</body>
+</html>

@@ -156,6 +156,8 @@ export type Clarification = {
   example?: string // homeowner-friendly example
   control: ClarificationControl // always plus an explicit "I don't know"
   respondent: 'professional' | 'homeowner'
+  /** Zone of the first linked entity (spec decision 6a); null or absent shows the "front door" marker. */
+  zone?: Zone | null
   state: 'open' | 'answered' | 'unknown'
   answer?: string | string[] // evidence IDs for upload
 }
@@ -247,6 +249,32 @@ export type FindingCommand =
 
 export type Invitation = { token: string; siteId: string; url: string; expiresAt: string }
 
+// ---------- copilot (D28) and follow-ups (D30)
+
+/** Typed actions change nothing until clicked. */
+export type CopilotAction =
+  | { type: 'focus_item'; itemId: string }
+  | { type: 'open_evidence'; evidence: EvidenceRef }
+  | { type: 'highlight_entity'; entityId: string }
+  | { type: 'propose_correction'; itemId: string }
+  | { type: 'propose_clarification'; question: string; respondent: 'professional' | 'homeowner' }
+  | { type: 'lookup_references'; entityId: string }
+
+export type CopilotReply = { answer: string; citations: EvidenceRef[]; unknowns: string[]; actions: CopilotAction[] }
+
+export type Followup = {
+  id: string
+  clarificationIds: string[]
+  draftText: string
+  sentText: string | null
+  state: 'draft' | 'sent' | 'failed'
+  phoneSuffix: string | null // only the last 3 digits are ever stored
+  error: string | null
+  inviteUrl: string | null // set once sent or failed: copy it if the SMS did not go out
+  createdAt: string
+  sentAt: string | null
+}
+
 /** The one API surface the UI uses. `mockApi` implements it now; `httpApi` later, same shape. */
 export interface Api {
   listSites(): Promise<SiteSummary[]>
@@ -261,6 +289,11 @@ export interface Api {
   getInvitation(token: string): Promise<{ siteName: string; askedBy: string; requests: Clarification[] }>
   submitInvitation(token: string, clarificationId: string, answer: string | File[] | 'unknown'): Promise<void>
   exportHandover(siteId: string): Promise<Blob>
+  askCopilot(siteId: string, question: string): Promise<CopilotReply>
+  listFollowups(siteId: string): Promise<Followup[]>
+  /** Drafts a text for the open homeowner requests (all of them when none are given). */
+  draftFollowup(siteId: string, clarificationIds?: string[]): Promise<Followup>
+  sendFollowup(siteId: string, followupId: string, text: string, phone: string): Promise<Followup>
   /** SSE in production; returns unsubscribe. */
   subscribe(siteId: string, afterCursor: number, onEvent: (e: RunEvent) => void): () => void
 }

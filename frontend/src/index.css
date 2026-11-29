@@ -1,43 +1,133 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
 
-/* UI_UX §2 tokens. One light theme; dark canvas only for the 3D property. */
+/* Daylight Energy (D34). Must equal docs/UI_UX.md §2; the palette is closed, so a colour that is
+   not a token fails the build instead of drifting. */
 @theme {
-  --color-background: #f5f7f9;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-bg: #fff8ec;
   --color-surface: #ffffff;
-  --color-foreground: #172338;
-  --color-muted-foreground: #526174;
-  --color-border: #dde4ec;
-  --color-primary: #2458e8;
-  --color-canvas: #111c2e;
-  --color-canvas-muted: #26364c;
-  --color-discovery: #0fba8e;
-  --color-supported: #15803d;
-  --color-warning: #92400e;
-  --color-danger: #b91c1c;
-  --color-unknown: #64748b;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 12px;
-  --radius-input: 8px;
-  --radius-canvas: 18px;
+  --color-sand: #fbf4e6;
+  --color-line: #f0e3cc;
+  --color-ink: #10241c;
+  --color-deep: #1a332b;
+  --color-ink-2: #24403a;
+  --color-muted: #5d6b63;
+  --color-sage: #9fb5aa;
+  --color-sun: #ffb020;
+  --color-sun-text: #8a5a00;
+  --color-sun-soft: #fff0d0;
+  --color-leaf: #1f8a5b;
+  --color-mint: #e3f3ea;
+  --color-coral: #e5533d;
+  --color-coral-text: #b2361f;
+  --color-coral-soft: #fde4df;
+  --color-sky: #2d6cdf;
+  --color-sky-soft: #dce8ff;
+  --color-external: #4b2fc2;
+  --color-external-soft: #e6deff;
+  --color-stone: #b9ae98;
+  /* Signal tints legible on ink (assistant panel only). */
+  --color-leaf-glow: #5fd39b;
+  --color-sky-glow: #8fb4ff;
+  --color-chat-text: #eaf2ee;
+
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-tile: 22px;
+  --radius-chat: 26px;
+  --radius-card: 18px;
+  --radius-btn: 14px;
+
+  --shadow-sticker: 0 4px 0 0 #10241c;
+  --shadow-sticker-sm: 0 3px 0 0 #10241c;
+  /* Soft daylight lift for floating layers (popovers, the floating ask bubble). Never on tiles. */
+  --shadow-float: 0 1px 2px rgb(16 36 28 / 6%), 0 12px 32px -8px rgb(16 36 28 / 18%);
+
+  --ease-spring: cubic-bezier(0.2, 1.1, 0.3, 1.5);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-breathe: breathe 2.4s ease-in-out 3;
+  --animate-rise: rise 0.5s var(--ease-settle) both;
+
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
-/* Sticky footer: anything scrolled or focused into view stops above it. */
-html {
-  scroll-padding-bottom: 6rem;
-}
-html,
-body,
-#root {
-  height: 100%;
-}
+html { scroll-padding-bottom: 6rem; }
+html, body, #root { min-height: 100%; }
 body {
-  @apply bg-background text-foreground font-sans antialiased;
-  font-feature-settings: 'cv11', 'ss01';
+  @apply bg-bg text-ink font-sans antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  text-rendering: optimizeLegibility;
 }
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
+::selection { background: var(--color-sun); color: var(--color-ink); }
+
+.font-display { font-optical-sizing: auto; letter-spacing: -0.025em; }
+.tabular { font-variant-numeric: tabular-nums; }
+
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Daylight: a warm sun glow from the top right, fixed so it never scrolls with content. */
+.daylight {
+  background:
+    radial-gradient(1200px 600px at 92% -10%, rgb(255 176 32 / 13%), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(31 138 91 / 6%), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
+}
+
+/* Loading shimmer for skeletons. */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-sand) 25%, var(--color-line) 50%, var(--color-sand) 75%);
+  background-size: 200% 100%;
+  @apply animate-shimmer rounded-card;
+}
+
+/* Thin, warm scrollbars inside panels. */
+.scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+.scroll-ink { scrollbar-width: thin; scrollbar-color: var(--color-ink-2) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: the report route lays itself out as the R2 document. */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff !important; font-size: 10.5pt; }
+  .no-print { display: none !important; }
+  .print-break { break-before: page; }
+  .print-avoid { break-inside: avoid; }
 }

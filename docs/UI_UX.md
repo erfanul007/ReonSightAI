@@ -2,281 +2,224 @@
 
 | | |
 | --- | --- |
-| Version | 1.1 · 28 November 2026 |
-| Direction | The Living Property |
+| Version | 2.0 · 29 November 2026 |
+| Direction | Daylight Energy, assistant-led ([D34](decisions.md)) |
+| Pictures | [`ui-ux/`](../ui-ux/README.md): decided boards and the [design system](../ui-ux/design-system/reonsight.html) |
 | Companions | [PRD](PRD.md) · [ARCHITECTURE](ARCHITECTURE.md) · [AGENT_WORKFLOWS](AGENT_WORKFLOWS.md) · [TESTING](TESTING.md) · [decisions](decisions.md) |
 
 This document owns the **experience**: visual system, voice, screen map, signature interactions, motion and the demo
-storyboard. Frontend stack and folders are in [ARCHITECTURE §10](ARCHITECTURE.md#10-frontend); trust rules in
+storyboard. The boards in `ui-ux/` are the picture; where they disagree with this document, this document wins.
+Frontend stack is in [ARCHITECTURE §10](ARCHITECTURE.md#10-frontend); trust rules in
 [AGENT_WORKFLOWS §6](AGENT_WORKFLOWS.md#6-trust-and-publication-policy); UI tests in [TESTING §8](TESTING.md#8-end-to-end-and-security).
 When an interaction conflicts with those, the business and safety rules win.
 
 ## 1. Vision and principles
 
-Unsorted evidence becomes a living, understandable property: photos and videos become observations, observations
-become connected knowledge, knowledge becomes an evidence-backed checklist, open findings become clear actions.
+Unsorted evidence becomes a living property: an assistant takes the visit from the installer, explains what its agents
+did, asks only what needs a person, and ends with an honest report.
 
-**Promise:** understand the property at a glance, see why every answer exists, fix what is missing without losing
-context.
+**Promise:** hand over the visit, see why every answer exists, decide only what needs you.
 
-1. Property first, not chat first.
-2. Show the real transformation, never a spinner or invented progress.
-3. The next action is always obvious.
-4. Evidence is one interaction away from every claim.
-5. A photo, component, finding and field feel like views of the same object.
-6. Motion guides attention at discovery and resolution; routine work stays calm.
-7. Installer language, technical detail on demand.
-8. Unknowns are shown honestly; a 3D model or a green label is not proof of compliance.
-9. Reuse shadcn/ui, Motion and existing renderers; build no design platform.
-
-Inspiration: Reonic (domain, property-centred planning), Linear (hierarchy, compact navigation), digital-twin
-inspection UIs (hotspots, component focus), Motion examples (shared-element transitions), Magic UI (animated beam,
-number ticker). Inspiration only; no copied brand assets; check licenses of any imported component.
+1. The assistant leads; the property is what it shows. Never a chat without evidence, never a dashboard without a guide.
+2. Show the real transformation (evidence → facts → house → answers → second opinion), never a spinner or invented progress.
+3. One next action per view, one sun-yellow primary.
+4. Evidence is one interaction away from every claim; unknowns are said out loud.
+5. A photo, component, finding and field are views of the same object.
+6. Motion marks discovery, a question and a resolution; it is driven only by real events.
+7. Installer language, technical detail on demand. Nothing on primary screens says "agent 3 running".
+8. A schematic or a green label is not proof of compliance; blocked handovers are never celebrated.
 
 ## 2. Visual system
 
-Light porcelain shell for dense work, dark midnight canvas for the property. One theme.
+One light theme, Daylight Energy: warm daylight surfaces, deep ink for structure and the assistant, sun yellow for the
+primary action and citations, semantic colour for state only. Browsable in the
+[design system](../ui-ux/design-system/reonsight.html); `frontend/src/index.css` must equal this table.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--background` | `#F5F7F9` | App background |
-| `--surface` | `#FFFFFF` | Panels, forms, cards |
-| `--foreground` | `#172338` | Text |
-| `--muted-foreground` | `#526174` | Secondary labels |
-| `--border` | `#DDE4EC` | Outlines |
-| `--primary` | `#2458E8` | Buttons, selection, focus |
-| `--canvas` | `#111C2E` | 3D property canvas |
-| `--canvas-muted` | `#26364C` | Canvas grid, layers |
-| `--discovery` | `#0FBA8E` | Processing glow on the dark canvas only |
-| `--supported` | `#15803D` | Status `filled` |
-| `--warning` | `#92400E` | Status `missing`, `needs_human` |
-| `--danger` | `#B91C1C` | Status `conflict`, critical blockers |
-| `--unknown` | `#64748B` | Pending, unknown, unprocessed |
+| `--bg` | `#FFF8EC` | Page |
+| `--surface` | `#FFFFFF` | Tiles, cards |
+| `--sand` | `#FBF4E6` | Soft fill, rows |
+| `--line` | `#F0E3CC` | Borders |
+| `--ink` | `#10241C` | Text, assistant panel, structure |
+| `--deep` / `--ink-2` | `#1A332B` / `#24403A` | Composer, own chat bubbles |
+| `--muted` | `#5D6B63` | Secondary text |
+| `--sage` | `#9FB5AA` | Text on ink |
+| `--sun` | `#FFB020` | Primary action, citations, current item (fill only; ink text on it) |
+| `--sun-text` / `--sun-soft` | `#8A5A00` / `#FFF0D0` | Warning text and tint |
+| `--leaf` / `--mint` | `#1F8A5B` / `#E3F3EA` | Filled, done, existing |
+| `--coral` / `--coral-text` / `--coral-soft` | `#E5533D` / `#B2361F` / `#FDE4DF` | Blocker, risk, failure |
+| `--sky` / `--sky-soft` | `#2D6CDF` / `#DCE8FF` | Waiting on someone else, focus ring |
+| `--external` / `--external-soft` | `#4B2FC2` / `#E6DEFF` | Web references only, never evidence |
+| `--stone` | `#B9AE98` | Unknown, nice to have |
 
-**Status chips** always combine color, icon and text:
+**Status chips** always combine icon and text, never colour alone:
 
-| Status | Color | Icon (Lucide) | Label |
+| Status | Tint · text | Icon (Lucide) | Label |
 | --- | --- | --- | --- |
-| `filled` | supported | `CircleCheck` | Filled |
-| `missing` | warning | `CircleDashed` | Missing |
-| `conflict` | danger | `GitCompare` | Conflict |
-| `needs_human` | warning | `UserRoundSearch` | Needs review |
-| pending applicability | unknown | `CircleHelp` | Pending |
+| `filled` | mint · leaf | `CircleCheck` | Filled |
+| `missing` | sun-soft · sun-text | `CircleDashed` | Missing |
+| `conflict` | coral-soft · coral-text | `GitCompare` | Conflict |
+| `needs_human` | sun-soft · sun-text | `UserRoundSearch` | Needs review |
+| pending applicability | sand · muted | `CircleHelp` | Pending |
 
-**Confidence** ([D16](decisions.md)): rows show High / Medium / Low (thresholds in config, default ≥ 0.8 / ≥ 0.5);
-the number appears in the evidence inspector and the export.
+**Confidence** ([D16](decisions.md)): High / Medium / Low labels (default ≥ 0.8 / ≥ 0.5); the number in the trail and the export.
 
-Typography: Inter (or Geist if installed), one family. Title 24–30/600, section 18–20/600, body 14–16, meta 12–13;
-tabular numerals for counts and durations. 4 px spacing scale; card radius 12, inputs 8, canvas 16–20. Lucide icons
-for roof, heating, electrical, water, camera, video, microphone, document. Consistent hover, focus-visible, pressed,
-disabled, busy and error states.
+**Type:** Bricolage Grotesque 800 for display, titles and questions (44 / 28 / 17–30, tracking −0.02 to −0.035 em);
+Inter for body (14–16) and meta (12 / 600); JetBrains Mono 11 for citation chips. Tabular numerals for counts.
+**Shape:** tiles 22 px (chat panel 26), cards 18, buttons and inputs 14, chips pill; 4 px spacing, tile gap 14–16.
+Targets ≥ 44 px (56 on phones). Elevation is a border; a 4–6 px ink "sticker" shadow marks only the current item.
 
-**Voice:** short and direct — "Meter cabinet found", "2 photos still needed", "Check this before planning", "Source:
-homeowner statement", "Seen in video at 0:42". Never `GraphPatch`, "agent 3 running" or "LLM validation complete" on
-primary screens. No playful copy on safety issues; no confetti for passing AI review.
+**Voice:** short and direct — "Not yet.", "3 things need you", "Seen in photo 23", "Said at 10:53", "I can't find
+evidence for that in this visit." No playful copy on safety issues; no confetti.
 
 ## 3. Screen map
 
 ```mermaid
 flowchart TD
-    A[Site list] --> B[Site workspace]
-    B --> C[Evidence tray]
-    B --> D[Property explorer: 3D house + list]
-    B --> E[Living checklist]
-    B --> F[Review queue]
-    B --> G[Handover]
-    D --> H[Evidence inspector]
-    E --> H
-    F --> H
-    F --> J[Clarification]
-    K[Homeowner invite link] --> L[Homeowner page]
-    J --> L
-    L --> B
+    A[Home: ask first] --> B[Site: assistant + canvas]
+    B --> C[Agents working: evidence flow + house]
+    C --> D[What needs you: question stage]
+    D --> E[Report: house + verdict]
+    B --> F[Copilot brief]
+    B --> G[SMS draft + phone preview]
+    G --> H[Homeowner: their house]
+    H --> B
+    I[Phone: assistant pocket] --> B
 ```
 
-| Surface | Purpose | Priority |
+| Surface | Board | Priority |
 | --- | --- | --- |
-| Site list | Open or create a site | P0 |
-| Site workspace | Progress, property, next actions | P0 |
-| Evidence tray | Add photos, videos, transcript, notes | P0; voice notes P1 |
-| Property explorer | Schematic 3D house with hotspots + component list | P0 ([D15](decisions.md)) |
-| Connections | 2D knowledge graph | P1 |
-| Living checklist | Answers, photo slots, edit | P0 |
-| Review queue | Gaps, conflicts, risks | P0 |
-| Evidence inspector | Original photo, video moment, transcript span | P0 |
-| Clarification | Typed question with "I don't know" | P0 |
-| Copilot drawer | Site questions with citations | P1 |
-| Homeowner page | Requested items only, mobile | P0 |
-| Handover | Blockers, snapshot, export | P0 |
-| Evaluation summary | Measured results, failure examples | P0 (static page acceptable) |
+| Home: greeting, drop-or-ask composer, site chips | [start S1](../ui-ux/canvas/start.html#S1) | P0 |
+| Site: chat stage → split chat + canvas | [journey J3](../ui-ux/canvas/journey.html#J3) | P0 |
+| Agents working: evidence flow, house fills in, "Why?" trail | [agents E2](../ui-ux/canvas/agents.html#E2) | P0 |
+| What needs you: one question at a time, evidence first | [questions Q3](../ui-ux/canvas/questions.html#Q3) | P0 |
+| Report: house hero, verdict, attention, checklist, provenance; PDF export | [report RF](../ui-ux/canvas/report.html#RF) | P0 |
+| House: 2.5D zone map generated per site | [house model B](../ui-ux/canvas/house-model.html) | P0 ([D35](decisions.md)) |
+| Component list and full checklist (fallback and depth) | report drill-down | P0 |
+| Homeowner page: their house with task markers | [homeowner H3](../ui-ux/canvas/homeowner.html#H3) | P0 |
+| Failures explained by the assistant | [errors X1](../ui-ux/canvas/errors.html#X1) | P0 |
+| Copilot answer brief | [copilot C3](../ui-ux/canvas/copilot.html#C3) | P1 |
+| SMS follow-up: draft in chat + phone preview | [follow-up F1+F2](../ui-ux/canvas/followup.html#F1) | P1 |
+| Phone: assistant pocket (voice notes, still needed) | [mobile P2](../ui-ux/canvas/mobile.html#P2) | P1 |
+| Evaluation summary | static page | P0 |
 
-One workspace route per site; view and selected entity live in URL search params so reload and back/forward keep them.
+One route per site; phase and selection live in URL search params so reload and back/forward keep them.
 
-## 4. Hero workspace
+## 4. The site, phase by phase (J3)
 
-```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ ReonSight / Sites / Example property       Visit 01     Add evidence  Review│
-│ 18 of 24 applicable items answered · 3 actions open · analysing 4/9 sources │
-├───────────────┬──────────────────────────────────────┬─────────────────────┤
-│ SITE AREAS    │ PROPERTY  [3D house | List]          │ INSPECTOR           │
-│ Overview      │                                      │ Meter cabinet       │
-│ Roof          │     schematic house, hotspots        │ Needs review        │
-│ Electrical •  │     on roof, cabinet, boiler, yard   │ [Photo] [Video 0:42]│
-│ Heating       │                                      │ Homeowner statement │
-│ Outdoor       │     Schematic · not to scale         │ Why it matters      │
-│ Requirements  │                                      │ [Resolve]           │
-├───────────────┴──────────────────────────────────────┴─────────────────────┤
-│ EVIDENCE TRAY   [photo-01] [photo-02] [video-01 ▶] [transcript] [+ Add]       │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+| Phase | Layout | Trigger |
+| --- | --- | --- |
+| Start | Chat is the stage: "What did you see at …?" with a drop zone | empty site |
+| Agents working | Chat left (420 px), canvas right: E2 flow + house filling in + step tiles | `analysis.started` |
+| What needs you | The question takes the stage (Q3); house and "up next" on the right | `clarification.required`, open blockers |
+| Report | Full width (RF); the chat becomes a floating "Ask about this report" bubble | `analysis.completed` and no open questions |
+| Stale / failed | Last published result, greyed with a "Last result 10:42" ribbon; the assistant says what happened (X1) | `analysis.failed`, new unanalysed evidence |
 
-Numbers are illustrative. Navigation 200–224 px, inspector 320–360 px, canvas flexes; readable at 1280×720 and
-1440×900. The copilot (P1) shares the inspector column. The tray collapses to a bar.
-
-| State | Shows |
-| --- | --- |
-| Empty | Neutral house, one "Add site evidence" action; no example results. |
-| Analysing | Real milestones, processed thumbnails, pending candidates labelled; published data stays browsable. |
-| Review | Open findings first, checklist coverage, sourced results. |
-| Updated | Only actually changed components and fields animate; selection and camera kept. |
-| Stale / failed | Last published revision kept; "New evidence not yet analysed" or error with retry. |
-| Ready for review | Analysis done; approval and blockers shown separately. |
+A top pill always mirrors the state ("Looking at the evidence · 31 of 48", "3 things need you", "1 blocker"), so a
+collapsed chat never hides a failure. Readable at 1280×720 and 1440×900.
 
 ## 5. Signature interactions
 
-1. **Discovery.** Evidence cards drop into the tray. As `evidence.processed` arrives, thumbnails group by area and a
-   short beam links each card to its component; video cards show their keyframes as they are extracted. Unknown areas
-   stay dashed; unlocated evidence stays in the tray.
-2. **Reveal.** On `analysis.completed`: one camera settle, sequential hotspot reveal, count transition to the real
-   answer total, summary "3 actions need attention". Works in list view when WebGL is unavailable.
-3. **Evidence lens.** Selecting a hotspot focuses the camera, opens the inspector and highlights the checklist
-   segment. A thumbnail expands into a lightbox; a video citation plays from its timestamp; a transcript citation
-   opens its segment.
-4. **Conflict spotlight.** A review card opens a split view: original photo or video frame on one side, the exact
-   attributed quote on the other, a one-line reason between. Actions by role: confirm, correct, request evidence,
-   mark for inspection. One amber or red pulse, no flashing. Never a manufactured disagreement.
-5. **Resolution ripple.** A correction or new photo is acknowledged at once; the previous answer stays until
-   `answer.published`; then the real field diff highlights, affected hotspots pulse once, counts update, and a "What
-   changed" list cites sources. Unrelated answers and approvals stay untouched.
-6. **Handover.** Export preview with status, source count, blockers and review state. Approval of a permissible
-   handover turns the workspace into a clean summary; a blocked handover is never celebrated.
+1. **Hand-over.** Files dropped on the composer stream in as cards; the assistant asks only what it can't read (the property).
+2. **Evidence flow.** Photos, clip stills and statements flow into facts, components, answers and the Skeptic; counters are real.
+3. **House reveal.** The per-site house assembles; hotspots pop in order; one ring on the risk; "3 things need you".
+4. **Why this answer?** Any answer lights its trail: seen, said, the conflict, who decided, what the Skeptic did.
+5. **Question stage.** The cited photo becomes the screen; pins only with validated coordinates; "I don't know" always there.
+6. **Resolution ripple.** The homeowner's photo lands on its marker, the count ticks, "What changed" cites the source.
+7. **Report.** "Not yet." or "Ready" in two words, attention ranked by who acts, export as a document.
 
-## 6. Motion
+## 6. Motion (M3, event-driven)
 
-Animations are driven only by real events ([ARCHITECTURE §8](ARCHITECTURE.md#8-api-and-live-progress)) and the
-refetched snapshot; events are notifications, the snapshot is the truth.
+Events are notifications, the snapshot is the truth ([ARCHITECTURE §8](ARCHITECTURE.md#8-api-and-live-progress)).
 
-| Event | Visual | Rule |
+| Event | Visual | Timing |
 | --- | --- | --- |
-| Upload accepted | Thumbnail enters the tray | No claim of extraction |
-| `analysis.started` | Live indicator with the real stage | Indeterminate when no denominator |
-| `evidence.processed` | Glow, count transition, keyframes appear for video | Deduplicate by event cursor |
-| `finding.proposed` | Review card slides in, marked pending | Not published yet |
-| `finding.reviewed` | Status transition | Approval is still separate |
-| `answer.published` | Diff against previous snapshot, highlight changes | Never fabricate a resolution |
-| `clarification.required` | Question card in the review queue | — |
-| `analysis.completed` | One-time summary reveal | Complete ≠ ready for planning |
-| `analysis.failed` | Stable error, retry, previous results kept | No endless spinner |
-| Reconnect | Restore snapshot | Do not replay reveals |
+| Run started | Chat slides left, canvas slides in with one glow | 800 ms spring |
+| `evidence.processed` | Particles along ribbons, counters tick, batched per 300 ms | while events arrive |
+| `finding.proposed` | Card slides into "up next", marked pending | 320 ms |
+| `clarification.required` | Thumbnail expands into the question stage, pins pop, tray rises | 650 + 500 ms |
+| `answer.published` | Diff against the previous snapshot; marker fills, ring ×3, "What changed" toast | ~1.6 s |
+| `analysis.completed` | Camera settle, staggered hotspots, summary rises | 900–1200 ms |
+| `analysis.failed` | House greys, ribbon, assistant message with retry | no spinner |
+| Reconnect / first load | Restore the snapshot | no replay |
 
-| Category | Duration |
-| --- | --- |
-| Input feedback | 80–150 ms |
-| Small transition | 150–220 ms |
-| Drawer, card expand | 220–320 ms |
-| Shared element | 280–450 ms |
-| Camera focus, reveal | 500–900 ms |
-| Stagger | 30–60 ms, a few items then settle |
-
-Motion (`motion/react`) for layout and springs, CSS for simple transitions; `MotionConfig reducedMotion="user"` and
-`useReducedMotion` for camera and WebGL. Animate transform and opacity only. Never delay data or warnings for
-choreography; no auto-scroll while editing; batch rapid events and cancel superseded animations; no animation on
-initial hydration.
+Motion (`motion/react`) for layout and springs, CSS for the rest; `MotionConfig reducedMotion="user"`: reduced motion
+shows end states at once. Transform and opacity only; finite repeats; no flashing; never delay data or a warning for
+choreography; cancel superseded animations.
 
 ## 7. Screens
 
-**Site list.** Rows with property name, visit status, last update, open actions; one "New site" button; seeded demo
-site labelled as such.
+**Home (S1).** Greeting, the drop-or-ask composer (photos, clips ≤ 2 min, transcript, notes), site chips with their mini
+house and verdict. The seeded demo site is labelled "Demo".
 
-**Evidence tray.** Multi-file dropzone for photos and videos (MP4/MOV/WebM, ≤ 2 min, ≤ 200 MB, [D11](decisions.md)),
-transcript upload or paste, text note. Shows real transfer state, size or duration errors and retry. Video cards show
-duration and, after processing, a keyframe strip; clicking a keyframe opens the clip at that time. Grouping by
-component appears only once associations exist; an "Unassigned" group stays.
+**Evidence intake.** Real transfer state per file, size or duration errors with retry ([D11](decisions.md)); video
+cards show duration and later their keyframes.
 
-**Property explorer (P0).** React Three Fiber + Drei schematic house: roof, walls, yard, and generic equipment shapes
-placed only where evidence supports a location; everything else appears in an "Unplaced" list beside the canvas.
-Visible "Schematic · not to scale" label. Existing equipment and installation candidates look different; a candidate
-heat pump never looks installed. Hotspots are HTML-accessible buttons. Orbit controls, one deliberate camera move per
-selection, on-demand rendering when idle. The **component list** is always available, supports every action and is
-the fallback when WebGL fails or the D18 cut applies.
+**House (D35).** Isometric SVG generated per site: one block per building, a roof per roof surface (shape only when
+stated, else dashed), storeys and basement only when stated, markers in their zone (existing solid, proposed dashed and
+never drawn installed, "+n" over 3), an unplaced tray, "Schematic · not to scale". Markers are accessible buttons; the
+component list covers everything the house does.
 
-**Living checklist.** Accordion in the template's block → segment order; per segment answered/applicable counts and
-open issues. Each item: value, status chip, confidence label, source count, review state, edit. Hidden items are
-distinct from pending. Image items show thumbnails and video keyframes per slot. Signatures are shown as human-only.
-Filters: needs attention, missing, conflict, all. Proposed and published values stay separate; save failures shown
-with retry.
+**Question stage (Q3).** One question per screen: evidence first, "Why I'm asking", typed controls (choice, number
+with unit, photo or clip request, free text) and always "I don't know". A2UI where available ([D29](decisions.md)).
 
-**Evidence inspector.** One component for entity, item and finding selections: short observation, source kind
-(seen, said, inferred, external, confirmed), original photo with zoom, video player at the cited second, transcript
-segment with speaker and time, competing evidence, actions. Bounding boxes only when validated coordinates exist.
+**Report (RF).** Verdict tile ("Not yet." with the reason, Export draft, Approve disabled with its reason), attention
+ranked by who acts, checklist bars per segment with drill-down to items and their trail, provenance numbers, decisions
+by a person. Export is a document (verdict, attention, checklist with citation footnotes).
 
-**Review queue.** Planning blockers first, then professional review, then missing information. Grouped by area;
-duplicates merged. Each card: what happened, why it matters, evidence, next step, who acts. Dismissal never changes
-readiness unless policy allows. Resolution history visible.
+**Copilot (C3).** Answers as a brief: source strip, Blocks / Open / Not known / Next, typed actions that change nothing
+until clicked ([D28](decisions.md)); web references violet and labelled "not evidence".
 
-**Clarification.** Typed form (choice, unit-bearing number, photo or video upload, free text) always with "I don't
-know". A2UI rendering is P1; plain React forms are the baseline.
+**SMS follow-up (F1 + F2).** Template draft in the chat, editable, number with "last 3 digits kept", safety checks,
+"Preview on a phone", Approve and send; copy text and link without a Vonage key ([D30](decisions.md)). Afterwards a
+receipt, blue markers and the timeline sent → link opened → answered.
 
-**Homeowner page.** Mobile-first, invite-scoped: property name, who asked, one request at a time with an example,
-camera/video capture input, 44 px targets. No graph, no internal findings. "Submitted" is distinct from "confirmed".
-Demo: the real invite link in a private, phone-sized browser window ([D17](decisions.md)).
+**Homeowner page (H3).** Mobile, invite-scoped: who asks, their house with only their task markers, one task at a time
+with an example and a framing guide, "Sent" distinct from "Clara confirmed". No internal findings, ever.
 
-**Handover.** Real counts and blockers, review state, export; no decorative score. The evaluation summary shows
-measured baseline vs pipeline results with sample counts and failure cases, labelled live, fixture or replay.
+**Phone (P2).** The assistant is the app: still-needed brief from incremental analysis, camera and hold-to-talk voice
+notes that become proposed answers.
+
+**Failures (X1).** The assistant says what happened, what is safe and one way forward; the canvas keeps the last result.
 
 ## 8. Accessibility and responsiveness
 
-WCAG 2.2 AA as the target for core flows, not a claim. Keyboard navigation, focus restoration, accessible dialogs,
-contrast, non-color status, polite live-region summaries for meaningful progress only, labelled form errors, no
-flashing, no automatic focus moves. The component list covers everything the 3D view does.
+WCAG 2.2 AA as the target for core flows, not a claim. Keyboard navigation (questions answer with 1–3), focus restoration,
+accessible dialogs, non-colour status, polite live-region summaries for meaningful progress only, labelled form errors,
+no flashing, no automatic focus moves. The component list covers everything the house does.
 
 | Viewport | Layout |
 | --- | --- |
-| ≥ 1280 px | Three zones, canvas dominant |
-| Tablet | Collapsed nav, inspector as sheet |
-| Phone | Single column, sticky primary action, no 3D required |
-
-Performance: lazy-load the 3D view; thumbnails first, originals on demand; videos stream with `preload="metadata"`;
-cap device pixel ratio; stop the render loop when the canvas is hidden. Profile on the demo laptop.
+| ≥ 1280 px | Chat 420 px + canvas |
+| Tablet | Chat as a sheet over the canvas |
+| Phone | Assistant pocket (installer), house tasks (homeowner); sticky primary action |
 
 ## 9. Demo storyboard (5 minutes)
 
 | Time | Show | Payoff |
 | --- | --- | --- |
-| 0:00–0:25 | A fictional visit: unsorted photos, one walkthrough video, transcript | The problem, no tech intro |
-| 0:25–1:10 | Upload, live analysis, keyframes and beams | Discovery |
-| 1:10–1:55 | House reveal; select the meter cabinet hotspot; video plays at the cited second | Instant evidence |
-| 1:55–2:55 | Conflict spotlight (heater vs tank) and the asbestos flag | Overlooked issues, trust |
-| 2:55–3:55 | Homeowner uploads the missing photo from the invite window; resolution ripple | Collaboration, incremental update |
-| 3:55–4:35 | Checklist, handover blockers, measured evaluation | Deliverable and proof |
-| 4:35–5:00 | Value for installers and fit with Reonic | Close, no unsupported ROI |
+| 0:00–0:25 | Home: "What did you see today?"; an unsorted visit | The problem |
+| 0:25–1:10 | Drop the visit; chat splits; evidence flows; the house assembles | Hand-over, discovery |
+| 1:10–1:55 | "Why?" on the meter cabinet: photo 23 vs "everything new in 2000" | Explainable answers |
+| 1:55–2:55 | Question stage: the asbestos blocker; Clara decides | Overlooked risk, human in charge |
+| 2:55–3:55 | SMS approved; homeowner taps their house marker, sends the photo; ripple on Clara's house | Collaboration, live update |
+| 3:55–4:35 | Report: "Not yet." with one blocker; export; measured evaluation | Honest deliverable, proof |
+| 4:35–5:00 | Value for installers and fit with Reonic | Close |
 
-Pre-run the demo visit and keep its published snapshot; a labelled replay or recording is the fallback, never
-presented as live. Launch straight into the workspace at the demo viewport, no dev overlays. The component list is
-the backup if WebGL fails.
+Pre-run the demo visit; a labelled replay is the fallback, never presented as live.
 
 ## 10. Build order and cut lines
 
 | Step | Delivers | Done when |
 | --- | --- | --- |
-| 1 | Shell, tray (photo + video), checklist, review queue, inspector | Core visit journey works without motion or 3D |
-| 2 | Live status, corrections, updates | Real events drive pending states and refetch |
-| 3 | Tokens, layout, basic motion, homeowner page | Consistent and readable at the demo viewport |
-| 4 | 3D house with hotspots and evidence focus | Same IDs and inspector as the list; WebGL fallback works |
-| 5 | Discovery, reveal and ripple choreography | Driven by real events and diffs |
-| 6 (P1) | Connections graph, copilot drawer, A2UI, voice notes | Only when 1–5 are stable |
+| 1 | Tokens, fonts, shell: home, site with chat + canvas, phases from the snapshot | Journey works end to end on the live API without motion |
+| 2 | House generator (D35) + component list | Same IDs as findings and items; Lindenweg renders per the rules |
+| 3 | Question stage (Q3), report (RF) with export, X1 failures | Demo journey green in e2e |
+| 4 | Evidence flow (E2), "Why?" trail, homeowner H3 page | Driven by real events and snapshot diffs |
+| 5 | M3 choreography | Reduced motion verified |
+| 6 (P1) | Copilot brief, SMS draft + preview, phone pocket | Only when 1–5 are stable |
 
-Cut rule ([D18](decisions.md)): Sunday 08:00, if V1 is not green end to end, the 3D house falls back to the list and
-video to keyframes only; Sunday 11:00, anything not demo-ready takes its fallback; 13:00 freeze. Never cut evidence
-inspection, correction retention, export or safety handling for animation.
+Cut rule ([D18](decisions.md)): 08:00, if step 3 is not green, M3 drops to plain transitions; 11:00, anything not
+demo-ready takes its fallback; 13:00 freeze. Never cut evidence inspection, correction retention, export or safety
+handling for animation.

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight Visual Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Exploration board: four directions for the assistant-led workspace. All four show the same moment of the
+   Lindenweg 7 demo visit: analysis is running, the assistant found a conflict and asks one A2UI question.
+   Not drift-checked. The chosen direction's tokens move into docs/UI_UX.md §2 and frontend/src/index.css. */
+
+* { box-sizing: border-box; margin: 0; }
+body { background: #E9EAEC; color: #1A1D23; font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+.board > header h1 { font: 600 28px/1.2 Inter; letter-spacing: -0.02em; }
+.board > header p { color: #555B66; max-width: 780px; margin-top: 8px; }
+.toc { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; padding: 12px 0; background: #E9EAEC; }
+.toc a { padding: 6px 12px; border-radius: 999px; background: #fff; color: #1A1D23; text-decoration: none; font-weight: 500; font-size: 13px; border: 1px solid #D6D9DE; }
+.toc a:hover { border-color: #1A1D23; }
+.moment { margin: 20px 0 8px; padding: 14px 16px; background: #fff; border: 1px solid #D6D9DE; border-radius: 12px; color: #3A3F48; font-size: 13px; }
+.moment b { color: #1A1D23; }
+section.dir { margin-top: 48px; scroll-margin-top: 60px; }
+.dir-head { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 14px; align-items: end; }
+.dir-head h2 { font: 600 22px/1.2 Inter; letter-spacing: -0.01em; grid-column: 1 / -1; }
+.dir-head h2 span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #1A1D23; color: #fff; font-size: 15px; margin-right: 10px; vertical-align: 2px; }
+.dir-head p { font-size: 13px; color: #3A3F48; }
+.dir-head p b { display: block; color: #1A1D23; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.viewport { width: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px -24px rgb(0 0 0 / 35%), 0 0 0 1px rgb(0 0 0 / 8%); }
+.frame { width: 1280px; height: 800px; position: relative; overflow: hidden; }
+.ph { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Shared house schematic: positions are % of the 600×380 viewBox, so hotspots line up in every direction. */
+.house { position: relative; aspect-ratio: 600 / 380; width: 100%; }
+.house svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hs { position: absolute; transform: translate(-50%, -50%); border: 0; cursor: pointer; font: inherit; }
+
+/* Shared keyframes */
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--pulse); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes spin { to { --angle: 360deg; } }
+@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes dash { to { stroke-dashoffset: 0; } }
+@keyframes flow { to { stroke-dashoffset: -40; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes bar { from { width: 0; } }
+@keyframes breathe { 50% { opacity: .55; } }
+.type::after { content: '▍'; margin-left: 1px; animation: caret 1s steps(1) infinite; }
+
+/* ============ A · Site Notebook ============ */
+.dA { --paper: #F4EFE6; --sheet: #FFFDF8; --ink: #1E2430; --muted: #6B6457; --rule: #E2D9C8; --accent: #2B4C9B;
+  --hl: #FBE38E; --danger: #A23B2A; --ok: #3E6B3A; --warn: #9A5B13;
+  background: var(--paper); color: var(--ink); font-family: Inter, sans-serif; display: grid; grid-template-columns: 400px 1fr; }
+.dA .serif { font-family: 'Instrument Serif', serif; font-weight: 400; }
+.dA aside { border-right: 1px solid var(--rule); display: flex; flex-direction: column; padding: 22px 24px 18px; }
+.dA .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+.dA .brand i { width: 22px; height: 22px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font: italic 14px 'Instrument Serif'; }
+.dA .brand small { margin-left: auto; font-weight: 400; color: var(--muted); font-size: 12px; }
+.dA .thread { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding-top: 26px; }
+.dA .msg { font-size: 14px; line-height: 1.55; animation: rise .4s both; }
+.dA .msg .who { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.dA .msg.me { padding-left: 14px; border-left: 2px solid var(--rule); color: #3E4350; }
+.dA cite { font: 500 11px 'JetBrains Mono'; font-style: normal; color: var(--accent); border-bottom: 1px dotted var(--accent); white-space: nowrap; }
+.dA .work { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.dA .work b { font-weight: 500; color: var(--ink); background: linear-gradient(90deg, var(--ink) 40%, #b9b2a5 50%, var(--ink) 60%) 0 0/200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.4s linear infinite; }
+.dA .ask { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; box-shadow: 2px 3px 0 var(--rule); animation: rise .5s .3s both; }
+.dA .ask .q { font: 22px/1.15 'Instrument Serif'; margin-bottom: 10px; }
+.dA .evid { display: grid; grid-template-columns: 76px 1fr; gap: 10px; margin-bottom: 12px; font-size: 12.5px; color: #3E4350; }
+.dA .evid img { width: 76px; height: 58px; object-fit: cover; border-radius: 2px; filter: sepia(.15); }
+.dA .opt { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-top: 6px; background: transparent; border: 1px solid var(--rule); border-radius: 3px; font: 13px Inter; color: var(--ink); cursor: pointer; }
+.dA .opt:hover, .dA .opt.on { border-color: var(--ink); background: #fff; }
+.dA .opt.idk { border-style: dashed; color: var(--muted); }
+.dA .composer { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; gap: 8px; color: var(--muted); font-size: 14px; }
+.dA .composer span { flex: 1; font-style: italic; font-family: 'Instrument Serif'; font-size: 18px; }
+.dA .composer kbd { font: 11px 'JetBrains Mono'; border: 1px solid var(--rule); padding: 2px 6px; border-radius: 3px; }
+.dA main { padding: 26px 32px; overflow: hidden; }
+.dA .sheet { background: var(--sheet); height: 100%; border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 14px 30px -18px rgb(60 40 10 / 25%); padding: 30px 40px; display: grid; grid-template-rows: auto auto 1fr; gap: 22px;
+  background-image: repeating-linear-gradient(transparent 0 31px, #F0E8DA 31px 32px); background-position: 0 6px; }
+.dA .sheet h1 { font: 46px/1 'Instrument Serif'; letter-spacing: -0.01em; }
+.dA .sheet h1 em { color: var(--muted); font-size: 28px; }
+.dA .meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.dA .steps { display: flex; gap: 18px; justify-content: space-between; font-size: 13px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.dA .steps li { white-space: nowrap; list-style: none; color: var(--muted); display: flex; gap: 6px; align-items: baseline; }
+.dA .steps li i { font: italic 18px 'Instrument Serif'; }
+.dA .steps li.done { color: var(--ink); text-decoration: line-through; text-decoration-color: var(--muted); }
+.dA .steps li.now { color: var(--ink); font-weight: 600; }
+.dA .steps li.now::after { content: '31 / 48'; font: 500 11px 'JetBrains Mono'; color: var(--accent); margin-left: 4px; }
+.dA .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 34px; min-height: 0; }
+.dA .house path, .dA .house rect, .dA .house polygon, .dA .house line { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.dA .house .cut { stroke-dasharray: 4 4; stroke: var(--muted); }
+.dA .house .cand { stroke-dasharray: 3 3; stroke: var(--accent); }
+.dA .house .pv { fill: #E9E2D3; }
+.dA .house .draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: dash 2.4s ease-out forwards; }
+.dA .hs { width: 26px; height: 26px; border-radius: 50%; background: var(--sheet); border: 1.5px solid var(--ink); font: italic 15px/1 'Instrument Serif'; display: grid; place-items: center; color: var(--ink); }
+.dA .hs.risk { border-color: var(--danger); color: var(--danger); --pulse: rgb(162 59 42 / 40%); animation: pulse 2s 2; }
+.dA .hs.conf { border-color: var(--warn); color: var(--warn); }
+.dA .hs.cand { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+.dA .legend { font-size: 12px; color: var(--muted); margin-top: 6px; font-style: italic; }
+.dA .notes h3 { font: 24px/1 'Instrument Serif'; margin-bottom: 10px; }
+.dA .notes ol { padding-left: 22px; display: grid; gap: 6px; font-size: 14px; }
+.dA .notes li::marker { font: italic 16px 'Instrument Serif'; color: var(--muted); }
+.dA .notes li span.src { font: 11px 'JetBrains Mono'; color: var(--muted); margin-left: 6px; }
+.dA .notes li.new mark { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 85%/0% 45%; color: inherit; animation: sweep .9s 1s ease-out forwards; background-size: 0% 45%; }
+@keyframes sweepA { to { background-size: 100% 45%; } }
+.dA .notes li.new mark { animation-name: sweepA; }
+.dA .needs { margin-top: 18px; border-top: 1px solid var(--ink); padding-top: 10px; }
+.dA .needs h3 { font: 24px/1 'Instrument Serif'; }
+.dA .needs p { font-size: 13px; margin-top: 6px; display: flex; gap: 8px; }
+.dA .needs p b { min-width: 74px; font-weight: 600; font-size: 12px; }
+.dA .needs .r b { color: var(--danger); } .dA .needs .w b { color: var(--warn); }
+
+/* ============ B · Living Twin ============ */
+.dB { --bg: #0A111E; --panel: #0F192B; --line: #1E2B42; --text: #E6ECF5; --muted: #8A98AE; --disc: #2EE6A8; --amber: #F5B544;
+  --red: #FF6B5E; --blue: #6EA8FF; background: radial-gradient(90% 70% at 50% 45%, #13213A 0%, var(--bg) 70%); color: var(--text);
+  font-family: Geist, sans-serif; display: grid; grid-template-columns: 230px 1fr 390px; }
+.dB .mono { font-family: 'Geist Mono', monospace; }
+.dB nav { padding: 22px 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.dB nav .site { font-weight: 600; font-size: 15px; } .dB nav .addr { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+.dB nav .lab { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.dB .tl { position: relative; padding-left: 22px; }
+.dB .tl::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.dB .tl li { list-style: none; position: relative; padding: 7px 0; font-size: 13px; color: var(--muted); }
+.dB .tl li::before { content: ''; position: absolute; left: -20px; top: 12px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); }
+.dB .tl li.done { color: var(--text); } .dB .tl li.done::before { background: var(--disc); border-color: var(--disc); }
+.dB .tl li.now { color: var(--text); font-weight: 500; }
+.dB .tl li.now::before { border-color: var(--disc); --pulse: rgb(46 230 168 / 50%); animation: pulse 1.6s infinite; }
+.dB .tl li small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.dB .tl .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.dB .tl .bar i { display: block; height: 100%; width: 64%; background: var(--disc); animation: bar 1.6s ease-out; box-shadow: 0 0 12px var(--disc); }
+.dB nav .count { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; }
+.dB nav .count b { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.dB nav .count span { color: var(--muted); font-size: 12px; display: block; }
+.dB .stage { position: relative; padding: 18px 26px; }
+.dB .stage .top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.dB .stage .top b { color: var(--disc); font-weight: 500; }
+.dB .stage .house { position: absolute; left: 70px; right: 70px; top: 190px; width: auto; }
+.dB .house path, .dB .house rect, .dB .house polygon, .dB .house line { fill: rgb(110 168 255 / 4%); stroke: #3B5A88; stroke-width: 1.2; }
+.dB .house .cut { stroke-dasharray: 3 4; fill: rgb(46 230 168 / 3%); }
+.dB .house .cand { stroke: var(--disc); stroke-dasharray: 4 4; fill: rgb(46 230 168 / 6%); }
+.dB .house .pv { fill: rgb(110 168 255 / 18%); stroke: var(--blue); }
+.dB .house .grid line { stroke: #16233A; stroke-width: 1; }
+.dB .hs { width: 14px; height: 14px; border-radius: 50%; background: var(--disc); box-shadow: 0 0 0 4px rgb(46 230 168 / 18%), 0 0 18px var(--disc); --pulse: rgb(46 230 168 / 60%); animation: pulse 2.2s infinite; }
+.dB .hs.risk { background: var(--red); box-shadow: 0 0 0 4px rgb(255 107 94 / 18%), 0 0 18px var(--red); --pulse: rgb(255 107 94 / 60%); }
+.dB .hs.conf { background: var(--amber); box-shadow: 0 0 0 4px rgb(245 181 68 / 18%), 0 0 18px var(--amber); --pulse: rgb(245 181 68 / 60%); }
+.dB .hs.cand { background: transparent; border: 1.5px dashed var(--disc); box-shadow: none; animation: none; }
+.dB .hs .tag { position: absolute; left: 20px; top: -6px; white-space: nowrap; font-size: 11px; padding: 2px 7px; border-radius: 5px; background: rgb(10 17 30 / 80%); border: 1px solid var(--line); color: var(--text); }
+.dB .card { position: absolute; width: 132px; border-radius: 10px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 30px -10px #000; animation: rise .6s both; font-size: 11px; }
+.dB .card img { height: 80px; } .dB .card div { padding: 6px 8px; color: var(--muted); }
+.dB .card div b { color: var(--text); font-weight: 500; display: block; }
+.dB .beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dB .beams path { fill: none; stroke: url(#beamB); stroke-width: 1.5; stroke-dasharray: 6 34; animation: flow 1.2s linear infinite; vector-effect: non-scaling-stroke; }
+.dB .scale { position: absolute; bottom: 18px; left: 26px; font-size: 11px; color: var(--muted); }
+.dB .chips { position: absolute; bottom: 16px; right: 26px; display: flex; gap: 6px; }
+.dB .chips span { font-size: 11px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.dB aside { position: relative; margin: 14px 14px 14px 0; border-radius: 16px; padding: 1px; background: conic-gradient(from var(--angle), #2EE6A8, #6EA8FF, #B58CFF, #F5B544, #2EE6A8); animation: spin 4s linear infinite; }
+.dB aside::before { content: ''; position: absolute; inset: -8px; border-radius: 22px; background: inherit; filter: blur(18px); opacity: .25; z-index: -1; }
+.dB aside .in { height: 100%; border-radius: 15px; background: rgb(12 20 35 / 96%); display: flex; flex-direction: column; padding: 18px; }
+.dB aside .hd { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.dB aside .hd i { width: 8px; height: 8px; border-radius: 50%; background: var(--disc); box-shadow: 0 0 10px var(--disc); animation: breathe 1.4s infinite; }
+.dB aside .hd small { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 12px; }
+.dB .thread { flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 18px; overflow: hidden; font-size: 13.5px; }
+.dB .msg { animation: rise .4s both; }
+.dB .msg.me { align-self: flex-end; max-width: 85%; background: #1A2A45; padding: 9px 12px; border-radius: 12px 12px 3px 12px; }
+.dB cite { font: 500 11px 'Geist Mono'; font-style: normal; color: var(--disc); background: rgb(46 230 168 / 10%); padding: 1px 5px; border-radius: 4px; }
+.dB .work { font-size: 12.5px; color: var(--muted); }
+.dB .work b { font-weight: 500; background: linear-gradient(90deg, #8A98AE 40%, #fff 50%, #8A98AE 60%) 0 0/200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
+.dB .ask { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px; animation: rise .5s .3s both; }
+.dB .ask .q { font-weight: 600; margin-bottom: 8px; }
+.dB .evid { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.dB .evid img { width: 64px; height: 48px; border-radius: 6px; object-fit: cover; }
+.dB .opt { display: inline-block; margin: 4px 4px 0 0; padding: 6px 10px; border-radius: 8px; background: #16243B; border: 1px solid var(--line); color: var(--text); font: 12.5px Geist; cursor: pointer; }
+.dB .opt.on { border-color: var(--disc); background: rgb(46 230 168 / 12%); }
+.dB .opt.idk { background: transparent; color: var(--muted); }
+.dB .composer { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--muted); display: flex; justify-content: space-between; font-size: 13px; }
+
+/* ============ C · Copilot Canvas ============ */
+.dC { --bg: #FAFAF9; --surface: #fff; --border: #E7E5E4; --text: #1C1917; --muted: #78716C; --primary: #2458E8; --soft: #EEF3FF;
+  --ok: #15803D; --warn: #92400E; --warnbg: #FEF3E2; --danger: #B91C1C; --dangerbg: #FDECEC;
+  background: var(--bg); color: var(--text); font-family: Geist, Inter, sans-serif; display: grid; grid-template-rows: 52px 1fr; }
+.dC .mono { font-family: 'Geist Mono'; }
+.dC header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 18px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.dC header .crumb { font-size: 13px; color: var(--muted); } .dC header .crumb b { color: var(--text); font-weight: 500; }
+.dC .island { display: flex; align-items: center; gap: 10px; background: #111; color: #fff; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 12.5px; animation: grow .7s cubic-bezier(.2,.9,.3,1.2) both; overflow: hidden; }
+@keyframes grow { from { max-width: 120px; opacity: .6; } to { max-width: 520px; opacity: 1; } }
+.dC .island i { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; animation: breathe 1.2s infinite; }
+.dC .island .sep { width: 1px; height: 14px; background: #444; }
+.dC .island .q { background: #F59E0B; color: #111; border-radius: 999px; padding: 2px 9px; font-weight: 600; }
+.dC header .who { justify-self: end; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.dC header .who span { width: 26px; height: 26px; border-radius: 50%; background: #E0E7FF; color: var(--primary); display: grid; place-items: center; font-weight: 600; font-size: 11px; }
+.dC .body { display: grid; grid-template-columns: 440px 1fr; min-height: 0; }
+.dC aside { border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+.dC .thread { flex: 1; overflow: hidden; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
+.dC .msg { animation: rise .4s both; }
+.dC .msg.me { align-self: flex-end; max-width: 82%; background: #F5F5F4; padding: 9px 13px; border-radius: 14px; }
+.dC .msg.ai .who { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.dC .msg.ai .who i { width: 18px; height: 18px; border-radius: 5px; background: var(--text); color: #fff; font: 600 10px/18px Geist; text-align: center; font-style: normal; }
+.dC cite { font: 500 11px 'Geist Mono'; font-style: normal; color: var(--primary); background: var(--soft); padding: 1px 6px; border-radius: 5px; }
+.dC .log { border: 1px solid var(--border); border-radius: 10px; font-size: 12.5px; }
+.dC .log summary { list-style: none; padding: 8px 12px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.dC .log summary b { font-weight: 500; background: linear-gradient(90deg, var(--text) 40%, #c4c0bc 50%, var(--text) 60%) 0 0/200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.2s linear infinite; }
+.dC .log summary span { margin-left: auto; color: var(--muted); }
+.dC .log ul { border-top: 1px solid var(--border); padding: 8px 12px; display: grid; gap: 4px; color: var(--muted); }
+.dC .log li { list-style: none; display: flex; gap: 8px; } .dC .log li.ok::before { content: '✓'; color: var(--ok); } .dC .log li.run::before { content: '◌'; color: var(--primary); }
+.dC .a2ui { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; animation: rise .5s .3s both; box-shadow: 0 8px 24px -14px rgb(0 0 0 / 25%); }
+.dC .a2ui .hd { font-size: 11px; color: var(--warn); background: var(--warnbg); padding: 6px 12px; font-weight: 500; }
+.dC .a2ui .bd { padding: 12px; }
+.dC .a2ui .q { font-weight: 600; margin-bottom: 10px; }
+.dC .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+.dC .pair > div { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.dC .pair img { height: 70px; } .dC .pair p { padding: 6px 8px; color: var(--muted); } .dC .pair p b { color: var(--text); font-weight: 500; display: block; }
+.dC .pair blockquote { height: 70px; padding: 8px; background: #FAFAF9; font-style: italic; color: #44403C; font-size: 12px; }
+.dC .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.dC .opt { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font: 500 12.5px Geist; color: var(--text); cursor: pointer; }
+.dC .opt.on { background: var(--text); color: #fff; border-color: var(--text); }
+.dC .opt.idk { border-style: dashed; color: var(--muted); }
+.dC .composer { margin: 12px 16px 16px; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; color: var(--muted); font-size: 14px; display: grid; gap: 10px; }
+.dC .composer .row { display: flex; gap: 6px; font-size: 11.5px; }
+.dC .composer .row span { border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; }
+.dC main { padding: 20px 24px; display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto 1fr; gap: 16px; min-height: 0; }
+.dC .cardC { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; min-height: 0; }
+.dC .cardC h3 { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 12px; } .dC .cardC h3 span { color: var(--muted); font-weight: 400; }
+.dC .lane { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
+.dC .lane > div { position: relative; padding: 0 12px 0 0; font-size: 12.5px; }
+.dC .lane .dot { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dC .lane .dot i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 11px Geist; font-style: normal; background: #F5F5F4; color: var(--muted); flex: none; }
+.dC .lane .dot::after { content: ''; flex: 1; height: 2px; background: var(--border); border-radius: 2px; }
+.dC .lane .done .dot i { background: var(--ok); color: #fff; } .dC .lane .done .dot::after { background: var(--ok); }
+.dC .lane .now .dot i { background: var(--primary); color: #fff; --pulse: rgb(36 88 232 / 40%); animation: pulse 1.8s infinite; }
+.dC .lane .now .dot::after { background: linear-gradient(90deg, var(--primary) 64%, var(--border) 64%); }
+.dC .lane b { font-weight: 600; display: block; } .dC .lane p { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.dC .lane .who { font: 500 10.5px 'Geist Mono'; color: var(--muted); margin-top: 4px; }
+.dC .house path, .dC .house rect, .dC .house polygon, .dC .house line { fill: #fff; stroke: #A8A29E; stroke-width: 1.2; }
+.dC .house .cut { fill: #F5F5F4; stroke-dasharray: 3 3; } .dC .house .pv { fill: #DBE5FF; stroke: var(--primary); }
+.dC .house .cand { stroke: var(--primary); stroke-dasharray: 4 3; fill: var(--soft); }
+.dC .houseWrap { background: linear-gradient(#F4F7FB, #fff); border-radius: 10px; padding: 14px 18px 6px; }
+.dC .hs { padding: 3px 8px 3px 6px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font: 500 11px Geist; display: flex; gap: 5px; align-items: center; box-shadow: 0 2px 6px rgb(0 0 0 / 8%); white-space: nowrap; }
+.dC .hs::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.dC .hs.risk::before { background: var(--danger); } .dC .hs.conf::before { background: #D97706; } .dC .hs.cand { border-style: dashed; color: var(--primary); } .dC .hs.cand::before { background: transparent; border: 1.5px dashed var(--primary); }
+.dC .hs.conf { outline: 2px solid #F59E0B; outline-offset: 2px; }
+.dC .cap { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.dC .need li { list-style: none; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.dC .need li:first-child { border-top: 0; padding-top: 0; }
+.dC .need .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; }
+.dC .need .r .ic { background: var(--dangerbg); color: var(--danger); } .dC .need .w .ic { background: var(--warnbg); color: var(--warn); }
+.dC .need b { font-weight: 500; display: block; } .dC .need p { color: var(--muted); font-size: 12px; }
+.dC .need .act { font-size: 12px; color: var(--primary); font-weight: 500; }
+.dC .stat { display: flex; gap: 22px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.dC .stat div { font-size: 12px; color: var(--muted); } .dC .stat b { display: block; font-size: 22px; color: var(--text); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* ============ D · Daylight Energy ============ */
+.dD { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF; --coral: #E5533D;
+  --line: #F0E3CC; background: var(--bg); color: var(--ink); font-family: Inter, sans-serif; display: grid; grid-template-columns: 1fr 400px; gap: 16px; padding: 16px; }
+.dD .disp { font-family: 'Bricolage Grotesque', sans-serif; }
+.dD .bento { display: grid; grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: 64px 1.45fr 1fr; gap: 14px; min-height: 0; }
+.dD .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.dD .top .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ink); display: grid; place-items: center; }
+.dD .top .logo::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgb(255 176 32 / 25%); }
+.dD .top h1 { font: 800 28px/1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.dD .top small { color: var(--muted); font-size: 13px; display: block; font-family: Inter; font-weight: 400; letter-spacing: 0; margin-top: 3px; }
+.dD .top .live { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+.dD .top .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); animation: breathe 1.2s infinite; }
+.dD .tile { background: var(--surface); border-radius: 22px; padding: 18px 20px; border: 1px solid var(--line); position: relative; overflow: hidden; min-height: 0; }
+.dD .tile h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.dD .big { grid-row: 2; background: var(--ink); color: #fff; border: 0; display: flex; flex-direction: column; }
+.dD .big h3 { color: #9FB5AA; }
+.dD .big .n { font: 800 112px/0.9 'Bricolage Grotesque'; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.dD .big .n .of { font-size: 44px; color: #6E8A7D; letter-spacing: -0.02em; }
+.dD .big p { color: #C7D6CF; font-size: 14px; margin-top: 10px; }
+.dD .big .ring { margin-top: auto; height: 10px; background: #24403A; border-radius: 99px; overflow: hidden; }
+.dD .big .ring i { display: block; height: 100%; width: 46%; background: linear-gradient(90deg, var(--leaf), var(--sun)); animation: bar 1.4s ease-out; }
+.dD .houseT { grid-column: 2 / 4; grid-row: 2; background: linear-gradient(180deg, #DCEBFF 0%, #FFF3DA 100%); border: 0; display: flex; flex-direction: column; justify-content: center; }
+.dD .houseT .sunb { position: absolute; right: 40px; top: 26px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, #FFD166, #FFB020); box-shadow: 0 0 60px 20px rgb(255 176 32 / 40%); animation: breathe 4s infinite; }
+.dD .houseT .house { width: 78%; margin: 6px auto 0; }
+.dD .house path, .dD .house rect, .dD .house polygon, .dD .house line { fill: #FFFDF7; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.dD .house .roofF { fill: #F0A88E; } .dD .house .cut { fill: #EDE4D3; stroke-dasharray: 4 3; } .dD .house .pv { fill: #2D4E8A; stroke: var(--ink); }
+.dD .house .cand { fill: rgb(31 138 91 / 12%); stroke: var(--leaf); stroke-dasharray: 5 3; }
+.dD .hs { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); font: 800 13px 'Bricolage Grotesque'; display: grid; place-items: center; color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.dD .hs.risk { background: var(--coral); color: #fff; } .dD .hs.conf { background: var(--sun); --pulse: rgb(255 176 32 / 60%); animation: pulse 1.8s infinite; }
+.dD .hs.cand { border-style: dashed; border-color: var(--leaf); color: var(--leaf); box-shadow: none; }
+.dD .hs.ok { background: var(--leaf); color: #fff; }
+.dD .houseT .cap { position: absolute; left: 20px; bottom: 14px; font-size: 11.5px; color: var(--muted); }
+.dD .agents { grid-column: 1 / 3; grid-row: 3; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: auto 1fr; gap: 10px; padding: 16px; }
+.dD .agents h3 { grid-column: 1 / -1; margin: 0 4px; }
+.dD .ag { border-radius: 16px; background: #FBF4E6; padding: 12px; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
+.dD .ag b { font: 700 15px 'Bricolage Grotesque'; letter-spacing: -0.01em; }
+.dD .ag small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.dD .ag .st { margin-top: auto; font-weight: 600; font-size: 11.5px; }
+.dD .ag.done { background: #E3F3EA; } .dD .ag.done .st { color: var(--leaf); }
+.dD .ag.now { background: var(--sun); } .dD .ag.now small { color: #5a3d00; }
+.dD .ag.now .meter { height: 6px; background: rgb(0 0 0 / 15%); border-radius: 9px; overflow: hidden; } .dD .ag.now .meter i { display: block; height: 100%; width: 64%; background: var(--ink); animation: bar 1.5s ease-out; }
+.dD .ag.wait { opacity: .6; }
+.dD .needsT { grid-column: 3; grid-row: 3; display: flex; flex-direction: column; gap: 8px; }
+.dD .needsT div { display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 500; padding: 9px 10px; border-radius: 12px; background: #FBF4E6; }
+.dD .needsT div i { font-style: normal; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; color: #fff; font: 800 12px 'Bricolage Grotesque'; flex: none; }
+.dD .needsT .r i { background: var(--coral); } .dD .needsT .w i { background: var(--sun); color: var(--ink); } .dD .needsT .g i { background: var(--leaf); }
+.dD aside { background: var(--ink); color: #EAF2EE; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; min-height: 0; }
+.dD aside .hd { display: flex; align-items: center; gap: 10px; font: 700 18px 'Bricolage Grotesque'; }
+.dD aside .hd span { width: 30px; height: 30px; border-radius: 10px; background: var(--sun); display: grid; place-items: center; color: var(--ink); font-size: 15px; }
+.dD aside .hd small { margin-left: auto; font: 500 12px Inter; color: #9FB5AA; }
+.dD .thread { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding-top: 18px; font-size: 14px; }
+.dD .msg { animation: rise .4s both; }
+.dD .msg.me { align-self: flex-end; max-width: 85%; background: #24403A; padding: 9px 13px; border-radius: 16px 16px 4px 16px; }
+.dD cite { font: 600 11px Inter; font-style: normal; color: var(--ink); background: var(--sun); padding: 1px 7px; border-radius: 99px; }
+.dD .work { font-size: 12.5px; color: #9FB5AA; } .dD .work b { color: var(--sun); font-weight: 600; }
+.dD .ask { background: #FFF8EC; color: var(--ink); border-radius: 18px; padding: 14px; animation: rise .5s .3s both; }
+.dD .ask .q { font: 700 17px/1.2 'Bricolage Grotesque'; margin-bottom: 10px; }
+.dD .evid { display: grid; grid-template-columns: 70px 1fr; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.dD .evid img { width: 70px; height: 54px; border-radius: 10px; object-fit: cover; }
+.dD .opt { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; font: 600 13px Inter; text-align: left; cursor: pointer; color: var(--ink); }
+.dD .opt.on { background: var(--ink); color: #fff; } .dD .opt.idk { border-style: dashed; border-color: #B9AE98; color: var(--muted); font-weight: 500; }
+.dD .composer { margin-top: 12px; background: #1A332B; border-radius: 16px; padding: 12px 14px; color: #8FA79B; display: flex; justify-content: space-between; font-size: 14px; }
+.dD .composer b { width: 30px; height: 30px; margin: -5px -6px -5px 0; border-radius: 10px; background: var(--sun); color: var(--ink); display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>ReonSight: visual directions</h1>
+    <p>Decision 1 of the redesign: which direction carries the whole product. Every later board (journeys, agent
+      steps, report, homeowner page, design system) follows the one you pick. Same data, same moment, four looks.</p>
+  </header>
+  <nav class="toc" aria-label="Directions"><a href="#A">A · Site Notebook</a><a href="#B">B · Living Twin</a><a href="#C">C · Copilot Canvas</a><a href="#D">D · Daylight Energy</a></nav>
+  <p class="moment"><b>The moment shown:</b> Clara (installer) dropped in the Lindenweg 7 visit. The assistant is
+    running the agents and is on <b>step 2, looking at the evidence (31 of 48 photos)</b>. It found a conflict
+    (the homeowner says the meter cabinet was renewed, photo 23 shows old screw-in fuses) and asks one
+    <b>A2UI question</b> in the chat. The house fills in as components are found. Click the answer options: they
+    work. All animations run on load and stop under reduced motion.</p>
+
+  <!-- ================= A ================= -->
+  <section class="dir" id="A">
+    <div class="dir-head">
+      <h2><span>A</span>Site Notebook</h2>
+      <p><b>Idea</b>The visit becomes a document that writes itself, with the assistant in the margin. It reads like
+        an inspector's notebook, not a dashboard. Serif headings on warm paper, ink line drawings, a highlighter
+        marks each new fact.</p>
+      <p><b>Best at</b>Anti-AI-slop, trust and explainability. The finished state already looks like the report.
+        Very calm, and memorable on stage.</p>
+      <p><b>Risk</b>Can feel slow or old-fashioned for a live "agents working" moment. The 3D house becomes a 2D
+        drawing, and the motion is subtle.</p>
+    </div>
+    <div class="viewport"><div class="frame dA">
+      <aside>
+        <div class="brand"><i>r</i>ReonSight <small>Lindenweg 7</small></div>
+        <div class="thread">
+          <div class="msg me"><div class="who">Clara · 10:42</div>Here's the Lindenweg visit: 48 photos, the basement walkthrough and the transcript.</div>
+          <div class="msg"><div class="who">ReonSight</div>Thanks. The homeowner want solar <cite>transcript 0:38</cite> and a heat pump <cite>2:47</cite>, so I'm checking PV, a battery and a heat pump. First I'm reading every photo.</div>
+          <div class="work"><b>Looking at photo 31 of 48 · electrical cabinet</b></div>
+          <div class="ask">
+            <div class="q">The photo and the homeowner disagree about the meter cabinet.</div>
+            <div class="evid"><img src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg" alt="Old cabinet with round meter and screw fuses"><div>Photo 23 shows screw-in fuses. The homeowner said: <i>"2000. Everything was done new with the renovation."</i> <cite>transcript 10:53</cite></div></div>
+            <div role="radiogroup" aria-label="Which source should I trust">
+              <button class="opt" role="radio">Trust the photo, mark the cabinet as old</button>
+              <button class="opt" role="radio">Trust the homeowner</button>
+              <button class="opt" role="radio">Ask the electrician on site</button>
+              <button class="opt idk" role="radio">I don't know yet</button>
+            </div>
+          </div>
+        </div>
+        <div class="composer"><span>Ask about this house…</span><kbd>⌘ K</kbd></div>
+      </aside>
+      <main><div class="sheet">
+        <div><h1 class="serif">Lindenweg 7 <em>Potsdam</em></h1><div class="meta">Site visit of 28 November · Clara Consultant · PV, battery, heat pump</div></div>
+        <ol class="steps"><li class="done"><i>i</i>Planned the visit</li><li class="now"><i>ii</i>Looking at the evidence</li><li><i>iii</i>Building the house</li><li><i>iv</i>Filling the checklist</li><li><i>v</i>Second opinion</li></ol>
+        <div class="cols">
+          <div><div class="house" data-house="A"></div><div class="legend">Schematic, not to scale. Dashed lines are proposed, not installed.</div></div>
+          <div class="notes">
+            <h3 class="serif">Found so far</h3>
+            <ol>
+              <li>Gable roof, clay tiles, existing PV on the south side<span class="src">photo 02</span></li>
+              <li>Oil boiler beside two tanks in the basement<span class="src">photo 05</span></li>
+              <li>Solar hot-water cylinder, nameplate unread<span class="src">photo 46</span></li>
+              <li>Lower roof in weathered corrugated sheets<span class="src">photo 24</span></li>
+              <li class="new"><mark>Round Ferraris meter, screw-in fuses</mark><span class="src">photo 23</span></li>
+            </ol>
+            <div class="needs"><h3 class="serif">Check before planning</h3>
+              <p class="r"><b>Possible risk</b>Lower roof may be asbestos fibre cement</p>
+              <p class="w"><b>Conflict</b>Meter cabinet: old fittings vs "done new in 2000"</p>
+              <p class="w"><b>Missing</b>Photo of the heat pump spot (homeowner)</p>
+            </div>
+          </div>
+        </div>
+      </div></main>
+    </div></div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="dir" id="B">
+    <div class="dir-head">
+      <h2><span>B</span>Living Twin</h2>
+      <p><b>Idea</b>A digital twin on a dark stage. The house is the hero. Evidence cards float in and beam to the
+        component they prove. The agent timeline runs on the left, and the assistant sits on the right in a glowing
+        frame while it works.</p>
+      <p><b>Best at</b>The "wow" and the hackathon energy. It makes the agents' work visible and spatial, and it
+        matches UI_UX's Living Property and the dark canvas token.</p>
+      <p><b>Risk</b>The closest to the "AI look" (glow, dark, gradients). It is dense for a non-technical
+        installer, and dark makes the long checklist and the report harder.</p>
+    </div>
+    <div class="viewport"><div class="frame dB">
+      <nav>
+        <div class="site">Lindenweg 7</div><div class="addr">14467 Potsdam · PV, battery, heat pump</div>
+        <div class="lab">What the agents are doing</div>
+        <ol class="tl">
+          <li class="done">Plan the visit<small>Scope Planner · 3 systems in scope</small></li>
+          <li class="now">Look at the evidence<small>Investigator · photo 31 of 48</small><div class="bar"><i></i></div></li>
+          <li>Build the house<small>9 components so far</small></li>
+          <li>Fill the checklist<small>Analyst · 64 applicable items</small></li>
+          <li>Second opinion<small>Skeptic checks every answer</small></li>
+          <li>Ready for you</li>
+        </ol>
+        <div class="count"><b class="mono" data-count="31">0</b><b class="mono" style="color:var(--muted)"> / 64</b><span>checklist items answered so far</span></div>
+      </nav>
+      <div class="stage">
+        <div class="top"><span>Property · schematic</span><span><b>● live</b> · analysing 31 of 48 sources</span></div>
+        <svg class="beams" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="beamB" x1="0" x2="1"><stop offset="0" stop-color="#2EE6A8" stop-opacity="0"/><stop offset=".5" stop-color="#2EE6A8"/><stop offset="1" stop-color="#6EA8FF" stop-opacity=".2"/></linearGradient></defs>
+          <path d="M14 22 C 30 30, 34 70, 30 79"/><path d="M86 20 C 80 34, 78 48, 72 56"/><path d="M84 86 C 70 86, 60 84, 55 80"/>
+        </svg>
+        <div class="house" data-house="B"></div>
+        <div class="card" style="left:30px;top:70px;animation-delay:.2s"><img class="ph" src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg" alt=""><div><b>photo 23</b>screw-in fuses</div></div>
+        <div class="card" style="right:30px;top:60px;animation-delay:.5s"><img class="ph" src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_j2dsl7j2dsl7j2ds.jpeg" alt=""><div><b>photo 24</b>corrugated sheets</div></div>
+        <div class="card" style="right:40px;bottom:60px;animation-delay:.8s"><img class="ph" src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg" alt=""><div><b>video 0:42</b>oil boiler</div></div>
+        <div class="scale">Schematic · not to scale · dashed = proposed</div>
+        <div class="chips"><span>Roof</span><span>Electrical</span><span>Heating</span><span>Outdoor</span></div>
+      </div>
+      <aside><div class="in">
+        <div class="hd"><i></i>Site assistant <small>working</small></div>
+        <div class="thread">
+          <div class="msg me">Here's the Lindenweg visit: 48 photos, the basement walkthrough and the transcript.</div>
+          <div class="msg">The homeowner want solar and a heat pump <cite>2:47</cite>. I'm reading the photos and the video now. The house fills in as I go.</div>
+          <div class="work"><b>Investigator · reading photo 31 · electrical cabinet</b></div>
+          <div class="ask">
+            <div class="q">Photo and homeowner disagree. Which one should the checklist use?</div>
+            <div class="evid"><img src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_a7y88la7y88la7y8.jpeg" alt="Ferraris meter and screw-in fuses"><div>photo 23: screw-in fuses · "done new in 2000" <cite>10:53</cite></div></div>
+            <div role="radiogroup" aria-label="Which source"><button class="opt" role="radio">The photo</button><button class="opt" role="radio">The homeowner</button><button class="opt" role="radio">Ask the electrician</button><button class="opt idk" role="radio">I don't know</button></div>
+          </div>
+        </div>
+        <div class="composer"><span>Ask anything about this site</span><span class="mono">↵</span></div>
+      </div></aside>
+    </div></div>
+  </section>
+
+  <!-- ================= C ================= -->
+  <section class="dir" id="C">
+    <div class="dir-head">
+      <h2><span>C</span>Copilot Canvas</h2>
+      <p><b>Idea</b>Chat on the left drives everything, like Claude's artifacts or v0. The canvas on the right
+        changes with the step. A live "island" pill at the top always says what's happening and when you're needed.
+        The agents' work is a readable business lane, not a log.</p>
+      <p><b>Best at</b>"The assistant carries the work for you." It is the clearest for two user types, scales to
+        the checklist and report views, and it's light, crisp and product-grade. A2UI cards feel native.</p>
+      <p><b>Risk</b>The most familiar pattern, so it needs the island, lane and house details to feel distinct. The
+        house is smaller here than in B.</p>
+    </div>
+    <div class="viewport"><div class="frame dC">
+      <header>
+        <div class="crumb">Sites / <b>Lindenweg 7</b></div>
+        <div class="island" role="status"><i></i>Looking at the evidence <span class="mono">31/48</span><span class="sep"></span><span class="q">1 question for you</span></div>
+        <div class="who">Clara Consultant <span>CC</span></div>
+      </header>
+      <div class="body">
+        <aside>
+          <div class="thread">
+            <div class="msg me">Here's the Lindenweg visit: 48 photos, the basement walkthrough and the transcript.</div>
+            <div class="msg ai"><div class="who"><i>R</i>ReonSight</div>Got it. The homeowner want solar and a heat pump <cite>transcript 2:47</cite>. I'll fill the 64 checklist items that apply and show you what needs a person.</div>
+            <details class="log" open><summary><b>Looking at the evidence</b><span>2 of 5 · 1m 12s</span></summary>
+              <ul><li class="ok">Planned the visit: PV, battery, heat pump</li><li class="ok">Read the transcript: 41 statements</li><li class="run">Photos 31 of 48, video keyframes 4 of 9</li></ul></details>
+            <div class="a2ui"><div class="hd">Conflict · meter cabinet</div><div class="bd">
+              <div class="q">Which one should the checklist use?</div>
+              <div class="pair"><div><img class="ph" src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg" alt="Photo 23"><p><b>Seen · photo 23</b>Screw-in fuses, round meter</p></div>
+                <div><blockquote>"2000. Everything was done new with the renovation."</blockquote><p><b>Said · homeowner 10:53</b>Transcript, segment 110</p></div></div>
+              <div class="opts" role="radiogroup" aria-label="Which source"><button class="opt" role="radio">The photo</button><button class="opt" role="radio">The homeowner</button><button class="opt" role="radio">Ask the electrician</button><button class="opt idk" role="radio">I don't know</button></div>
+            </div></div>
+          </div>
+          <div class="composer"><span>Ask, or tell me what to change…</span><div class="row"><span>What blocks planning?</span><span>Draft homeowner SMS</span></div></div>
+        </aside>
+        <main>
+          <section class="cardC lane" aria-label="Agent steps">
+            <div class="done"><div class="dot"><i>✓</i></div><b>Plan the visit</b><p>3 systems in scope</p><div class="who">Scope Planner</div></div>
+            <div class="now"><div class="dot"><i>2</i></div><b>Look at the evidence</b><p>31 of 48 photos, 4 of 9 keyframes</p><div class="who">Investigator</div></div>
+            <div><div class="dot"><i>3</i></div><b>Build the house</b><p>9 components so far</p><div class="who">Investigator</div></div>
+            <div><div class="dot"><i>4</i></div><b>Fill the checklist</b><p>64 applicable items</p><div class="who">Analyst</div></div>
+            <div><div class="dot"><i>5</i></div><b>Second opinion</b><p>Every answer re-checked</p><div class="who">Skeptic</div></div>
+            <div><div class="dot"><i>6</i></div><b>Ready for you</b><p>Review and hand over</p><div class="who">You</div></div>
+          </section>
+          <section class="cardC"><h3>The property <span>9 components · 2 not placed</span></h3>
+            <div class="houseWrap"><div class="house" data-house="C"></div></div>
+            <div class="cap"><span>Schematic · not to scale</span><span>Dashed = proposed, not installed</span></div></section>
+          <section class="cardC"><h3>Needs you <span>3 of 7</span></h3>
+            <ul class="need">
+              <li class="r"><span class="ic">!</span><div><b>Lower roof may contain asbestos</b><p>Corrugated sheets, photo 24 · blocks planning</p></div><span class="act">Review</span></li>
+              <li class="w"><span class="ic">⇄</span><div><b>Meter cabinet: photo vs homeowner</b><p>Answer in the chat</p></div><span class="act">Answer</span></li>
+              <li class="w"><span class="ic">◌</span><div><b>No photo of the heat pump spot</b><p>The homeowner can send it</p></div><span class="act">Ask homeowner</span></li>
+            </ul>
+            <div class="stat"><div><b data-count="31">0</b>answered</div><div><b>33</b>still open</div><div><b data-count="74">0</b>sources cited</div></div>
+          </section>
+        </main>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ================= D ================= -->
+  <section class="dir" id="D">
+    <div class="dir-head">
+      <h2><span>D</span>Daylight Energy</h2>
+      <p><b>Idea</b>Bright, bold and warm. A bento grid like an energy app: a huge live number, a sunny house
+        illustration, agents as tiles that fill up. The assistant is a strong dark-green card on the right. It
+        feels like renewable energy, not like AI.</p>
+      <p><b>Best at</b>Hackathon spirit and personality. It is instantly readable from the back of the room,
+        the brand feels on-topic for Reonic, and the homeowner side gets friendlier.</p>
+      <p><b>Risk</b>Playful, with the most custom styling. Bento needs discipline on dense screens (76-item
+        checklist), and safety issues must not look cute.</p>
+    </div>
+    <div class="viewport"><div class="frame dD">
+      <div class="bento">
+        <div class="top"><div class="logo"></div><div><h1>Lindenweg 7</h1><small>Potsdam · PV, battery, heat pump · visit of 28 Nov</small></div><div class="live"><i></i>Looking at the evidence · 31 of 48</div></div>
+        <div class="tile big"><h3>Checklist answered</h3><div class="n disp"><span data-count="31">0</span><span class="of">/64</span></div><p>Every answer shows where it came from. 3 things need you before planning.</p><div class="ring"><i></i></div></div>
+        <div class="tile houseT"><div class="sunb"></div><div class="house" data-house="D"></div><div class="cap">Schematic · not to scale · dashed = proposed</div></div>
+        <div class="tile agents"><h3>The team working on your visit</h3>
+          <div class="ag done"><b>Planner</b><small>Picked PV, battery, heat pump</small><span class="st">Done</span></div>
+          <div class="ag now"><b>Investigator</b><small>Reading photo 31 of 48</small><div class="meter"><i></i></div></div>
+          <div class="ag wait"><b>Analyst</b><small>Fills the 64 items</small><span class="st">Next</span></div>
+          <div class="ag wait"><b>Skeptic</b><small>Second opinion on every answer</small><span class="st">Waiting</span></div>
+          <div class="ag wait"><b>You</b><small>Review, then hand over</small><span class="st">Soon</span></div>
+        </div>
+        <div class="tile needsT"><h3>Needs you</h3>
+          <div class="r"><i>!</i>Lower roof: possible asbestos</div><div class="w"><i>?</i>Meter cabinet conflict</div><div class="g"><i>+</i>Heat pump spot photo</div></div>
+      </div>
+      <aside>
+        <div class="hd"><span>☀</span>Assistant<small>working for you</small></div>
+        <div class="thread">
+          <div class="msg me">Here's the Lindenweg visit: 48 photos, the basement walkthrough and the transcript.</div>
+          <div class="msg">On it. The homeowner want solar and a heat pump <cite>2:47</cite>. I'll do the checklist and flag anything risky.</div>
+          <div class="work">Investigator · <b>photo 31 of 48</b></div>
+          <div class="ask">
+            <div class="q">The photo and the homeowner disagree. Who's right?</div>
+            <div class="evid"><img src="../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg" alt="Photo 23"><div>Photo 23 shows screw-in fuses. Homeowner: "done new in 2000" <cite>10:53</cite></div></div>
+            <div role="radiogroup" aria-label="Which source"><button class="opt" role="radio">The photo: cabinet is old</button><button class="opt" role="radio">The homeowner</button><button class="opt" role="radio">Ask the electrician</button><button class="opt idk" role="radio">I don't know</button></div>
+          </div>
+        </div>
+        <div class="composer"><span>Ask about Lindenweg 7…</span><b>↑</b></div>
+      </aside>
+    </div></div>
+  </section>
+</div>
+
+<script>
+// One schematic house for all directions; each direction styles it. Hotspot coordinates are in the 600×380 viewBox.
+const SPOTS = [
+  { x: 262, y: 118, cls: 'ok', n: '1', label: 'Roof · clay tiles' },
+  { x: 470, y: 222, cls: 'risk', n: '2', label: 'Lower roof · asbestos?' },
+  { x: 205, y: 344, cls: 'conf', n: '3', label: 'Meter cabinet' },
+  { x: 362, y: 344, cls: 'ok', n: '4', label: 'Oil boiler' },
+  { x: 78, y: 298, cls: 'cand', n: '5', label: 'Heat pump spot' },
+]
+const svg = `<svg viewBox="0 0 600 380" aria-hidden="true">
+  <g class="grid">${Array.from({ length: 13 }, (_, i) => `<line x1="${i * 50}" y1="320" x2="${i * 50 - 40}" y2="380"/>`).join('')}</g>
+  <line class="draw" x1="0" y1="320" x2="600" y2="320"/>
+  <polygon class="roofF draw" points="130,176 280,64 430,176"/>
+  <polygon class="pv" points="190,150 255,102 300,135 236,183" transform="translate(-6 -4)"/>
+  <rect class="draw" x="150" y="176" width="260" height="144"/>
+  <rect class="draw" x="185" y="206" width="44" height="40"/><rect class="draw" x="330" y="206" width="44" height="40"/>
+  <rect class="draw" x="258" y="252" width="44" height="68"/>
+  <path class="draw" d="M410 232 L530 208 L530 320 L410 320 Z"/>
+  <path class="draw" d="M410 232 L530 208 M420 240 L530 218 M420 250 L530 228"/>
+  <rect class="cut" x="150" y="320" width="260" height="50"/>
+  <rect class="cut" x="186" y="330" width="40" height="30"/><rect class="cut" x="312" y="328" width="36" height="34"/>
+  <rect class="cand" x="50" y="282" width="56" height="38" rx="4"/>
+</svg>`
+document.querySelectorAll('[data-house]').forEach((el) => {
+  const d = el.dataset.house
+  el.innerHTML = svg + SPOTS.map((s) => {
+    const inner = d === 'A' || d === 'D' ? s.n : d === 'C' ? s.label : `<span class="tag">${s.label}</span>`
+    return `<button class="hs ${s.cls}" style="left:${s.x / 6}%;top:${s.y / 3.8}%" aria-label="${s.label}">${inner}</button>`
+  }).join('')
+})
+
+// Scale each 1280×800 frame to the board width.
+const fit = () => document.querySelectorAll('.viewport').forEach((v) => { v.firstElementChild.style.zoom = v.clientWidth / 1280 })
+addEventListener('resize', fit); fit()
+
+// Number ticker.
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+document.querySelectorAll('[data-count]').forEach((el) => {
+  const end = +el.dataset.count; if (reduce) { el.textContent = end; return }
+  const t0 = performance.now(), step = (t) => { const p = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(end * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step) }
+  requestAnimationFrame(step)
+})
+
+// A2UI options act like a real single-choice control.
+document.querySelectorAll('[role=radiogroup]').forEach((g) => g.addEventListener('click', (e) => {
+  const b = e.target.closest('.opt'); if (!b) return
+  g.querySelectorAll('.opt').forEach((o) => { o.classList.toggle('on', o === b); o.setAttribute('aria-checked', o === b) })
+}))
+</script>
+</body>
+</html>

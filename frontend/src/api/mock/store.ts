@@ -149,3 +149,15 @@ export function subscribe(siteId: string, afterCursor: number, onEvent: (event: 
   queueMicrotask(() => deliver(subscription))
   return () => { subscriptions.delete(subscription) }
 }
+
+/** Demo only: the Lindenweg visit as it arrives from site, evidence in and nothing analysed yet. */
+export function unanalysedDemo() {
+  const previous = currentState()
+  state = fresh(previous)
+  const demo = state.sites[demoSnapshot.site.id]
+  demo.revision = previous.sites[demo.site.id].revision
+  Object.assign(demo, { entities: [], findings: [], clarifications: [], answers: {} })
+  for (const e of demo.evidence) e.processing = 'uploaded'
+  demo.run = { id: 'run-0', status: 'idle', stage: null, processedSources: 0, totalSources: 0, startedAt: null, finishedAt: null }
+  commit(demo)
+}

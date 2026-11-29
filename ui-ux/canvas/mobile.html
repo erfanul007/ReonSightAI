@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight Mobile Installer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Board 11: Clara on her phone during the visit. D look, J3 assistant, Q3 framing guides, C3 briefs, M3 motion.
+   UI_UX §8 phone rules: single column, sticky primary action, 44 px targets, no 3D required. Capture kinds match the
+   backend: photo, clip ≤ 2 min, voice note (transcribed at upload, FR-05). "Still needed" comes from incremental
+   analysis (D22). Not drift-checked. */
+:root { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF;
+  --coral: #E5533D; --line: #F0E3CC; --sand: #FBF4E6; --mint: #E3F3EA; --deep: #1A332B; --sage: #9FB5AA; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EDE7DC; color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+.board > header h1 { font: 800 32px/1.1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.board > header p { color: var(--muted); max-width: 920px; margin-top: 8px; }
+.toc { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; padding: 12px 0; background: #EDE7DC; }
+.toc a { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px; border: 1px solid var(--line); }
+section.opt { margin-top: 44px; scroll-margin-top: 60px; }
+.wrap { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+.opt-head h2 { font: 800 24px/1.1 'Bricolage Grotesque'; letter-spacing: -0.02em; margin-bottom: 12px; }
+.opt-head h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--sun); margin-right: 10px; font-size: 16px; vertical-align: 3px; }
+.opt-head p { font-size: 13px; margin-bottom: 12px; } .opt-head p b { display: block; font-size: 12px; color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.phase { min-width: 0; }
+.phase .lab { display: flex; gap: 6px; align-items: center; font-weight: 600; font-size: 12.5px; margin-bottom: 8px; }
+.phase .lab i { font-style: normal; width: 20px; height: 20px; border-radius: 6px; background: var(--sun); display: grid; place-items: center; font: 800 11px 'Bricolage Grotesque'; }
+.phase .lab span { color: var(--muted); font-weight: 400; }
+.vp { border-radius: 36px; overflow: hidden; border: 8px solid #111; box-shadow: 0 18px 44px -22px rgb(40 30 0 / 40%); }
+.p { width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.disp { font-family: 'Bricolage Grotesque', sans-serif; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--pulse); } 70% { box-shadow: 0 0 0 16px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes scan { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes wave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@keyframes strike { from { width: 0; } to { width: 100%; } }
+@keyframes pop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: none; opacity: 1; } }
+
+.sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font: 600 14px Inter; flex: none; }
+.sb.dk { color: #fff; }
+.hd { display: flex; align-items: center; gap: 10px; padding: 4px 18px 10px; flex: none; }
+.logo { width: 30px; height: 30px; border-radius: 10px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.logo::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgb(255 176 32 / 25%); }
+.hd b { font: 800 18px/1 'Bricolage Grotesque'; display: block; } .hd small { font-size: 12px; color: var(--muted); }
+.live { margin-left: auto; display: flex; gap: 6px; align-items: center; font: 700 11.5px Inter; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 10px; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); --pulse: rgb(31 138 91 / 55%); animation: pulse 1.6s infinite; }
+.body { flex: 1; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+.need { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px; min-height: 64px; font-size: 14px; animation: rise .5s both; }
+.need .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: var(--sand); }
+.need b { display: block; font-weight: 600; } .need small { color: var(--muted); font-size: 12px; }
+.need .go { font: 700 12.5px Inter; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 10px; }
+.need.done { opacity: .55; } .need.done b { position: relative; } .need.done b::after { content: ''; position: absolute; left: 0; top: 50%; height: 2px; background: var(--ink); animation: strike .6s .6s both; width: 100%; }
+.need.hot { border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.sec { font: 700 12px Inter; color: var(--muted); display: flex; justify-content: space-between; }
+.dock { flex: none; padding: 10px 14px 24px; background: linear-gradient(transparent, var(--bg) 30%); display: grid; gap: 10px; }
+.modes { display: flex; justify-content: center; gap: 6px; } .modes span { font: 700 12.5px Inter; padding: 7px 13px; border-radius: 99px; background: #fff; border: 1px solid var(--line); } .modes span.on { background: var(--ink); color: var(--sun); border-color: var(--ink); }
+.shutter { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+.shutter .btn0 { width: 78px; height: 78px; border-radius: 50%; border: 5px solid var(--ink); display: grid; place-items: center; background: #fff; } .shutter .btn0::before { content: ''; width: 58px; height: 58px; border-radius: 50%; background: var(--sun); }
+.shutter .sq { width: 50px; height: 50px; border-radius: 14px; background: var(--ink); color: var(--sun); display: grid; place-items: center; font-size: 20px; }
+.shutter .th { width: 50px; height: 50px; border-radius: 12px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--ink); } .shutter .th img { width: 100%; height: 100%; object-fit: cover; }
+.cam { position: absolute; inset: 0; background: #000; }
+.cam img { width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.guide { position: absolute; left: 34px; right: 34px; top: 230px; height: 260px; border: 3px dashed rgb(255 255 255 / 90%); border-radius: 18px; animation: scan 2s infinite; }
+.lbl { position: absolute; background: var(--sun); color: var(--ink); font: 700 12.5px Inter; padding: 5px 10px; border-radius: 10px; }
+.camtop { position: absolute; left: 14px; right: 14px; top: 54px; background: rgb(16 36 28 / 82%); backdrop-filter: blur(12px); color: #fff; border-radius: 18px; padding: 12px 14px; }
+.camtop small { color: var(--sun); font: 700 11px Inter; display: block; } .camtop b { font: 800 19px/1.15 'Bricolage Grotesque'; }
+.cambot { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 14px 28px; background: linear-gradient(transparent, rgb(0 0 0 / 75%)); display: grid; gap: 12px; }
+.cambot .modes span { background: rgb(255 255 255 / 18%); color: #fff; border: 0; } .cambot .modes span.on { background: var(--sun); color: var(--ink); }
+.cambot .shutter .btn0 { border-color: #fff; background: transparent; }
+.toast { position: absolute; left: 14px; right: 14px; background: var(--ink); color: #fff; border-radius: 16px; padding: 11px 14px; font-size: 13.5px; display: flex; gap: 10px; align-items: center; animation: rise .5s 1s both; }
+.toast i { font-style: normal; width: 24px; height: 24px; border-radius: 8px; background: var(--leaf); display: grid; place-items: center; font-size: 12px; flex: none; }
+.toast small { color: var(--sage); display: block; font-size: 12px; }
+/* chat on phone */
+.bub { background: #fff; border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 10px 13px; font-size: 14.5px; max-width: 94%; animation: rise .5s both; }
+.bub.me { align-self: flex-end; background: var(--ink); color: #fff; border: 0; border-radius: 18px 18px 4px 18px; }
+cite { font: 600 11px 'JetBrains Mono'; font-style: normal; color: var(--ink); background: var(--sun); padding: 1px 6px; border-radius: 7px; white-space: nowrap; }
+.brief { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: grid; gap: 8px; font-size: 13.5px; animation: rise .5s .4s both; }
+.brief > b { font: 700 11px Inter; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.brief .r { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; } .brief .r img { width: 40px; height: 32px; object-fit: cover; border-radius: 8px; }
+.brief .r .ic { width: 40px; height: 32px; border-radius: 8px; background: #B9AE98; color: #fff; display: grid; place-items: center; font: 800 13px 'Bricolage Grotesque'; }
+.brief .acts { display: flex; gap: 6px; flex-wrap: wrap; } .brief .acts span { font: 700 12.5px Inter; padding: 8px 11px; border-radius: 11px; background: var(--sand); } .brief .acts span.pri { background: var(--sun); }
+.comp { flex: none; margin: 0 12px 22px; background: var(--ink); border-radius: 22px; padding: 8px 8px 8px 14px; display: flex; gap: 8px; align-items: center; color: #8FA79B; font-size: 14.5px; }
+.comp span:first-child { flex: 1; } .comp b { width: 44px; height: 44px; border-radius: 14px; background: var(--sun); color: var(--ink); display: grid; place-items: center; font-size: 18px; } .comp b.g { background: #24403A; color: #fff; }
+.voice { display: flex; gap: 3px; align-items: center; height: 26px; } .voice i { width: 4px; height: 100%; border-radius: 3px; background: var(--sun); animation: wave .9s ease-in-out infinite; }
+/* mini house */
+.house { position: relative; aspect-ratio: 600 / 380; width: 100%; }
+.house svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.house path, .house rect, .house polygon, .house line { fill: #FFFDF7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.house .roofF { fill: #F0A88E; } .house .cut { fill: #EDE4D3; stroke-dasharray: 4 3; } .house .pv { fill: #2D4E8A; }
+.house .cand { fill: rgb(31 138 91 / 12%); stroke: var(--leaf); stroke-dasharray: 5 3; }
+.mk { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+.mk span { background: var(--ink); color: #fff; font: 700 11.5px Inter; padding: 4px 8px; border-radius: 9px; white-space: nowrap; }
+.mk i { width: 16px; height: 16px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); margin-top: 3px; --pulse: rgb(255 176 32 / 65%); animation: pulse 1.8s infinite; }
+.mk.ok span { background: var(--leaf); } .mk.ok i { background: var(--leaf); animation: none; }
+.sky { background: linear-gradient(180deg, #DCEBFF, #FFF3DA); border-radius: 20px; padding: 40px 10px 6px; }
+.sheet { flex: none; background: var(--ink); color: #EAF2EE; border-radius: 26px 26px 0 0; padding: 10px 16px 24px; display: grid; gap: 10px; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: #3B5A50; margin: 0 auto; }
+.sheet .say { font-size: 14px; } .sheet .row { display: flex; gap: 8px; }
+.sheet .row b { flex: 1; height: 50px; border-radius: 14px; background: #24403A; display: grid; place-items: center; font: 700 13px Inter; color: #fff; } .sheet .row b.pri { background: var(--sun); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Board 11: Clara's phone on site</h1>
+    <p>Clara is standing in the Lindenweg 7 basement. What she already uploaded has been analysed incrementally (D22),
+      so the app knows what's <b>still needed</b>: the cabinet identification label, the boiler nameplate and the heat
+      pump spot. She can capture it herself now instead of asking the homeowner later. Captures are photo, clip
+      (≤ 2 min) or voice note. The assistant is always one tap away.</p>
+  </header>
+  <nav class="toc"><a href="#P1">P1 · Capture first</a><a href="#P2">P2 · Assistant pocket</a><a href="#P3">P3 · House shot list</a></nav>
+  <div id="mount"></div>
+</div>
+<script>
+const IMG = (f) => `../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_${f}.jpeg`
+const P23 = IMG('hsizg1hsizg1hsiz'), P05 = IMG('2lwd9u2lwd9u2lwd'), P15 = IMG('boe3nlboe3nlboe3'), P25 = IMG('jjtt1yjjtt1yjjtt'), P46 = IMG('xue694xue694xue6')
+const sb = (dk) => `<div class="sb ${dk ? 'dk' : ''}"><span>10:47</span><span>●●● ▮</span></div>`
+const hd = (sub) => `<div class="hd"><div class="logo"></div><div><b>Lindenweg 7</b><small>${sub}</small></div><div class="live"><i></i>Live visit</div></div>`
+const NEEDS = [['🏷️', 'Cabinet identification label', 'PV · meter cabinet', P23], ['🔥', 'Boiler nameplate', 'Model unknown · photo 05 too far', P05], ['📷', 'Heat pump spot, wide', 'Ground, wall, fence', P15]]
+const needs = (doneIdx = -1, hot = 0) => NEEDS.map(([ic, t, s], i) => `<div class="need ${i === doneIdx ? 'done' : ''} ${i === hot ? 'hot' : ''}" style="animation-delay:${i * 0.12}s"><span class="ic">${ic}</span><div><b>${t}</b><small>${s}</small></div>${i === doneIdx ? '<span style="font:700 12px Inter;color:var(--leaf)">✓ got it</span>' : '<span class="go">Shoot</span>'}</div>`).join('')
+const cam = (title, sub, img, labels, toast = '') => `<div class="p" style="background:#000">${sb(true)}<div class="cam"><img src="${img}" alt=""></div><div class="guide"></div>${labels}
+  <div class="camtop"><small>${sub}</small><b>${title}</b></div>${toast}
+  <div class="cambot"><div class="modes"><span class="on">Photo</span><span>Clip</span><span>Voice</span></div><div class="shutter"><span class="sq">✕</span><span class="btn0"></span><span class="th"><img src="${P46}" alt=""></span></div></div></div>`
+const SVG = `<svg viewBox="0 0 600 380" aria-hidden="true"><line x1="0" y1="320" x2="600" y2="320"/>
+  <polygon class="roofF" points="130,176 280,64 430,176"/><polygon class="pv" points="184,146 249,98 294,131 230,179"/>
+  <rect x="150" y="176" width="260" height="144"/><rect x="185" y="206" width="44" height="40"/><rect x="330" y="206" width="44" height="40"/>
+  <rect x="258" y="252" width="44" height="68"/><path d="M410 232 L530 208 L530 320 L410 320 Z"/>
+  <rect class="cut" x="150" y="320" width="260" height="50"/><rect class="cand" x="50" y="282" width="56" height="38" rx="4"/></svg>`
+const house = (a = '', b = '', c = '') => `<div class="sky"><div class="house">${SVG}
+  <div class="mk ${a}" style="left:33%;top:90%"><span>${a ? 'Label ✓' : '🏷️ Label'}</span><i></i></div><div class="mk ${b}" style="left:60%;top:90%"><span>${b ? 'Nameplate ✓' : '🔥 Nameplate'}</span><i></i></div><div class="mk ${c}" style="left:13%;top:74%"><span>${c ? 'Spot ✓' : '📷 Spot'}</span><i></i></div></div></div>`
+
+// ---------- P1 · Capture first ----------
+const p1a = `<div class="p">${sb()}${hd('Basement · 31 photos so far')}<div class="body"><div class="sec"><span>STILL NEEDED · from what you sent</span><span>3</span></div>${needs()}
+  <div class="bub" style="animation-delay:.5s">You're next to the meter cabinet. The label is the one thing I can't read yet.</div></div>
+  <div class="dock"><div class="modes"><span class="on">Photo</span><span>Clip</span><span>Voice note</span></div><div class="shutter"><span class="sq">☀</span><span class="btn0"></span><span class="th"><img src="${P46}" alt=""></span></div></div></div>`
+const p1b = cam('Cabinet identification label', 'STILL NEEDED · 1 OF 3', P25, `<span class="lbl" style="left:50px;top:250px">Label inside the door</span><span class="lbl" style="right:50px;top:440px">Keep it sharp, no flash</span>`)
+const p1c = `<div class="p">${sb()}${hd('Basement · 32 photos')}<div class="body"><div class="sec"><span>STILL NEEDED</span><span>2</span></div>${needs(0, 1)}
+  <div class="toast" style="position:static;animation-delay:.3s"><i>✓</i><div>Label read: cabinet identification<small>Analysed just now · Skeptic will check it</small></div></div></div>
+  <div class="dock"><div class="modes"><span>Photo</span><span>Clip</span><span class="on">Voice note</span></div><div class="shutter"><span class="sq">☀</span><span class="btn0" style="border-color:var(--coral)"></span><span class="voice">${Array.from({ length: 9 }, (_, i) => `<i style="animation-delay:${i * 0.09}s"></i>`).join('')}</span></div></div></div>`
+
+// ---------- P2 · Assistant pocket ----------
+const p2a = `<div class="p">${sb()}${hd('Assistant')}<div class="body" style="gap:10px">
+  <div class="bub" style="animation-delay:.1s">I've read your first 31 photos. Three things are still missing, and you're right there:</div>
+  <div class="brief"><b>Still needed · 3</b>${NEEDS.map(([ic, t, s, img]) => `<div class="r"><img src="${img}" alt=""><div><b style="font-weight:600">${t}</b><br><small style="color:var(--muted)">${s}</small></div></div>`).join('')}<div class="acts"><span class="pri">Shoot the label</span><span>Later</span></div></div></div>
+  <div class="comp"><span>Message, or hold to talk…</span><b class="g">🎙</b><b>📷</b></div></div>`
+const p2b = `<div class="p">${sb()}${hd('Assistant')}<div class="body" style="gap:10px">
+  <div class="bub me" style="animation-delay:.1s"><div class="voice" style="height:20px">${Array.from({ length: 14 }, (_, i) => `<i style="animation-delay:${i * 0.07}s;background:#fff"></i>`).join('')}</div><small style="opacity:.7">Voice note · 0:09</small></div>
+  <div class="bub" style="animation-delay:.6s">Transcribed: "Main fuse is sixty-three amps, says the sticker inside the service box." <cite>voice 0:04</cite></div>
+  <div class="brief" style="animation-delay:1s"><b>Proposed answer</b><div class="r"><span class="ic" style="background:var(--sky)">A</span><div>Main fuse rating: <b>63 A</b><br><small style="color:var(--muted)">Reported by you · not seen in a photo</small></div></div><div class="acts"><span class="pri">Accept</span><span>Add a photo too</span></div></div></div>
+  <div class="comp"><span>Message, or hold to talk…</span><b class="g">🎙</b><b>📷</b></div></div>`
+const p2c = `<div class="p">${sb()}${hd('Assistant')}<div class="body" style="gap:10px">
+  <div class="bub me" style="animation-delay:.1s">Anything else before I leave?</div>
+  <div class="brief" style="animation-delay:.4s"><b>Before you leave · 2</b><div class="r"><img src="${P05}" alt=""><div>Boiler nameplate: you're 5 m away</div></div><div class="r"><img src="${P15}" alt=""><div>Heat pump spot: wide photo from the garden</div></div>
+    <b>Not needed on site</b><div class="r"><span class="ic">?</span><div>Asbestos: needs an inspection, not a photo</div></div><div class="acts"><span class="pri">Shoot the nameplate</span><span>Done for today</span></div></div></div>
+  <div class="comp"><span>Message, or hold to talk…</span><b class="g">🎙</b><b>📷</b></div></div>`
+
+// ---------- P3 · House shot list ----------
+const p3a = `<div class="p">${sb()}${hd('Basement · 31 photos so far')}<div class="body"><div class="disp" style="font:800 26px/1.05 'Bricolage Grotesque';letter-spacing:-.02em">3 shots still needed</div>${house()}
+  <p style="font-size:14px;color:var(--muted)">Markers show where. Tap one to shoot it with a framing guide.</p></div>
+  <div class="sheet"><div class="grab"></div><div class="say">☀ The label is closest: you're at the meter cabinet.</div><div class="row"><b class="pri">Shoot the label</b><b>🎙 Voice note</b></div></div></div>`
+const p3b = cam('Boiler nameplate', 'MARKER · BOILER ROOM', P05, `<span class="lbl" style="left:70px;top:250px">Sticker on the side</span><span class="lbl" style="right:44px;top:450px">Fill the frame</span>`, `<div class="toast" style="top:150px;animation-delay:.6s"><i>✓</i><div>Label done<small>2 shots left</small></div></div>`)
+const p3c = `<div class="p">${sb()}${hd('Basement · 33 photos')}<div class="body"><div class="disp" style="font:800 26px/1.05 'Bricolage Grotesque';letter-spacing:-.02em">1 shot left</div>${house('ok', 'ok', '')}
+  <div class="toast" style="position:static;animation-delay:.3s"><i>✓</i><div>Nameplate read · model found<small>Analysed just now · Skeptic will check it</small></div></div></div>
+  <div class="sheet"><div class="grab"></div><div class="say">☀ Last one is outside: the heat pump spot. Or I can ask the homeowner later.</div><div class="row"><b class="pri">Go outside & shoot</b><b>Ask homeowner</b></div></div></div>`
+
+const OPTS = [
+  ['P1', 'Capture first', ['Idea', 'The phone is a capture tool: "Still needed" on top (from incremental analysis), a big shutter at the bottom with Photo / Clip / Voice note. The assistant appears as short lines between the cards. Each capture checks an item off.'],
+    ['Best at', 'The fastest on site, one-handed: aim, shoot, done. Clear that the app knows what\'s missing. Least to build (a camera input plus the list).'],
+    ['Risk', 'The assistant is quieter: no full chat on the phone. The house isn\'t shown.'],
+    [['Active visit', 'still needed + shutter', p1a], ['Capture', 'framing guide', p1b], ['After', 'label read · voice note', p1c]]],
+  ['P2', 'Assistant pocket', ['Idea', 'J3 on the phone: the whole app is the conversation. The assistant lists what\'s missing as a C3 brief, a voice note becomes a transcript and a proposed answer (FR-05), and "anything else before I leave?" gets a checklist.'],
+    ['Best at', 'The same mental model as desktop: the assistant carries the visit. Voice notes shine hands-free in a basement.'],
+    ['Risk', 'Shooting means one tap more (via the camera button). Typing on site is slow; it relies on voice.'],
+    [['Active visit', 'brief of what\'s missing', p2a], ['Voice note', 'becomes a proposed answer', p2b], ['Before leaving', 'what\'s left', p2c]]],
+  ['P3', 'House shot list', ['Idea', 'The house on the phone (2D, no WebGL) with pulsing markers where shots are still needed. Tap a marker to get the camera with a framing guide; markers turn green. The assistant lives in a bottom sheet with the next best action.'],
+    ['Best at', 'The same house language as H3 and RF, now for Clara: spatial and fun. The M3 moment as markers turn green.'],
+    ['Risk', 'Items without a place on the house need a list anyway. More build than P1.'],
+    [['Active visit', 'house with markers', p3a], ['Capture', 'from a marker', p3b], ['After', 'markers turn green', p3c]]],
+]
+document.getElementById('mount').innerHTML = OPTS.map(([id, name, a, b, c, frames]) => `<section class="opt" id="${id}"><div class="wrap"><div class="opt-head"><h2><span>${id}</span>${name}</h2>${[a, b, c].map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</div>
+  <div class="strip">${frames.map(([t, s, html], i) => `<div class="phase"><div class="lab"><i>${i + 1}</i>${t} <span>· ${s}</span></div><div class="vp">${html}</div></div>`).join('')}</div></div></section>`).join('')
+const fit = () => document.querySelectorAll('.vp').forEach((v) => { v.firstElementChild.style.zoom = v.clientWidth / 390 })
+addEventListener('resize', fit); fit()
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
-import type { Api, Evidence, SiteSnapshot } from './types'
+import type { Api, CopilotAction, Evidence, Followup, SiteSnapshot } from './types'
 import { getJson, HttpError, postJson, request, sitePath, evidencePath } from './http/client'
-import { mapClarification, mapEvidence, mapRun, mapSite, mapSnapshot, neutralId, toAnswer, transcriptSegments } from './http/mappers'
+import { evidenceRef, mapClarification, mapEvidence, mapRun, mapSite, mapSnapshot, neutralId, toAnswer, transcriptSegments } from './http/mappers'
 import { invitedSite } from './http/invitation'
 import type * as Wire from './http/schema'
 import { subscribeToEvents } from './http/sse'
@@ -179,7 +179,19 @@ export const httpApi: Api = {
 
   async actOnFinding(siteId, findingId, cmd, expectedRevision) {
     if (cmd.action === 'request_evidence') {
-      throw new Error('Requesting evidence from a finding is not supported by the backend yet.')
+      // The findings routes have only :accept/:dismiss; a request is a clarification linked to the finding.
+      const c = cmd.clarification
+      await postJson(sitePath(siteId) + '/clarifications', {
+        expected_revision: expectedRevision,
+        finding_id: findingId,
+        kind: c.control.type === 'upload' ? 'request_photo' : c.control.type === 'choice' ? 'single_choice' : 'free_text',
+        question: c.question,
+        options: c.control.type === 'choice' ? c.control.options : [],
+        unit: c.control.type === 'number' ? c.control.unit : null,
+        target_role: c.respondent,
+        item_ids: [],
+      })
+      return readSnapshot(siteId)
     }
     await postJson(sitePath(siteId) + '/findings/' + encodeURIComponent(findingId) + ':' + cmd.action, {
       expected_revision: expectedRevision, note: cmd.note,
@@ -230,5 +242,44 @@ export const httpApi: Api = {
     return (await request(path + '/' + encodeURIComponent(handover.id) + '/export')).blob()
   },
 
+  async askCopilot(siteId, question) {
+    const reply = await postJson<Wire.CopilotReply>(sitePath(siteId) + '/copilot', { question })
+    const id = (wire: string) => evidenceIds.get(siteId)?.get(wire) ?? wire
+    const actions = reply.actions.flatMap((a): CopilotAction[] => {
+      switch (a.type) {
+        case 'focus_item': return [{ type: 'focus_item', itemId: a.item_id }]
+        case 'open_evidence': return [{ type: 'open_evidence', evidence: evidenceRef(a.evidence, null, id) }]
+        case 'highlight_entity': return [{ type: 'highlight_entity', entityId: a.entity_id }]
+        case 'propose_correction': return [{ type: 'propose_correction', itemId: a.item_id }]
+        case 'propose_clarification': return [{ type: 'propose_clarification', question: a.draft.question, respondent: a.draft.target_role === 'homeowner' ? 'homeowner' : 'professional' }]
+        case 'lookup_references': return [{ type: 'lookup_references', entityId: a.entity_id }]
+        default: return []
+      }
+    })
+    return { answer: reply.answer, unknowns: reply.unknowns, citations: reply.citations.map((r) => evidenceRef(r, null, id)), actions }
+  },
+
+  async listFollowups(siteId) {
+    return (await getJson<Wire.Followup[]>(sitePath(siteId) + '/followups')).map(mapFollowup)
+  },
+
+  async draftFollowup(siteId, clarificationIds = []) {
+    return mapFollowup(await postJson<Wire.Followup>(sitePath(siteId) + '/followups', { clarification_ids: clarificationIds }))
+  },
+
+  async sendFollowup(siteId, followupId, text, phone) {
+    return mapFollowup(await postJson<Wire.Followup>(
+      sitePath(siteId) + '/followups/' + encodeURIComponent(followupId) + ':send', { text, phone },
+    ))
+  },
+
   subscribe: subscribeToEvents((siteId, id) => evidenceIds.get(siteId)?.get(id) ?? id),
+}
+
+function mapFollowup(row: Wire.Followup): Followup {
+  return {
+    id: row.id, clarificationIds: row.clarification_ids, draftText: row.draft_text, sentText: row.sent_text,
+    state: row.state, phoneSuffix: row.phone_suffix, error: row.error, inviteUrl: row.invite_url,
+    createdAt: row.created_at, sentAt: row.sent_at,
+  }
 }

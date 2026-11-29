@@ -155,6 +155,7 @@ export type Clarification = {
   options: { id: string; text: string }[]
   target_role: Role
   item_ids: string[]
+  zone?: Zone | null // spec decision 6a; absent on backends that predate it
   state: 'open' | 'answered' | 'dismissed'
   response: {
     choice_ids: string[]
@@ -174,3 +175,26 @@ export type ClarificationResponse = {
 }
 export type Invite = { id: string; url: string; expires_at: string }
 export type Handover = { id: string; revision: number }
+
+export type CopilotAction =
+  | { type: 'focus_item'; item_id: string }
+  | { type: 'open_evidence'; evidence: EvidenceRef }
+  | { type: 'highlight_entity'; entity_id: string }
+  | { type: 'propose_correction'; item_id: string; value: unknown }
+  | { type: 'propose_clarification'; draft: { question: string; target_role: Role } }
+  | { type: 'lookup_references'; entity_id: string }
+export type CopilotReply = { answer: string; citations: EvidenceRef[]; unknowns: string[]; actions: CopilotAction[] }
+export type Followup = {
+  id: string
+  site_id: string
+  clarification_ids: string[]
+  draft_text: string
+  sent_text: string | null
+  state: 'draft' | 'sent' | 'failed'
+  phone_suffix: string | null
+  provider_message_id: string | null
+  error: string | null
+  invite_url: string | null
+  created_at: string
+  sent_at: string | null
+}

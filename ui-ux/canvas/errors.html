@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight Errors and Empty States</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Board 12: honest failure and empty states. Real paths only: partial run with unreadable sources and a timed-out
+   segment retried next run (D32), analysis.failed keeping the last published snapshot (UI_UX §6), the copilot's
+   "I can't find evidence for that" (D28), an expired invite. No endless spinners, no invented progress. Not drift-checked. */
+:root { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF;
+  --coral: #E5533D; --line: #F0E3CC; --sand: #FBF4E6; --mint: #E3F3EA; --deep: #1A332B; --sage: #9FB5AA; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EDE7DC; color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+.board > header h1 { font: 800 32px/1.1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.board > header p { color: var(--muted); max-width: 920px; margin-top: 8px; }
+.toc { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; padding: 12px 0; background: #EDE7DC; }
+.toc a { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px; border: 1px solid var(--line); }
+section.opt { margin-top: 44px; scroll-margin-top: 60px; }
+.opt-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 16px; }
+.opt-head h2 { grid-column: 1 / -1; font: 800 24px/1.1 'Bricolage Grotesque'; letter-spacing: -0.02em; }
+.opt-head h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--sun); margin-right: 10px; font-size: 16px; vertical-align: 3px; }
+.opt-head p { font-size: 13px; } .opt-head p b { display: block; font-size: 12px; color: var(--muted); }
+.strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .42fr); gap: 14px; align-items: start; }
+.phase { min-width: 0; }
+.phase .lab { display: flex; gap: 6px; align-items: center; font-weight: 600; font-size: 12.5px; margin-bottom: 8px; }
+.phase .lab i { font-style: normal; width: 20px; height: 20px; border-radius: 6px; background: var(--coral); color: #fff; display: grid; place-items: center; font: 800 11px 'Bricolage Grotesque'; flex: none; }
+.phase .lab span { color: var(--muted); font-weight: 400; }
+.vp { border-radius: 12px; overflow: hidden; box-shadow: 0 14px 34px -20px rgb(40 30 0 / 40%), 0 0 0 1px rgb(0 0 0 / 6%); }
+.vp.ph { border-radius: 26px; border: 6px solid #111; }
+.f { width: 1280px; height: 800px; position: relative; overflow: hidden; background: var(--bg); padding: 16px; display: grid; gap: 16px; grid-template-columns: 420px 1fr; }
+.p { width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.disp { font-family: 'Bricolage Grotesque', sans-serif; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+aside.as { background: var(--ink); color: #EAF2EE; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; min-height: 0; }
+.as .hd { display: flex; align-items: center; gap: 10px; font: 700 18px 'Bricolage Grotesque'; }
+.as .hd span { width: 30px; height: 30px; border-radius: 10px; background: var(--sun); display: grid; place-items: center; color: var(--ink); font-size: 15px; }
+.as .hd small { margin-left: auto; font: 500 12px Inter; color: var(--sage); }
+.thread { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding-top: 16px; font-size: 14px; }
+.msg { animation: rise .5s both; } .msg.me { align-self: flex-end; max-width: 85%; background: #24403A; padding: 9px 13px; border-radius: 16px 16px 4px 16px; }
+.msg.dim { opacity: .55; font-size: 13px; }
+.err { background: var(--bg); color: var(--ink); border-radius: 18px; padding: 14px; display: grid; gap: 8px; border-left: 5px solid var(--coral); }
+.err.warn { border-left-color: var(--sun); }
+.err .k { font: 700 11px Inter; color: var(--coral); } .err.warn .k { color: #8a5a00; }
+.err .q { font: 700 16px/1.25 'Bricolage Grotesque'; }
+.err ul { padding-left: 18px; font-size: 13px; color: var(--muted); }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border-radius: 12px; padding: 9px 14px; font: 700 13px Inter; border: 2px solid var(--ink); background: var(--ink); color: #fff; white-space: nowrap; }
+.btn.sun { background: var(--sun); border-color: var(--sun); color: var(--ink); } .btn.ghost { background: #fff; color: var(--ink); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.composer { margin-top: 12px; background: var(--deep); border-radius: 16px; padding: 12px 14px; color: #8FA79B; display: flex; justify-content: space-between; font-size: 14px; }
+.composer b { width: 30px; height: 30px; margin: -5px -6px -5px 0; border-radius: 10px; background: var(--sun); color: var(--ink); display: grid; place-items: center; }
+.canvas { display: grid; gap: 14px; min-height: 0; grid-template-rows: 64px auto 1fr; }
+.canvas.two { grid-template-rows: 64px 1fr; }
+.tile { background: var(--surface); border-radius: 22px; padding: 18px 20px; border: 1px solid var(--line); position: relative; overflow: hidden; min-height: 0; }
+.tile h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+.top { display: flex; align-items: center; gap: 14px; }
+.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.logo::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgb(255 176 32 / 25%); }
+.top h1 { font: 800 28px/1 'Bricolage Grotesque'; letter-spacing: -0.03em; } .top small { color: var(--muted); font: 400 13px Inter; display: block; margin-top: 3px; }
+.pill { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; } .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
+.pill.bad i { background: var(--coral); }
+.banner { display: flex; gap: 12px; align-items: center; border-radius: 16px; padding: 12px 16px; font-size: 14px; }
+.banner.bad { background: #FDE4DF; color: #7A1E10; } .banner.warn { background: #FFF0D0; color: #5a3d00; }
+.banner b { font-weight: 700; } .banner .btn { margin-left: auto; }
+.house { position: relative; aspect-ratio: 600 / 380; width: 100%; }
+.house svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.house path, .house rect, .house polygon, .house line { fill: #FFFDF7; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.house .roofF { fill: #F0A88E; } .house .cut { fill: #EDE4D3; stroke-dasharray: 4 3; } .house .pv { fill: #2D4E8A; }
+.house .cand { fill: rgb(31 138 91 / 12%); stroke: var(--leaf); stroke-dasharray: 5 3; }
+.hs { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); font: 800 11px 'Bricolage Grotesque'; display: grid; place-items: center; box-shadow: 0 3px 0 var(--ink); }
+.hs.ok { background: var(--leaf); color: #fff; } .hs.risk { background: var(--coral); color: #fff; } .hs.conf { background: var(--sun); } .hs.cand { border-style: dashed; border-color: var(--leaf); color: var(--leaf); box-shadow: none; }
+.hs.q { background: #fff; border-style: dashed; color: var(--muted); box-shadow: none; }
+.houseT { background: linear-gradient(180deg, #DCEBFF, #FFF3DA); border: 0; display: flex; flex-direction: column; justify-content: center; }
+.houseT .cap { position: absolute; left: 18px; bottom: 12px; font-size: 11.5px; color: var(--muted); }
+.stale .house, .stale .hs { filter: grayscale(1); opacity: .6; }
+.ribbon { position: absolute; left: 18px; top: 16px; background: var(--ink); color: #fff; border-radius: 12px; padding: 7px 12px; font-size: 13px; font-weight: 600; z-index: 2; }
+.ribbon b { color: var(--sun); }
+.ghosts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ghost { border: 2px dashed #C9BFAE; border-radius: 14px; overflow: hidden; background: #fff; font-size: 12px; }
+.ghost img { width: 100%; height: 80px; object-fit: cover; filter: grayscale(1) blur(1px); opacity: .7; display: block; }
+.ghost div { padding: 6px 9px; color: var(--muted); } .ghost b { color: var(--ink); display: block; }
+.seg { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; font-size: 13px; padding: 5px 0; }
+.seg .tr { height: 10px; border-radius: 9px; background: var(--sand); overflow: hidden; } .seg .tr i { display: block; height: 100%; background: var(--leaf); }
+.seg .tag { font: 700 11px Inter; padding: 2px 8px; border-radius: 99px; text-align: center; }
+.seg .tag.retry { background: #FFF0D0; color: #8a5a00; } .seg .tag.ok { background: var(--mint); color: var(--leaf); }
+.brief { background: var(--bg); color: var(--ink); border-radius: 18px; padding: 14px; display: grid; gap: 8px; font-size: 13.5px; }
+.brief > b { font: 700 11px Inter; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.brief .acts { display: flex; gap: 6px; flex-wrap: wrap; } .brief .acts span { font: 700 12.5px Inter; padding: 7px 11px; border-radius: 11px; background: #fff; } .brief .acts span.pri { background: var(--sun); }
+/* phone */
+.sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font: 600 14px Inter; flex: none; }
+.pbody { flex: 1; padding: 24px 22px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
+.pbody .h { font: 800 30px/1.05 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.pbody p { font-size: 15.5px; color: var(--muted); }
+.big-o { display: flex; align-items: center; justify-content: center; padding: 15px 18px; border-radius: 18px; border: 2.5px solid var(--ink); background: #fff; font: 700 16px Inter; min-height: 56px; }
+.big-o.pri { background: var(--ink); color: #fff; }
+.who { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; text-align: left; }
+.who .av { width: 44px; height: 44px; border-radius: 50%; background: #DCE8FF; color: var(--sky); display: grid; place-items: center; font: 800 16px 'Bricolage Grotesque'; flex: none; }
+.who b { display: block; font-size: 15px; } .who small { color: var(--muted); font-size: 13px; }
+.greyhouse .house path, .greyhouse .house rect, .greyhouse .house polygon, .greyhouse .house line { stroke: #B9C0BC; fill: #fff; stroke-dasharray: 5 4; } .greyhouse .house .pv, .greyhouse .house .cand { display: none; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Board 12: when things go wrong</h1>
+    <p>Four real failure paths, each with one honest message and one way forward. <b>1</b> Partial run: 3 photos
+      unreadable, and the "Grid · heat pump" segment timed out; it is retried in the next run (D32). <b>2</b> Failed run: the last
+      published result stays and the new photos are safe (UI_UX §6). <b>3</b> The copilot can't find evidence (D28).
+      <b>4</b> The homeowner opens an expired link. Nothing spins forever, and no progress is invented.</p>
+  </header>
+  <nav class="toc"><a href="#X1">X1 · The assistant explains</a><a href="#X2">X2 · In place</a><a href="#X3">X3 · The house shows it</a></nav>
+  <div id="mount"></div>
+</div>
+<script>
+const IMG = (f) => `../../data/data_reonic_big_hack/Hackathon%20Images/Gemini_Generated_Image_${f}.jpeg`
+const P20 = IMG('fyapcnfyapcnfyap'), P18 = IMG('dojgfxdojgfxdojg'), P48 = IMG('z587n9z587n9z587')
+const SVG = `<svg viewBox="0 0 600 380" aria-hidden="true"><line x1="0" y1="320" x2="600" y2="320"/>
+  <polygon class="roofF" points="130,176 280,64 430,176"/><polygon class="pv" points="184,146 249,98 294,131 230,179"/>
+  <rect x="150" y="176" width="260" height="144"/><rect x="185" y="206" width="44" height="40"/><rect x="330" y="206" width="44" height="40"/>
+  <rect x="258" y="252" width="44" height="68"/><path d="M410 232 L530 208 L530 320 L410 320 Z"/>
+  <rect class="cut" x="150" y="320" width="260" height="50"/><rect class="cand" x="50" y="282" width="56" height="38" rx="4"/></svg>`
+const SP = [[262, 118, 'ok', 1], [470, 222, 'risk', 2], [205, 344, 'conf', 3], [362, 344, 'ok', 4], [78, 298, 'cand', 5]]
+const house = (extra = '') => `<div class="house">${SVG}${SP.map(([x, y, c, n]) => `<span class="hs ${c}" style="left:${x / 6}%;top:${y / 3.8}%">${n}</span>`).join('')}${extra}</div>`
+const topbar = (pill, cls = '') => `<div class="top"><div class="logo"></div><div><h1>Lindenweg 7</h1><small>Potsdam · PV, battery, heat pump</small></div><div class="pill ${cls}"><i></i>${pill}</div></div>`
+const shell = (thread, canvas, status) => `<div class="f"><aside class="as"><div class="hd"><span>☀</span>Assistant<small>${status}</small></div><div class="thread">${thread}</div><div class="composer"><span>Ask about Lindenweg 7…</span><b>↑</b></div></aside>${canvas}</div>`
+const ghosts = `<div class="ghosts"><div class="ghost"><img src="${P20}" alt=""><div><b>photo 20</b>blurred, sun flare</div></div><div class="ghost"><img src="${P18}" alt=""><div><b>photo 18</b>flash glare</div></div><div class="ghost"><img src="${P48}" alt=""><div><b>photo 48</b>too dark</div></div></div>`
+const segs = `<div class="seg">PV · meter cabinet<div class="tr"><i style="width:75%"></i></div><span class="tag ok">done</span></div><div class="seg">Heat pump · outdoor<div class="tr"><i style="width:80%"></i></div><span class="tag ok">done</span></div><div class="seg">Grid · heat pump<div class="tr"><i style="width:0"></i></div><span class="tag retry">next run</span></div>`
+const phone = (body) => `<div class="p">${body}</div>`
+const expired = (extra = '') => phone(`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="pbody">${extra}<div class="h">This link has expired</div><p>For your privacy, invite links stop working after a while. Clara can send you a new one.</p>
+  <div class="who"><span class="av">CC</span><div><b>Clara Consultant</b><small>your installer for Lindenweg 7</small></div></div><div style="margin-top:auto;display:grid;gap:8px"><div class="big-o pri">Ask Clara for a new link</div><small style="color:var(--muted)">Nothing you sent before is lost.</small></div></div>`)
+
+// ---------- X1 · The assistant explains ----------
+const x1 = [
+  shell(`<div class="msg">Done, with two gaps. I couldn't read 3 photos: blurred, glare, too dark. Everything else is in.</div>
+    <div class="msg err warn"><div class="k">PARTLY DONE</div><div class="q">3 photos unreadable · 1 checklist part timed out</div><ul><li>photo 20, 18, 48: retake if you're back on site</li><li>"Grid · heat pump" will be redone in the next run</li></ul><div class="row"><span class="btn sun">Run it again now</span><span class="btn ghost">Ask for retakes</span></div></div>`,
+    `<div class="canvas two">${topbar('Partly done')}<div class="tile houseT">${house()}<div class="cap">Results from the 45 readable photos</div></div></div>`, 'partly done'),
+  shell(`<div class="msg me">Here are 2 more photos of the cabinet.</div><div class="msg err"><div class="k">ANALYSIS FAILED</div><div class="q">The model didn't answer in time.</div><ul><li>Your 2 new photos are saved</li><li>You're still seeing the last result, from 10:42</li></ul><div class="row"><span class="btn sun">Try again</span></div></div>`,
+    `<div class="canvas two">${topbar('Last result · 10:42', 'bad')}<div class="tile houseT stale"><div class="ribbon">Last result <b>10:42</b> · 2 new photos not analysed yet</div>${house()}</div></div>`, 'failed'),
+  shell(`<div class="msg me">What's the roof's load capacity?</div><div class="msg brief"><b>I can't find evidence for that in this visit</b><div>No photo, clip or statement mentions the roof's load capacity.</div><b>Next</b><div class="acts"><span class="pri">Ask the homeowner</span><span>Add a note</span></div></div>`,
+    `<div class="canvas two">${topbar('1 blocker')}<div class="tile houseT">${house()}<div class="cap">Nothing highlighted: no source to show</div></div></div>`, 'no evidence'),
+  expired()]
+
+// ---------- X2 · In place ----------
+const x2 = [
+  shell(`<div class="msg dim">Analysis finished at 10:44.</div>`,
+    `<div class="canvas">${topbar('Partly done')}<div class="banner warn"><b>Partly done.</b> 3 photos unreadable, 1 checklist part timed out.<span class="btn sun">Run again</span></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0"><div class="tile"><h3><span>Couldn't read</span><span>3 of 48</span></h3>${ghosts}</div><div class="tile"><h3><span>Checklist parts</span><span>1 retried next run</span></h3>${segs}</div></div></div>`, 'idle'),
+  shell(`<div class="msg me">Here are 2 more photos of the cabinet.</div>`,
+    `<div class="canvas">${topbar('Last result · 10:42', 'bad')}<div class="banner bad"><b>Analysis failed.</b> Showing the last result from 10:42. Your 2 new photos are saved.<span class="btn sun">Try again</span></div><div class="tile houseT">${house()}</div></div>`, 'idle'),
+  shell(`<div class="msg me">What's the roof's load capacity?</div><div class="msg dim" style="font-style:italic">I can't find evidence for that in this visit.</div>`,
+    `<div class="canvas two">${topbar('1 blocker')}<div class="tile houseT">${house()}</div></div>`, 'no evidence'),
+  expired()]
+
+// ---------- X3 · The house shows it ----------
+const x3 = [
+  shell(`<div class="msg">Done, with gaps. The grey cards on the right are the photos I couldn't read.</div>`,
+    `<div class="canvas two">${topbar('Partly done')}<div class="tile houseT" style="display:grid;grid-template-columns:1fr 250px;gap:16px;align-items:center"><div>${house('<span class="hs q" style="left:83%;top:52%">?</span>')}</div>
+     <div style="display:grid;gap:8px"><div style="font:700 12px Inter;color:var(--muted)">Not attached to the house · 3</div>${ghosts.replace('class="ghosts"', 'class="ghosts" style="grid-template-columns:1fr"')}<span class="btn sun">Retake or run again</span></div><div class="cap">"Grid · heat pump" retries in the next run</div></div></div>`, 'partly done'),
+  shell(`<div class="msg me">Here are 2 more photos of the cabinet.</div><div class="msg">That run failed. The house shows the last good result until the next one works.</div>`,
+    `<div class="canvas two">${topbar('Last result · 10:42', 'bad')}<div class="tile houseT stale"><div class="ribbon">Paused at <b>10:42</b> · 2 new photos waiting</div>${house()}<div style="position:absolute;right:18px;bottom:16px;z-index:2"><span class="btn sun">Try again</span></div></div></div>`, 'failed'),
+  shell(`<div class="msg me">What's the roof's load capacity?</div><div class="msg brief"><b>I can't find evidence for that</b><div>Nothing in this visit mentions it. The roof is marked "?" on the house.</div><div class="acts"><span class="pri">Ask the homeowner</span></div></div>`,
+    `<div class="canvas two">${topbar('1 blocker')}<div class="tile houseT">${house('<span class="hs q" style="left:44%;top:12%;width:34px;height:34px;font-size:16px">?</span>')}<div class="cap">"?" marks what nobody knows yet</div></div></div>`, 'no evidence'),
+  expired(`<div class="greyhouse" style="background:linear-gradient(180deg,#EEF0F0,#F8F5EF);border-radius:20px;padding:30px 10px 4px"><div class="house">${SVG}</div></div>`)]
+
+const LABS = [['Partial run', '3 unreadable · 1 retry'], ['Run failed', 'last result kept'], ['No evidence', 'copilot'], ['Expired link', 'homeowner']]
+const OPTS = [
+  ['X1', 'The assistant explains', ['Idea', 'Failures arrive as assistant messages: what happened in plain words, what is safe, and one way forward. The canvas keeps the last good state, greyed with a "Last result 10:42" ribbon when stale.'],
+    ['Best at', 'J3-consistent: the assistant that carries the work also owns its mistakes. Calm, human and explainable.'],
+    ['Risk', 'If the chat is collapsed (the report phase), a failure needs a second signal, such as the top pill.'],
+    [x1[0], x1[1], x1[2], x1[3]]],
+  ['X2', 'In place', ['Idea', 'Classic: a banner at the top of the canvas plus tile-level states (unreadable photos as grey cards, a segment tagged "next run"). The assistant stays out of it.'],
+    ['Best at', 'Visible wherever you look, and independent of the chat. A familiar pattern that is easy to build and test.'],
+    ['Risk', 'Feels like a dashboard rather than an assistant, so it breaks J3\'s voice. Banners pile up.'],
+    [x2[0], x2[1], x2[2], x2[3]]],
+  ['X3', 'The house shows it', ['Idea', 'Failures become part of the Living Property: unreadable photos float as grey cards "not attached to the house", a failed run pauses the house in grey, and what nobody knows gets a dashed "?" marker. The assistant adds one line.'],
+    ['Best at', 'The most memorable and consistent with RF, H3 and M3. Even errors explain themselves spatially.'],
+    ['Risk', 'A failure that has nothing to do with a place (a timeout) still needs words. Grey can read as "broken" rather than "paused".'],
+    [x3[0], x3[1], x3[2], x3[3]]],
+]
+document.getElementById('mount').innerHTML = OPTS.map(([id, name, a, b, c, frames]) => `<section class="opt" id="${id}"><div class="opt-head"><h2><span>${id}</span>${name}</h2>${[a, b, c].map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</div>
+  <div class="strip">${frames.map((html, i) => `<div class="phase"><div class="lab"><i>${i + 1}</i>${LABS[i][0]} <span>· ${LABS[i][1]}</span></div><div class="vp ${i === 3 ? 'ph' : ''}">${html}</div></div>`).join('')}</div></section>`).join('')
+const fit = () => document.querySelectorAll('.vp').forEach((v) => { const el = v.firstElementChild; el.style.zoom = v.clientWidth / (el.classList.contains('p') ? 390 : 1280) })
+addEventListener('resize', fit); fit()
+</script>
+</body>
+</html>

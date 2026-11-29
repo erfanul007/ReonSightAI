@@ -92,3 +92,29 @@ export function useSubmitInvitation(token: string) {
 
 export const useExport = (siteId: string) =>
   useMutation({ mutationFn: () => api.exportHandover(siteId) })
+
+// ---------- copilot (D28) and follow-ups (D30)
+
+export const useAskCopilot = (siteId: string) =>
+  useMutation({ mutationFn: (question: string) => api.askCopilot(siteId, question) })
+
+const followupsKey = (siteId: string) => ['followups', siteId] as const
+
+export const useFollowups = (siteId: string) =>
+  useQuery({ queryKey: followupsKey(siteId), queryFn: () => api.listFollowups(siteId) })
+
+export function useDraftFollowup(siteId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (clarificationIds?: string[]) => api.draftFollowup(siteId, clarificationIds),
+    onSuccess: () => qc.invalidateQueries({ queryKey: followupsKey(siteId) }),
+  })
+}
+
+export function useSendFollowup(siteId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { id: string; text: string; phone: string }) => api.sendFollowup(siteId, v.id, v.text, v.phone),
+    onSuccess: () => qc.invalidateQueries({ queryKey: followupsKey(siteId) }),
+  })
+}
