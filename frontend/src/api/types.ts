@@ -156,6 +156,8 @@ export type Clarification = {
   example?: string // homeowner-friendly example
   control: ClarificationControl // always plus an explicit "I don't know"
   respondent: 'professional' | 'homeowner'
+  /** Zone of the first linked entity (spec decision 6a); null or absent shows the "front door" marker. */
+  zone?: Zone | null
   state: 'open' | 'answered' | 'unknown'
   answer?: string | string[] // evidence IDs for upload
 }

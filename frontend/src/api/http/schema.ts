@@ -155,6 +155,7 @@ export type Clarification = {
   options: { id: string; text: string }[]
   target_role: Role
   item_ids: string[]
+  zone?: Zone | null // spec decision 6a; absent on backends that predate it
   state: 'open' | 'answered' | 'dismissed'
   response: {
     choice_ids: string[]

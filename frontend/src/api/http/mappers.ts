@@ -171,7 +171,7 @@ export function mapClarification(row: Wire.Clarification, evidenceId: MapId): UI
   const answer = response?.evidence_ids.length ? response.evidence_ids.map(evidenceId)
     : labels?.length ? labels.join(', ') : response?.text ?? undefined
   return {
-    id: row.id, findingId: row.finding_id, question: row.question, control, respondent: row.target_role,
+    id: row.id, findingId: row.finding_id, question: row.question, control, respondent: row.target_role, zone: row.zone ?? null,
     state: response?.unknown ? 'unknown' : row.state === 'dismissed' ? 'answered' : row.state,
     answer,
   }

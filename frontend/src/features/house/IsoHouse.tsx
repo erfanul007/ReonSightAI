@@ -19,3 +19,16 @@ export type IsoHouseProps = {
 export function IsoHouse({ className }: IsoHouseProps) {
   return <div className={className} aria-label="Schematic house" />
 }
+
+export type Callout = { title: string; detail?: string; tag?: { tone: 'leaf' | 'coral' | 'sun' | 'sky' | 'stone'; text: string } }
+
+export type HouseWithCalloutsProps = Omit<IsoHouseProps, 'size'> & {
+  /** Text for a marker's callout card; markers without one get no card. */
+  describe: (marker: import('./types').HouseMarker) => Callout | null
+  maxCallouts?: number
+}
+
+// shortcut: placeholder until T2 lands. RF report hero: the house with numbered callout cards and dashed leaders.
+export function HouseWithCallouts({ className }: HouseWithCalloutsProps) {
+  return <div className={className} aria-label="Schematic house with callouts" />
+}
