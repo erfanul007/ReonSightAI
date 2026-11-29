@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     evidence_storage_path: Path = REPO_ROOT / ".data/evidence"
     auth_secret: SecretStr
     ai_default_model: str
+    # low keeps the pipeline fast; set AI_THINKING_LEVEL=high to trade speed for more deliberation (D58)
+    ai_thinking_level: str = "low"
     gemini_api_key: SecretStr | None = None
     # Demo safety net (integrations/recorded.py): record a live run once, replay it without a key
     model_record_path: Path | None = None

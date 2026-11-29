@@ -468,3 +468,11 @@ working stayed on "planning" with "0 sources" on screen. Stage and counts were d
   Playwright journey do. Supersedes the two data modes of the frontend README: nobody lands on mock data by
   accident. The mock code stays for those tests.
 Open: the mock keeps no event history, so its activity log is empty; the chat's "Halfway" line is not replayed.
+
+### D58 — Gemini thinks on low
+
+2026-11-29. Every Gemini call now sets `thinking_level` from `AI_THINKING_LEVEL`, default `low`. Before, no level was
+set and the model used its default. One live photo call: 9.4 s on low against 14.8 s on default (311 against 704
+thinking tokens). `gemini-4-neon` refuses `minimal`, so low is the floor.
+Open: the accuracy figures in `docs/evaluation.md` were measured at the default level and have not been re-scored
+on low. `AI_THINKING_LEVEL=high` restores the measured setting.

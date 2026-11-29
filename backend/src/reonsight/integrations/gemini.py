@@ -22,6 +22,7 @@ from reonsight.integrations.model import (
     VideoFile,
 )
 from reonsight.pipeline.routing import Routing
+from reonsight.settings import get_settings
 
 log = logging.getLogger(__name__)
 
@@ -92,7 +93,10 @@ class GeminiClient:
             response_mime_type="application/json",
             response_schema=schema,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-            thinking_config=types.ThinkingConfig(include_thoughts=True) if on_thought else None,
+            thinking_config=types.ThinkingConfig(
+                include_thoughts=on_thought is not None,
+                thinking_level=get_settings().ai_thinking_level.upper(),
+            ),
         )
         contents = [p for part in parts for p in _to_part(part)]
 
