@@ -27,10 +27,10 @@ describe('messageForEvent', () => {
   it('progress only at half and all of the sources', () => {
     expect(messageForEvent(ev('evidence.processed', { evidenceId: 'photo-01' }), running(23))).toBeNull()
     expect(messageForEvent(ev('evidence.processed'), running(24))).toMatchObject({
-      id: 'progress:run-1:half', text: 'Halfway: 24 of 48 sources looked at.' })
+      id: 'progress:run-1:half', text: 'Halfway: 24 of 48 sources read.' })
     expect(messageForEvent(ev('evidence.processed'), running(31))?.id).toBe('progress:run-1:half')
     expect(messageForEvent(ev('evidence.processed'), running(48))).toMatchObject({
-      id: 'progress:run-1:all', text: 'All 48 sources looked at. Now checking the answers.' })
+      id: 'progress:run-1:all', text: 'All 48 sources are read. Now checking the answers.' })
   })
 
   it('blocking finding → blocker card; non-blocking → nothing', () => {

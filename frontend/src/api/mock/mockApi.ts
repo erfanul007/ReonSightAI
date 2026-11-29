@@ -356,7 +356,7 @@ export const mockApi: Api = {
     return {
       siteId: site.site.id,
       siteName: site.site.name,
-      askedBy: site.site.isDemo ? 'Tom Berger' : 'Your installer',
+      askedBy: site.site.isDemo ? 'Clara Consultant' : 'Your installer',
       // open and answered ones, like the backend (spec D6c: "Sent" vs "Confirmed")
       requests: structuredClone(site.clarifications.filter((request) => request.respondent === 'homeowner')),
     }
@@ -484,7 +484,7 @@ export const mockApi: Api = {
       if (ids.some((id) => !open.some((entry) => entry.id === id))) throw new Error('422 Not an open homeowner request.')
       const chosen = ids.length ? open.filter((entry) => ids.includes(entry.id)) : open
       if (!chosen.length) throw new Error('422 There is no open homeowner request to follow up.')
-      const installer = site.site.isDemo ? 'Tom Berger' : 'your installer'
+      const installer = site.site.isDemo ? 'Clara Consultant' : 'your installer'
       const lines = chosen.map((entry, index) => `${index + 1}. ${entry.question}`).join('\n')
       const followups = followupsOf(siteId)
       const followup: Followup = {

@@ -100,7 +100,7 @@ export function Pocket({ siteId }: { siteId: string }) {
             <LogoMark className="size-[30px]" />
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-lg leading-none">{s.site.name}</h1>
+            <h1 className="truncate font-display text-lg leading-none">{s.site.address.split(',')[0] || s.site.name}</h1>
             <p className="mt-1 text-xs text-muted">Assistant</p>
           </div>
           <TopPill snapshot={s} className="flex-none px-2.5 py-[5px] text-[11.5px] font-bold" />

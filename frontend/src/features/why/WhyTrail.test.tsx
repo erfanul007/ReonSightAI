@@ -42,7 +42,7 @@ describe('WhyTrail', () => {
     expect(screen.getByText('Meter cabinet: photo and statement disagree')).toBeTruthy()
     expect(screen.queryByText('No sources')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: /^Said at/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: /^Said at/ })[0])
     expect(onOpen).toHaveBeenCalledWith(answer.evidence[2])
   })
 

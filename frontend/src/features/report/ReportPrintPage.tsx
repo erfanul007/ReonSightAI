@@ -6,8 +6,8 @@ import { useSnapshot } from '@/api/hooks'
 import type { EvidenceRef, SiteSnapshot } from '@/api/types'
 import { Button, citeLabel, Logo } from '@/components/ui'
 import { IsoHouse } from '@/features/house'
-import { cn, formatTime } from '@/lib/utils'
-import { ReportSkeleton, useHouseModel } from './Report'
+import { cn, formatTime, SCOPE_LABEL } from '@/lib/utils'
+import { kindLabel, ReportSkeleton, useHouseModel } from './Report'
 import { answerText, reportModel, verdictLine, WHO_LABEL, type AttentionRow } from './reportModel'
 
 const PRINT_CSS = `@page { size: A4; margin: 14mm; }
@@ -68,7 +68,7 @@ function OnThisPage({ snapshot: s }: { snapshot: SiteSnapshot }) {
 /** R2 `.fn`: a short source code as a superscript chip ("photo-23", "10:53"); the full citation is its title. */
 function Footnote({ r }: { r: EvidenceRef }) {
   return (
-    <sup title={citeLabel(r)} className="ml-0.5 rounded-[5px] bg-sun px-1 font-mono text-[10px] font-bold text-ink">
+    <sup title={citeLabel(r)} className="ml-0.5 rounded-[5px] bg-sun px-1 font-mono text-[10px] font-bold whitespace-nowrap text-ink">
       {r.tSeconds !== undefined ? formatTime(r.tSeconds) : r.evidenceId}
     </sup>
   )
@@ -98,7 +98,7 @@ export function ReportDocument({ snapshot: s }: { snapshot: SiteSnapshot }) {
       </div>
       <h1 className="mt-3.5 font-display text-[30px] leading-[1.05] tracking-[-0.02em]">{s.site.name}</h1>
       <p className="mt-1.5 flex flex-wrap gap-x-3.5 text-[12.5px] text-muted">
-        {[s.site.address, s.site.visitLabel, s.site.scope.join(' · ')].filter(Boolean).map((t) => <span key={t}>{t}</span>)}
+        {[s.site.address, s.site.visitLabel, s.site.scope.map((k) => SCOPE_LABEL[k]).join(', ')].filter(Boolean).map((t) => <span key={t}>{t}</span>)}
       </p>
 
       <section id="verdict" className={cn('doc-break mt-[18px] scroll-mt-4 rounded-[4px_14px_14px_4px] border-l-[5px] px-4 py-3.5 text-[13.5px]',
@@ -141,7 +141,7 @@ export function ReportDocument({ snapshot: s }: { snapshot: SiteSnapshot }) {
         const bar = m.bars[bi]
         return (
           <section key={`${bi}-${b.name}`} className="mt-3">
-            <h3 className="flex items-baseline gap-2 font-display text-[15px]">{b.name} <span className={cn(sub, 'tabular')}>{bar.answered} of {bar.applicable} answered</span></h3>
+            <h3 className="flex items-baseline gap-2 font-display text-[15px]">{bar.name} <span className={cn(sub, 'tabular')}>{bar.answered} of {bar.applicable} answered</span></h3>
             <table className="mt-1 w-full border-collapse text-left">
               <tbody>
                 {rows.map((r) => {
@@ -164,7 +164,7 @@ export function ReportDocument({ snapshot: s }: { snapshot: SiteSnapshot }) {
 
       <h2 id="how" className={h}>How we know</h2>
       <p>
-        {m.provenance.byKind.map(([k, n]) => `${n} ${k}`).join(' · ')} · {m.provenance.facts} facts noticed ·{' '}
+        {m.provenance.byKind.map(([k, n]) => `${n} ${kindLabel(k, n)}`).join(' · ')} · {m.provenance.facts} facts noticed ·{' '}
         {s.readiness.answered} answers
       </p>
       <p className="text-muted">From the professional: {m.provenance.professional} · from the homeowner: {m.provenance.homeowner}</p>

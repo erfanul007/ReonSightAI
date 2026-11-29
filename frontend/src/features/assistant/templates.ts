@@ -97,8 +97,8 @@ function milestone(s: SiteSnapshot, m: Milestone, at: string): AssistantMessage 
     at,
     trigger: 'evidence.processed',
     text: m === 'all'
-      ? `All ${plural(total, 'source')} looked at. Now checking the answers.`
-      : `Halfway: ${Math.ceil(total / 2)} of ${total} sources looked at.`,
+      ? `${total === 1 ? 'The source is' : `All ${total} sources are`} read. Now checking the answers.`
+      : `Halfway: ${Math.ceil(total / 2)} of ${total} sources read.`,
   }
 }
 

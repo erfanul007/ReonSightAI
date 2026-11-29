@@ -71,7 +71,7 @@ export function Report({ snapshot, siteId }: ReportProps) {
         </div>
         {total > 0 && (
           <details className="justify-self-center text-xs">
-            <summary className="cursor-pointer rounded-full bg-white/70 px-3 py-1 font-semibold text-ink">All {total} components as a list</summary>
+            <summary className="mx-auto w-fit cursor-pointer rounded-full bg-white/70 px-3 py-1 font-semibold text-ink">All {total} components as a list</summary>
             <ComponentList model={house} className="mt-2 w-[min(560px,80vw)] rounded-card bg-surface p-3" highlightId={highlight} onMarkerClick={onMarker} />
           </details>
         )}
@@ -185,7 +185,7 @@ function CalloutCard({ c, hi, onClick }: { c: Callout; hi: boolean; onClick: () 
         t.card, hi && 'outline-2 outline-offset-2 outline-sky')}>
       <b className="font-display text-sm leading-tight">{c.m.n} · {c.m.label}</b>
       <small className="line-clamp-2 text-xs text-muted">{c.detail}</small>
-      <span className={cn('mt-1 rounded-full px-2 py-0.5 text-[11px] font-bold', t.chip)}>
+      <span className={cn('mt-1 rounded-[10px] px-2 py-0.5 text-[11px] leading-snug font-bold', t.chip)}>
         {TONE_LABEL[c.m.tone]}{c.m.proposed && c.m.tone !== 'proposed' ? ' · proposed' : ''}
       </span>
     </button>
@@ -226,9 +226,11 @@ function Attention({ row, n, onWhy }: { row: AttentionRow; n: number; onWhy: (it
 
 const KIND_LABEL: Record<EvidenceKind, string> = { photo: 'photo', video: 'clip', transcript: 'transcript', note: 'note', voice_note: 'voice note', human: 'human input' }
 
+export const kindLabel = (k: EvidenceKind, n: number) => (n === 1 ? KIND_LABEL[k] : `${KIND_LABEL[k]}s`)
+
 export function Provenance({ snapshot, model }: { snapshot: SiteSnapshot; model: ReturnType<typeof reportModel>['provenance'] }) {
   const stats: [number, string][] = [
-    ...model.byKind.map(([k, n]): [number, string] => [n, n === 1 ? KIND_LABEL[k] : `${KIND_LABEL[k]}s`]),
+    ...model.byKind.map(([k, n]): [number, string] => [n, kindLabel(k, n)]),
     [model.facts, 'facts noticed'],
     [snapshot.readiness.answered, 'answers'],
   ]

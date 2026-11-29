@@ -148,7 +148,7 @@ describe('QuestionStage', () => {
     renderStage(seedSnapshot)
     fireEvent.click(await screen.findByRole('button', { name: 'Accept — still blocks until resolved' }))
     expect((await screen.findByRole('alert')).textContent).toContain('Network down')
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     await waitFor(() => expect(fake.actOnFinding).toHaveBeenCalledTimes(2))
   })
 
@@ -158,7 +158,7 @@ describe('QuestionStage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Accept — still blocks until resolved' }))
     expect(await screen.findByText("This changed meanwhile — here's the latest.")).toBeTruthy()
     await waitFor(() => expect(fake.getSnapshot.mock.calls.length).toBeGreaterThan(1))
-    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('shows the empty state with the report button', async () => {

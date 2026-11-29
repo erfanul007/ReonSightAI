@@ -11,7 +11,7 @@ import { bots, type Spot } from '@/features/bots'
 import { flowCounts } from '@/features/evidence-flow'
 import { reportModel } from '@/features/report'
 import { botBuild, Enter, LiveScope, messageIn, runStarted } from '@/lib/motion'
-import { cn, formatTime } from '@/lib/utils'
+import { cn, formatTime, SCOPE_LABEL } from '@/lib/utils'
 import { renderCard } from './cards'
 import { canStart, overlay, sitePhase, type SitePhase } from './phase'
 import { CanvasSlot, LastResult } from './slots'
@@ -162,7 +162,7 @@ function DesktopSite({ siteId }: { siteId: string }) {
           </Enter>
         ) : (
           <motion.button initial={{ opacity: 0, scale: 0.9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={messageIn.transition} type="button" onClick={() => setChatOpen(true)}
-            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-[#EAF2EE] shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)]">
+            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-on-ink shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)]">
             <span aria-hidden data-bot-home className="grid size-[30px] place-items-center rounded-[10px] bg-sun text-ink">☀</span>
             Ask about this report
           </motion.button>
@@ -181,7 +181,7 @@ function DesktopSite({ siteId }: { siteId: string }) {
         </div>
         {!chatOpen && (
           <button type="button" onClick={() => setChatOpen(true)}
-            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-[#EAF2EE] shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)] lg:hidden">
+            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-on-ink shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)] lg:hidden">
             <span aria-hidden data-bot-home className="grid size-[30px] place-items-center rounded-[10px] bg-sun text-ink">☀</span>
             Assistant
           </button>
@@ -273,13 +273,11 @@ function useSiteBots(s: SiteSnapshot | undefined, view: string, uploading: numbe
   useEffect(() => () => bots.home(), [])
 }
 
-const SCOPE = { pv: 'PV', battery: 'battery', heat_pump: 'heat pump' } as const
-
 /** J3/E2 `.top`: the site as a 28 px title, where and what below it, the phase pill on the right. */
 function TopBar({ snapshot }: { snapshot: SiteSnapshot }) {
   const { address, name, scope, visitLabel } = snapshot.site
   const [street, ...rest] = address.split(',').map((p) => p.trim())
-  const sub = [rest.join(', '), scope.map((k) => SCOPE[k]).join(', '), visitLabel].filter(Boolean).join(' · ')
+  const sub = [rest.join(', '), scope.map((k) => SCOPE_LABEL[k]).join(', '), visitLabel].filter(Boolean).join(' · ')
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3.5">
       <div className="min-w-0">
@@ -336,7 +334,7 @@ function UploadBar({ accepted, uploading, disabled, onFiles }: { accepted: numbe
     const files = [...e.dataTransfer.files]
     if (!disabled && files.length) onFiles(files)
   }
-  const label = uploading ? `Uploading ${plural(uploading, 'file')} · ${accepted} accepted` : `${plural(accepted, 'file')} accepted · drop more here`
+  const label = uploading ? `Uploading ${plural(uploading, 'file')} · ${accepted} accepted` : accepted ? `${plural(accepted, 'file')} accepted · drop more here` : 'Drop more files here'
   return (
     <section
       aria-label="Drop the visit"

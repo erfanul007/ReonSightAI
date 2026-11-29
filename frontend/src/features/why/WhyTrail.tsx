@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import type { AnswerValue, EvidenceRef, Finding, ItemAnswer, SiteSnapshot } from '@/api/types'
 import { Cite, citeLabel, ConfidenceLabel, Eyebrow, StatusChip, Tile } from '@/components/ui'
-import { cn, formatTime } from '@/lib/utils'
+import { cn, formatTime, priorityLabel } from '@/lib/utils'
 
 export type WhyTrailProps = {
   snapshot: SiteSnapshot
@@ -87,6 +87,11 @@ export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTra
     return seg ? (seg.role === 'unknown' ? seg.speaker : `${seg.role} (inferred)`) : undefined
   }
 
+  const citeSaid = (r: EvidenceRef) => {
+    const t = r.sourceKind === 'said' ? timeOf(r) : undefined
+    return cite(r, t !== undefined ? `Said at ${formatTime(t)}` : undefined)
+  }
+
   let n = 0
   const steps: ReactNode[] = []
 
@@ -125,12 +130,11 @@ export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTra
       <Step key="said" n={++n} kind="said"
         title={one ? ['Said', whoOf(one), t !== undefined ? formatTime(t) : undefined].filter(Boolean).join(' · ') : `Said ${said.length} times in the visit`}>
         {said.map((r) => {
-          const t = timeOf(r)
           const quote = r.quote ?? segOf(r)?.text
           return (
             <div key={`${r.evidenceId}-${r.segmentIndex ?? r.tSeconds ?? ''}`} className="flex flex-col gap-1.5">
               <span className="flex flex-wrap items-center gap-2">
-                {cite(r, t !== undefined ? `Said at ${formatTime(t)}` : undefined)}
+                {citeSaid(r)}
                 {!one && whoOf(r) && <span>{whoOf(r)}</span>}
               </span>
               {quote && <blockquote className="rounded-xl bg-sand px-2.5 py-2 text-[13px] text-ink italic">“{quote}”</blockquote>}
@@ -163,8 +167,8 @@ export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTra
               ))}
             </span>
             <span className="flex flex-wrap gap-1.5">
-              {a.evidence.map((r) => cite(r))}
-              {a.competing!.flatMap((c) => c.evidence.map((r) => cite(r)))}
+              {a.evidence.map(citeSaid)}
+              {a.competing!.flatMap((c) => c.evidence.map(citeSaid))}
             </span>
           </div>
         ))}
@@ -197,7 +201,7 @@ export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTra
         {findings.map((f) => (
           <div key={f.id} className="flex flex-col gap-0.5">
             <span>
-              Flagged: <b className="font-semibold text-ink">{f.title}</b> · {f.certainty} · {f.blocksReadiness ? 'blocks readiness' : `${f.severity} priority`}
+              Flagged: <b className="font-semibold text-ink">{f.title}</b> · {f.certainty} · {f.blocksReadiness ? 'blocks planning' : priorityLabel(f.severity)}
             </span>
             <span>
               {FINDING_STATE[f.state]}
