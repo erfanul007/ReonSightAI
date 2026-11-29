@@ -113,12 +113,15 @@ export function HouseWithCallouts({ describe, maxCallouts = 6, className, select
       setLayout({ wide, w: box.width, h: box.height, leaders })
     }
     // The observer fires once on observe, so the first measure also happens off the effect body.
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
+    // Older engines and jsdom have no ResizeObserver: fall back to window resizes.
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(el)
+    if (!ro) window.addEventListener('resize', measure)
     // Markers pop in during the reveal; re-measure once they have settled.
-    const t = window.setTimeout(measure, 2600)
+    const t = window.setTimeout(measure, ro ? 2600 : 0)
     return () => {
-      ro.disconnect()
+      ro?.disconnect()
+      window.removeEventListener('resize', measure)
       window.clearTimeout(t)
     }
   }, [left, right, selectedId])
