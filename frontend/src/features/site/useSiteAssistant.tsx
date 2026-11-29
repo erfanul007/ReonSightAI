@@ -84,5 +84,5 @@ export function useSiteAssistant(siteId: string, snapshot: SiteSnapshot, brief: 
     </>
   )
 
-  return { extra, askQuestion, requestSms, thinking: ask.isPending, sentFollowup: followups.data?.some((f) => f.state === 'sent') ?? false }
+  return { extra, askQuestion, requestSms, thinking: ask.isPending, smsStarted: smsRequested || (followups.data?.some((f) => f.state !== 'draft') ?? false) }
 }

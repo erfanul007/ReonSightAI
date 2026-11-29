@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Sparkles, X } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 
 /** The floating "Ask about this report" bubble (J3 phase 4). */
 export function AskBubble({ label, onOpen }: { label: string; onOpen: () => void }) {
@@ -17,6 +17,9 @@ export function AskBubble({ label, onOpen }: { label: string; onOpen: () => void
     </button>
   )
 }
+
+// Open sheets, newest last: Escape closes only the top one.
+const stack: symbol[] = []
 
 /** The assistant as a sheet over the canvas; Escape closes and focus returns to where it was. */
 export function ChatDrawer({
@@ -37,11 +40,19 @@ export function ChatDrawer({
   useEffect(() => {
     if (!open) return
     const back = document.activeElement as HTMLElement | null
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const me = Symbol('sheet')
+    stack.push(me)
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && stack[stack.length - 1] === me) {
+        e.stopImmediatePropagation()
+        onClose()
+      }
+    }
     window.addEventListener('keydown', key)
     panel.current?.focus()
     return () => {
       window.removeEventListener('keydown', key)
+      stack.splice(stack.indexOf(me), 1)
       back?.focus?.()
     }
   }, [open, onClose])
@@ -63,14 +74,6 @@ export function ChatDrawer({
             transition={{ type: 'spring', stiffness: 260, damping: 30 }}
           >
             {children}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute top-4 right-4 grid size-8 place-items-center rounded-full text-sage hover:bg-ink-2 hover:text-white"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
           </motion.div>
         </motion.div>
       )}

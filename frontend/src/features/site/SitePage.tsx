@@ -85,10 +85,12 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
     onRetry: () => start.mutate(),
     onNeed: () => setView(null),
     onReport: () => setView('report'),
-    onSms: () => {
-      assistant.requestSms()
-      if (phase !== 'working') setChatOpen(true)
-    },
+    onSms: assistant.smsStarted
+      ? undefined
+      : () => {
+          assistant.requestSms()
+          if (phase !== 'working') setChatOpen(true)
+        },
     onCite: setLightbox,
     busy: start.isPending,
   }
@@ -230,13 +232,15 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
             },
           }}
           status={assistant.thinking ? 'answering' : status}
+          onClose={() => setChatOpen(false)}
         />
       </ChatDrawer>
 
       {whyItem && <WhyPanel snapshot={snapshot} itemId={whyItem} onClose={() => setParam('why', null)} />}
       <EvidenceLightbox snapshot={snapshot} evidenceId={lightbox} onClose={() => setLightbox(null)} />
       <Sheet open={preview !== null} onClose={() => setPreview(null)} side="right" label="Preview on a phone">
-        <div className="grid h-full place-items-center rounded-chat bg-bg p-6">
+        <div className="relative grid h-full place-items-center rounded-chat bg-bg p-6">
+          <button type="button" onClick={() => setPreview(null)} className="absolute top-4 right-5 text-[13px] font-semibold text-muted underline underline-offset-4 hover:text-ink">Close</button>
           <div>
             <p className="mb-4 text-center text-[12px] font-semibold text-muted">How it lands on their phone</p>
             <PhonePreview text={preview ?? ''} street={shortName(snapshot.site.name)} />

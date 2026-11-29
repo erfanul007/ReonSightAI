@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, RotateCcw, MessageSquareText, FileText, Play, Sparkles } from 'lucide-react'
+import { ArrowRight, RotateCcw, MessageSquareText, FileText, Play, Sparkles, X } from 'lucide-react'
 import type { SiteSnapshot } from '@/api/types'
 import { Button, Cite } from '@/components/ui'
 import { cn } from '@/lib/utils'
@@ -109,6 +109,7 @@ export function ChatPanel({
   onFiles,
   className,
   extra,
+  onClose,
 }: {
   snapshot: SiteSnapshot
   messages: Message[]
@@ -119,6 +120,7 @@ export function ChatPanel({
   onFiles?: (files: File[]) => void
   className?: string
   extra?: ReactNode
+  onClose?: () => void
 }) {
   const reduce = useReducedMotion()
   const end = useRef<HTMLDivElement>(null)
@@ -139,7 +141,19 @@ export function ChatPanel({
           </span>
           <span className="font-display text-[15px] font-extrabold">Assistant</span>
         </span>
-        <span className="text-[11.5px] font-semibold text-sage" aria-live="polite">{status}</span>
+        <span className="flex items-center gap-2">
+          <span className="text-[11.5px] font-semibold text-sage" aria-live="polite">{status}</span>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close the assistant"
+              className="grid size-8 place-items-center rounded-full text-sage transition-colors hover:bg-ink-2 hover:text-white"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
+        </span>
       </header>
       <div className="scroll-ink -mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1 pb-2" role="log" aria-live="polite">
         <AnimatePresence initial={false}>
