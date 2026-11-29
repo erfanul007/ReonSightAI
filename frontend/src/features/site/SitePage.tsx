@@ -45,8 +45,16 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
   const onEvent = useCallback((e: RunEvent) => setSeen((prev) => (prev.some((p) => p.cursor === e.cursor) ? prev : [...prev, e])), [])
   useRunEvents(siteId, onEvent)
 
+  // A run on a site with no answers yet is the show: it gets the working canvas. A follow-up run (a homeowner photo,
+  // a note added after the report) updates the screen the installer is on, in place; the pill says it is live.
+  // Answers publish only when a run completes, so "no answers" also holds after a reload mid-way through a first run.
+  const [runShape, setRunShape] = useState<{ id: string; first: boolean } | null>(null)
+  const running = snapshot.run.status === 'running'
+  if (running && runShape?.id !== snapshot.run.id) setRunShape({ id: snapshot.run.id, first: snapshot.readiness.answered === 0 })
+  const followUp = running && runShape?.id === snapshot.run.id && !runShape.first
+
   const view = params.get('view') ?? ''
-  const natural = phaseOf(snapshot)
+  const natural = followUp ? phaseOf({ ...snapshot, run: { ...snapshot.run, status: 'completed' } }) : phaseOf(snapshot)
   const phase: Phase = view === 'report' && natural !== 'start' && natural !== 'working' ? 'report' : natural
   const whyItem = params.get('why')
   const setParam = (key: string, v: string | null) =>
