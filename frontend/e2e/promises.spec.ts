@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.describe('promise ledger in demo replay', () => {
   test('from the visit to the consultant’s own words and a safe homeowner request', async ({ page }) => {
-    await page.goto('/sites/site-demo/review')
+    await page.goto('/sites/site-demo')
     await page.getByRole('link', { name: /Said on site/ }).click()
     await expect(page).toHaveURL(/\/sites\/site-demo\/promises$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('4 promised photos are not in the visit.')
