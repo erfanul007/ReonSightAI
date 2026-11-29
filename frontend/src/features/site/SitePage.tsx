@@ -13,6 +13,7 @@ import { SiteHeader } from './SiteHeader'
 import { StartStage } from './StartStage'
 import { AskBubble, ChatDrawer } from './ChatDrawer'
 import { SiteSkeleton, SiteError } from './SiteStates'
+import { isNotFound } from '@/lib/utils'
 import { EvidenceLightbox } from './EvidenceLightbox'
 import { useSiteAssistant } from './useSiteAssistant'
 import { Pocket } from './mobile/Pocket'
@@ -27,9 +28,9 @@ const SPRING = { type: 'spring', stiffness: 170, damping: 26, mass: 0.9 } as con
 /** One route per site; the phase comes from the snapshot, the view from the URL (UI_UX §3–§4). */
 export function SitePage() {
   const { siteId = '' } = useParams()
-  const { data: snapshot, isPending, isError, refetch } = useSnapshot(siteId)
+  const { data: snapshot, isPending, isError, error, refetch } = useSnapshot(siteId)
   if (isPending) return <SiteSkeleton />
-  if (isError || !snapshot) return <SiteError onRetry={() => void refetch()} />
+  if (isError || !snapshot) return <SiteError notFound={isNotFound(error)} onRetry={() => void refetch()} />
   return <SiteWorkspace key={siteId} siteId={siteId} snapshot={snapshot} />
 }
 
