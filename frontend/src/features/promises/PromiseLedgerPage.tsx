@@ -7,6 +7,7 @@ import {
 import { useSnapshot } from '@/api/hooks'
 import { isNotFound } from '@/lib/utils'
 import { SiteError } from '@/features/site/SiteStates'
+import { SiteHeader } from '@/features/site/SiteHeader'
 import { HTTP_MODE } from '@/api/http/client'
 import type { Evidence } from '@/api/types'
 import { formatTime } from '@/lib/utils'
@@ -48,15 +49,30 @@ export function PromiseLedgerPage() {
 
   return (
     <div className="rs-ledger">
-      <div className="rs-ledger__bar">
-        <Link to={'/sites/' + encodeURIComponent(siteId)} className="rs-ledger__back">
-          <ArrowLeft size={16} aria-hidden /> Back to the visit
-        </Link>
-        <span className="rs-ledger__site">{snapshot.data?.site.name}</span>
-        <span className="rs-ledger__mode" data-live={HTTP_MODE}>
-          <i aria-hidden /> {HTTP_MODE ? 'Live' : 'Demo replay'}
-        </span>
-      </div>
+      {snapshot.data ? (
+        // the same top bar as the site page, with the way back on the right
+        <SiteHeader
+          snapshot={snapshot.data}
+          right={
+            <Link
+              to={'/sites/' + encodeURIComponent(siteId)}
+              aria-label="Back to the visit"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[11px] border-2 border-line bg-transparent px-3 text-[13px] font-bold text-ink transition-colors hover:border-stone hover:bg-sand"
+            >
+              <ArrowLeft size={15} aria-hidden /> <span className="max-sm:hidden">Back to the visit</span>
+            </Link>
+          }
+        />
+      ) : (
+        <div className="rs-ledger__bar">
+          <Link to={'/sites/' + encodeURIComponent(siteId)} className="rs-ledger__back">
+            <ArrowLeft size={16} aria-hidden /> Back to the visit
+          </Link>
+          <span className="rs-ledger__mode" data-live={HTTP_MODE}>
+            <i aria-hidden /> {HTTP_MODE ? 'Live' : 'Demo replay'}
+          </span>
+        </div>
+      )}
       <main className="rs-ledger__main">
         {ledger.isPending ? (
           <div className="rs-list" aria-busy="true" aria-label="Loading the promise ledger">

@@ -24,7 +24,7 @@ make gate                     # expect: ruff clean, 300 backend passed, 103 fron
 ## B. Demo replay (no backend, no key)
 
 ```bash
-cd frontend && pnpm dev       # http://localhost:5173 → "Replay the demo visit"
+cd frontend && pnpm dev       # http://localhost:5173 → "Watch Lindenweg 7 come together"
 ```
 
 Check the three catches:
@@ -36,7 +36,7 @@ Check the three catches:
    - Click the 12:13 pin, **Feed-in reading 2.8.0**, then **Ask the homeowner**. Open `/invite/demo-invite` on a phone-sized window: the new task is there.
    - On the right, under Read aloud: `1 ESY 1161 8429 07`, "Matches the checklist".
 
-To reset the replay, open the home page and choose "Replay the demo visit" again. If it gets stuck, clear the site data in DevTools under Application.
+To reset the replay, open the home page and choose "Watch Lindenweg 7 come together" again. If it gets stuck, clear the site data in DevTools under Application.
 
 ## A. Record one live run, then replay it
 
