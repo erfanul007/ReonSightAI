@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter
-from sqlalchemy import select
+from sqlalchemy import String, cast, select
 
 from reonsight.api import views
 from reonsight.api.errors import ApiError
@@ -30,12 +30,30 @@ async def _views(session, site_id: UUID, rows: list[models.Clarification]) -> li
 @router.get("")
 async def list_clarifications(site_id: UUID, principal: SiteMember, session: Session) -> list[Clarification]:
     query = select(models.Clarification).where(models.Clarification.site_id == site_id)
-    if (
-        principal.role == "homeowner"
-    ):  # only what is asked of them: open, or answered by them (Sent vs Confirmed)
+    if principal.role == "homeowner":
+        # Only what a professional chose to ask them (D55): a request made by hand or one in an approved
+        # follow-up, plus what they already answered. A question a run merely addressed to the homeowner stays
+        # with the professional until it is sent.
+        by_run = select(models.RunEvent.payload["clarification_id"].astext).where(
+            models.RunEvent.site_id == site_id,
+            models.RunEvent.kind == "clarification.required",
+            models.RunEvent.run_id.is_not(None),
+        )
+        sent = {
+            UUID(i)
+            for ids in await session.scalars(
+                select(models.Followup.clarification_ids).where(
+                    models.Followup.site_id == site_id, models.Followup.state != "draft"
+                )
+            )
+            for i in ids
+        }
         query = query.where(
             models.Clarification.target_role == "homeowner",
-            (models.Clarification.state == "open")
+            (
+                (models.Clarification.state == "open")
+                & (cast(models.Clarification.id, String).not_in(by_run) | models.Clarification.id.in_(sent))
+            )
             | (
                 (models.Clarification.state == "answered")
                 & (models.Clarification.response["responded_by"].astext == "homeowner")

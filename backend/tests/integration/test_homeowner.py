@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import func, select
 
 from reonsight.checklists.model import load_example
+from reonsight.collaboration import followups
 from reonsight.db import models
 from reonsight.db.session import get_sessionmaker
 from reonsight.runs import service as runs
@@ -51,7 +52,12 @@ def assign(_parts):
     }
 
 
-async def test_homeowner_answers_a_photo_request_and_it_stays_a_report(db, tmp_path, fake_model, client):
+async def test_homeowner_answers_a_photo_request_and_it_stays_a_report(
+    db, tmp_path, fake_model, client, monkeypatch
+):
+    monkeypatch.setattr(
+        followups, "sms_factory", lambda: None
+    )  # the invite link still exists; no SMS in tests
     _, site = await build_site(db, tmp_path, photos=1)
     fake_model.script.update(
         {
@@ -83,6 +89,14 @@ async def test_homeowner_answers_a_photo_request_and_it_stays_a_report(db, tmp_p
 
     home = await f.homeowner_client(client, site.id)
     try:
+        # D55: a question the run addressed to the homeowner reaches them only once a follow-up was approved
+        assert (await home.get(f"/api/v1/sites/{site.id}/clarifications")).json() == []
+        draft = (await client.post(f"/api/v1/sites/{site.id}/followups", json={})).json()
+        sent = await client.post(
+            f"/api/v1/sites/{site.id}/followups/{draft['id']}:send",
+            json={"text": "Hi", "phone": "+4915112345678"},
+        )
+        assert sent.status_code == 200, sent.text
         requests = (await home.get(f"/api/v1/sites/{site.id}/clarifications")).json()
         assert [r["question"] for r in requests] == [
             "Please take a photo of the closed grey service connection box."
@@ -146,3 +160,65 @@ async def test_homeowner_cannot_answer_a_professional_request(db, tmp_path, fake
         assert r.status_code == 404
     finally:
         await home.aclose()
+
+
+def ask_again(_parts):
+    """The same two questions about the same item, reworded, plus nothing new."""
+    reworded = ask(_parts)["clarifications"]
+    reworded[0]["question"] = "Could you photograph the grey service connection box with its cover closed?"
+    reworded[1]["question"] = "Please verify the main fuse rating during the next visit."
+    return {"clarifications": reworded}
+
+
+async def test_a_rerun_that_rewords_a_question_does_not_ask_it_twice(db, tmp_path, fake_model, client):
+    _, site = await build_site(db, tmp_path, photos=1)
+    fake_model.script.update(
+        {
+            ("vision", "photo-01"): [batch("photo-01")],
+            ("transcript", "transcript-01#0-4"): [batch("transcript-01")],
+            ("entity_resolution", "graph:electrical"): [
+                {
+                    "entities": [
+                        {
+                            "ref": "n1",
+                            "type": "service_connection_box",
+                            "label": "Service connection box",
+                            "observation_ids": ["photo-02#o0"],
+                        }
+                    ]
+                }
+            ],
+            ("vision", "photo-02"): [
+                batch("photo-02", photo_obs("service connection box", "closed", "service_connection_box"))
+            ],
+            ("checklist", "b2.s0"): [ask, ask_again],
+            ("skeptic", "b2.s0"): [judge(), judge()],
+        }
+    )
+    async with get_sessionmaker()() as session:
+        await runs.start_run(session, site.id)
+    await runs.wait_idle()
+    # a new photo of the box re-analyses the segment, and the model rewords both questions
+    qid = await db.scalar(
+        select(models.Clarification.id).where(models.Clarification.target_role == "homeowner")
+    )
+    added = await client.post(
+        f"/api/v1/sites/{site.id}/evidence",
+        data={"clarification_id": str(qid)},
+        files={"file": ("box.jpeg", PHOTOS[1].read_bytes())},
+    )
+    assert added.status_code == 201, added.text
+    async with get_sessionmaker()() as session:
+        await runs.start_run(session, site.id)
+    await runs.wait_idle()
+    # the fake keeps its last entry, so one entry left means the reworded answer was served
+    assert fake_model.script[("checklist", "b2.s0")] == [ask_again], (
+        "the re-run must have asked the model again"
+    )
+    questions = list(
+        await db.scalars(select(models.Clarification.question).order_by(models.Clarification.created_at))
+    )
+    assert questions == [
+        "Please take a photo of the closed grey service connection box.",
+        "Confirm the main fuse rating on site.",
+    ]

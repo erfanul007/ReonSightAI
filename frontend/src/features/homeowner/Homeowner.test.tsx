@@ -62,15 +62,15 @@ describe('HomeownerPage (H3)', () => {
     expect(text).not.toMatch(/confirmed/i)
   })
 
-  it('places markers by zone; no zone → a "front door" marker', async () => {
+  it('places markers by zone; no zone → on the front wall, named by what is asked', async () => {
     const m = taskMarkers(requests, new Set())
     expect(m.map((x) => x.zone)).toEqual(['outside', 'roof', 'living'])
-    expect(m[2].label).toMatch(/^Front door/)
+    expect(m[2].label).toMatch(/^Number in kWh/)
     renderAt()
     await screen.findByText('Tom Berger')
     expect(screen.getByRole('button', { name: /^Photo · To do/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /^Question · To do/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^Front door · To do/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Number in kWh · To do/ })).toBeTruthy()
   })
 
   it('every task shows "I don\'t know"; the photo task has the example and a framing guide', async () => {
@@ -91,10 +91,10 @@ describe('HomeownerPage (H3)', () => {
   it('submits "I don\'t know" and shows Sent, never Confirmed', async () => {
     renderAt()
     await screen.findByText('Tom Berger')
-    fireEvent.click(screen.getByRole('button', { name: /^Front door/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Number in kWh/ }))
     fireEvent.click(within(screen.getByRole('region', { name: bill.question })).getByRole('button', { name: "I don't know" }))
     await waitFor(() => expect(fake.submitInvitation).toHaveBeenCalledWith('demo-invite', 'clr-bill', 'unknown'))
-    expect(await screen.findByRole('button', { name: /^Front door · Sent/ })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Number in kWh · Sent/ })).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/confirmed/i)
   })
 

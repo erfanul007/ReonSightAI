@@ -31,11 +31,13 @@ const BIG = 'min-h-14 w-full rounded-card border-[2.5px] px-[18px] py-[15px] tex
 const H = 'font-display text-[30px] leading-[1.04] font-extrabold tracking-[-0.03em]'
 const LEAD = 'text-[14.5px] leading-normal text-muted'
 
-/** Board `.ph-hd` + `.body`: logo, site, who; the body fills the phone and pins `bottom` to the bottom. */
-function Phone({ title, sub, aside, bottom, children }: { title: string; sub: string; aside?: ReactNode; bottom?: ReactNode; children: ReactNode }) {
+/** Board `.ph-hd` + `.body`: logo, site, who; the body fills the phone and pins `bottom` to the bottom.
+ *  From `lg` the page uses the desktop width: with a `house` it sits left and everything else right, like the
+ *  installer's canvas; without one the content is a centred column. */
+function Phone({ title, sub, aside, heading, house, bottom, children }: { title: string; sub: string; aside?: ReactNode; heading?: ReactNode; house?: ReactNode; bottom?: ReactNode; children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg text-ink">
-      <header className="flex flex-none items-center gap-2.5 px-5 pt-4 pb-3">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg text-ink lg:max-w-6xl">
+      <header className="flex flex-none items-center gap-2.5 px-5 pt-4 pb-3 lg:px-10 lg:pt-6">
         <LogoMark className="size-[30px]" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[17px] leading-none font-extrabold">{title}</p>
@@ -43,9 +45,14 @@ function Phone({ title, sub, aside, bottom, children }: { title: string; sub: st
         </div>
         {aside}
       </header>
-      <div className="flex flex-1 flex-col gap-3.5 px-5 pt-1.5 pb-[22px]">
-        {children}
-        {bottom && <div className="mt-auto grid gap-2 pt-2">{bottom}</div>}
+      <div className={cn('flex flex-1 flex-col gap-3.5 px-5 pt-1.5 pb-[22px] lg:px-10 lg:pt-6',
+        house ? 'lg:grid lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12' : 'lg:mx-auto lg:w-full lg:max-w-xl')}>
+        {heading && <div className="lg:col-start-2">{heading}</div>}
+        {house && <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">{house}</div>}
+        <div className="flex flex-1 flex-col gap-3.5 lg:col-start-2">
+          {children}
+          {bottom && <div className="mt-auto grid gap-2 pt-2">{bottom}</div>}
+        </div>
       </div>
     </main>
   )
@@ -177,9 +184,8 @@ function Invite({
 
   if (!todo.length)
     return (
-      <Phone title={siteName} sub="Thank you" bottom={<Note who={who} siteName={siteName} />}>
-        <h1 className={H}>All sent to {who}</h1>
-        {houseCard}
+      <Phone title={siteName} sub="Thank you" bottom={<Note who={who} siteName={siteName} />}
+        heading={<h1 className={H}>All sent to {who}</h1>} house={houseCard}>
         <p className={LEAD}>{cap(who)} checks them next. Tap a marker to see what you sent.</p>
         <ol className="grid rounded-card border border-line bg-surface p-3.5 text-sm">
           <li className="relative grid grid-cols-[22px_1fr] gap-2.5 pb-3 before:absolute before:top-[22px] before:bottom-0 before:left-2.5 before:w-0.5 before:bg-line">
@@ -201,6 +207,8 @@ function Invite({
     <Phone
       title={siteName}
       sub={sub}
+      heading={<h1 className={H}>Your home, {todo.length} {todo.length === 1 ? 'thing' : 'things'} to add</h1>}
+      house={houseCard}
       bottom={
         <>
           <Button variant="sun" className={BIG} onClick={() => setOpenId(first.id)}>
@@ -210,10 +218,24 @@ function Invite({
         </>
       }
     >
-      <h1 className={H}>
-        Your home, {todo.length} {todo.length === 1 ? 'thing' : 'things'} to add
-      </h1>
-      {houseCard}
+      {/* Desktop has room for the questions themselves; on a phone the markers and the button carry it. */}
+      <ol aria-label="What to add" className="hidden gap-2 lg:grid">
+        {tasks.map((t, i) => {
+          const sent = taskStatus(t, sentHere) === 'sent'
+          return (
+            <li key={t.id}>
+              <button type="button" onClick={() => setOpenId(t.id)}
+                className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-3 text-left transition hover:border-ink">
+                <span aria-hidden className={cn('grid size-7 flex-none place-items-center rounded-full border-2 border-ink text-xs font-bold', sent ? 'bg-surface' : 'bg-sun')}>{i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <b className="line-clamp-2 text-[15px] leading-snug">{t.question}</b>
+                  <small className="text-[13px] text-muted">{taskKind(t)} · {sent ? 'Sent' : 'To do'}</small>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
       <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
         <span aria-hidden className="grid size-11 flex-none place-items-center rounded-full bg-sky-soft font-display text-base font-extrabold text-sky">
           {initials(askedBy)}
@@ -242,7 +264,7 @@ const initials = (name: string) =>
 
 const FRAMING: Record<'photo' | 'video' | 'both', string> = {
   photo: 'Step back so the whole spot fits in one photo. Hold the phone level, use daylight and avoid the flash.',
-  video: 'Move slowly and keep it short, under 2 minutes. Use daylight and say out loud what you are showing.',
+  video: 'Move slowly. Use daylight and say out loud what you are showing.',
   both: 'Step back so the whole spot fits in. Hold the phone level, use daylight and avoid the flash.',
 }
 
@@ -294,7 +316,7 @@ function TaskScreen({
     <main
       role="region"
       aria-labelledby={`task-${task.id}`}
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg text-ink"
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg text-ink lg:max-w-2xl lg:pt-4"
     >
       <header className="flex flex-none items-center gap-2.5 py-3 pr-5 pl-1.5">
         <IconButton label="Back to your home" icon={ChevronLeft} className="size-11" onClick={onClose} />
@@ -309,7 +331,7 @@ function TaskScreen({
         </span>
       </header>
       <div className="flex flex-1 flex-col gap-3.5 px-5 pt-1.5 pb-5">
-        <h1 id={`task-${task.id}`} className="font-display text-[28px] leading-[1.05] font-extrabold tracking-[-0.03em]">
+        <h1 id={`task-${task.id}`} className="font-display text-[28px] leading-[1.05] font-extrabold tracking-[-0.03em] lg:text-[36px]">
           {task.question}
         </h1>
         {status === 'sent' ? (

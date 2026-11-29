@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { X1_COPY } from './templates'
 import { useVoiceRecorder } from './useVoiceRecorder'
 
-const KINDS = ['Photos', 'Clips ≤ 2 min', 'Transcript', 'Notes']
+const KINDS = ['Photos', 'Clips', 'Transcript', 'Notes']
 
 /**
  * Drop-or-ask composer (S1, J3): Enter sends text, the clip or a drop sends files.

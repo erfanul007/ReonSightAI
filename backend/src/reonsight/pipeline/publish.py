@@ -218,16 +218,45 @@ async def publish(
     for f in proposed:
         result.new_findings += await _upsert_finding(session, site_id, run_id, revision, f)
 
-    existing_questions = set(
-        await session.scalars(
-            select(models.Clarification.question).where(models.Clarification.site_id == site_id)
-        )
+    # One open question per audience and item set (D55): a re-run rewording a question does not ask it again.
+    def _key(role: str, item_ids: list, question: str) -> tuple:
+        return (role, tuple(sorted(map(str, item_ids)))) if item_ids else (role, question)
+
+    asked = list(
+        await session.scalars(select(models.Clarification).where(models.Clarification.site_id == site_id))
     )
+    existing_questions = {q.question for q in asked}
+    open_keys = {_key(q.target_role, q.item_ids, q.question) for q in asked if q.state == "open"}
+    raised = {
+        _key(c.target_role, c.item_ids, c.question) for v in validated.values() for c in v.clarifications
+    }
+    if mode == "initial":
+        # like findings above: a question a full re-run no longer raises is withdrawn, unless a person asked
+        # it (its event has no run) or it already went out in a follow-up
+        by_run = set(
+            await session.scalars(
+                select(models.RunEvent.payload["clarification_id"].astext).where(
+                    models.RunEvent.site_id == site_id,
+                    models.RunEvent.kind == "clarification.required",
+                    models.RunEvent.run_id.is_not(None),
+                )
+            )
+        )
+        followed_up = await session.scalars(
+            select(models.Followup.clarification_ids).where(models.Followup.site_id == site_id)
+        )
+        sent = {i for ids in followed_up for i in ids}
+        for q in asked:
+            stale = _key(q.target_role, q.item_ids, q.question) not in raised
+            if q.state == "open" and str(q.id) in by_run and str(q.id) not in sent and stale:
+                await session.delete(q)
     for v in validated.values():
         for c in v.clarifications:
-            if c.question in existing_questions:
+            key = _key(c.target_role, c.item_ids, c.question)
+            if c.question in existing_questions or key in open_keys:
                 continue
             existing_questions.add(c.question)
+            open_keys.add(key)
             q = models.Clarification(
                 site_id=site_id,
                 kind=c.kind,

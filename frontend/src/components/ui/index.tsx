@@ -192,7 +192,7 @@ export function Eyebrow({
   )
 }
 
-/** Small rounded chip for kinds and suggestions ("Photos · Clips ≤ 2 min"). `tone="ink"` sits on the assistant panel. */
+/** Small rounded chip for kinds and suggestions ("Photos · Clips"). `tone="ink"` sits on the assistant panel. */
 export function Tag({ tone = 'light', className, ...props }: HTMLAttributes<HTMLSpanElement> & { tone?: 'light' | 'ink' }) {
   return (
     <span

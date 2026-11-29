@@ -428,3 +428,19 @@ transcribed and routes the heard text exactly like a typed one (the site it name
 Transcription stays the per-site route of D46 and the audio is still discarded, so home borrows the first site's
 route; an installer with no site yet gets no microphone on home. Open: a site-less transcribe route removes that
 limit. Rejected for now: adding that route (backend, contract and mock changes one hour before the freeze).
+
+### D55 — One open question per item set; the homeowner sees only what was sent; their page uses the desktop
+
+2026-11-29. Measured on Ahornweg 2: three runs left 94 open questions, 61 of them for the homeowner, because a re-run
+only skipped a question whose text was identical (hot water was asked six ways). Closes the open point of D49.
+- A run stores a question only when no open question for the same audience covers the same checklist items. On an
+  initial run, a question the run raised earlier and no longer raises is withdrawn, unless it is in a follow-up.
+  Questions a person asked are never withdrawn.
+- The homeowner lists only what a professional chose to ask: a request made by hand, or one in an approved
+  follow-up, plus what they already answered. A question a run addressed to them stays with the professional until
+  then. Run-made and hand-made questions are told apart by the run on their `clarification.required` event.
+- A marker without a house area is named by what is asked ("Question", "Photo"), no longer "Front door".
+- From the `lg` breakpoint the homeowner page is two columns, house left and the questions right; below it the phone
+  layout is unchanged.
+- The interface no longer states the two-minute clip limit. The limit itself (D11) still applies on upload.
+Rejected: a source column on clarifications (a migration an hour before the freeze).

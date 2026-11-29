@@ -20,14 +20,14 @@ export function taskKind(task: Clarification): string {
   return 'Question'
 }
 
-/** No zone (no linked part, or the parts disagree) → the "front door" marker on the front wall. */
+/** No zone (no linked part, or the parts disagree) → the marker sits on the front wall. The label says what is asked. */
 export const taskMarkers = (tasks: Clarification[], sentHere: Set<string>): HouseMarker[] =>
   tasks.map((task, i) => {
     const sent = taskStatus(task, sentHere) === 'sent'
     return {
       id: task.id,
       n: i + 1,
-      label: `${task.zone ? taskKind(task) : 'Front door'} · ${sent ? 'Sent' : 'To do'}`,
+      label: `${taskKind(task)} · ${sent ? 'Sent' : 'To do'}`,
       zone: task.zone ?? 'living',
       // Board H3 colours, not their internal meaning: sun dot = to do, white dot = sent (leaf stays for "confirmed").
       tone: sent ? 'proposed' : 'conflict',
