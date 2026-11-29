@@ -1,0 +1,48 @@
+{
+ "_comment": "Hand-labelled from evaluation/fixtures/V1-V3 transcripts (spec 2026-11-29-promise-ledger). Segment index -> rule key; null = a promise with no checklist slot.",
+ "V1": {
+  "109": "heating",
+  "126": "indoor",
+  "130": "penetration_inside",
+  "139": "meter_cabinet",
+  "153": "meter_1_8_0",
+  "162": "connection_box",
+  "176": "outdoor",
+  "189": "scaffolding",
+  "192": "scaffolding",
+  "207": "roof",
+  "216": "roof_tile",
+  "218": "roof_tile"
+ },
+ "V2": {
+  "67": "roof_tile",
+  "68": "roof",
+  "69": "roof",
+  "72": "solar_thermal",
+  "96": "scaffolding",
+  "104": "roof_tile",
+  "108": "meter_cabinet",
+  "111": "meter_cabinet",
+  "119": "meter_1_8_0",
+  "121": "meter_1_8_0",
+  "125": "meter_2_8_0",
+  "139": "connection_box",
+  "143": "heating",
+  "164": "indoor",
+  "181": "penetration_inside",
+  "211": "outdoor",
+  "212": "penetration_outside"
+ },
+ "V3": {
+  "74": "heating",
+  "91": "indoor",
+  "101": "penetration_inside",
+  "118": "meter_cabinet",
+  "124": "meter_1_8_0",
+  "130": "connection_box",
+  "137": "manifold",
+  "151": "outdoor",
+  "152": "penetration_outside",
+  "181": "solar_thermal"
+ }
+}

@@ -22,6 +22,7 @@ from reonsight.api.routes import (
     handovers,
     health,
     invites,
+    promises,
     references,
     runs,
     sites,
@@ -49,6 +50,7 @@ ROUTERS = [
     runs,
     invites,
     handovers,
+    promises,
 ]
 
 
