@@ -94,6 +94,10 @@ body {
   outline-offset: 3px;
   border-radius: 6px;
 }
+/* Containers focused from code (dialogs, headings moved to) are not controls: no ring around a whole panel. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
 
 /* Daylight: a warm sun glow from the top right, fixed so it never scrolls with content. */
 .daylight {
