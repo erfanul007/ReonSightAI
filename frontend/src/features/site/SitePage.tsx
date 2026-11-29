@@ -15,6 +15,8 @@ import { AskBubble, ChatDrawer } from './ChatDrawer'
 import { SiteSkeleton, SiteError } from './SiteStates'
 import { EvidenceLightbox } from './EvidenceLightbox'
 import { useSiteAssistant } from './useSiteAssistant'
+import { Pocket } from './mobile/Pocket'
+import { useIsPhone } from './useIsPhone'
 import { PhonePreview } from '@/features/followup/FollowupCard'
 import { ChatDrawer as Sheet } from './ChatDrawer'
 import { QuestionStage, ReportView, UpNext, WhyPanel } from './slots'
@@ -95,6 +97,14 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
     busy: start.isPending,
   }
   const status = pillState(snapshot).text
+  const phone = useIsPhone()
+  if (phone)
+    return (
+      <>
+        <Pocket siteId={siteId} snapshot={snapshot} messages={messages} extra={assistant.extra} onAsk={assistant.askQuestion} />
+        <EvidenceLightbox snapshot={snapshot} evidenceId={lightbox} onClose={() => setLightbox(null)} />
+      </>
+    )
 
   return (
     <div className="daylight flex h-dvh min-h-[640px] flex-col overflow-hidden">
