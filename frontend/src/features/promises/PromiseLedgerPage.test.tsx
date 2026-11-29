@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { demoSnapshot } from '@/api/mock/fixture'
 import { ITEM } from '@/api/mock/demoAnswers'
 import type { SiteSnapshot } from '@/api/types'
+import { mockApi } from '@/api/mock/mockApi'
 import { demoLedger, mapLedger } from './api'
 import { groupMeter, PromiseLedgerPage } from './PromiseLedgerPage'
 
@@ -92,9 +93,14 @@ describe('PromiseLedgerPage', () => {
   it('leads with what is missing and asks the homeowner with the safe wording', async () => {
     renderPage()
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('4 promised photos are not in the visit.')
-    const card = screen.getByRole('listitem', { name: 'Outdoor unit location with surroundings' })
-    expect(within(card).getByText('Not in the visit')).toBeTruthy()
-    expect(within(card).getAllByText(/with a bit of the surroundings/)).toHaveLength(2) // the quote and the request
+    // the assistant already asked for the heat pump spot: the ledger shows that request instead of a second one
+    const outdoor = screen.getByRole('listitem', { name: 'Outdoor unit location with surroundings' })
+    expect(within(outdoor).getByText('Not in the visit')).toBeTruthy()
+    expect(within(outdoor).getByText('Asked the homeowner')).toBeTruthy()
+    expect(within(outdoor).queryByRole('button', { name: 'Ask the homeowner' })).toBeNull()
+
+    const card = screen.getByRole('listitem', { name: 'Feed-in reading 2.8.0' })
+    expect(within(card).getByText(/without opening anything/)).toBeTruthy() // the safe request wording
     const ask = within(card).getByRole('button', { name: 'Ask the homeowner' })
     // one primary per view: only the first missing card's button is the sun-yellow one
     const buttons = screen.getAllByRole('button', { name: 'Ask the homeowner' })
@@ -102,6 +108,11 @@ describe('PromiseLedgerPage', () => {
     fireEvent.click(ask)
     await waitFor(() => expect(within(card).getByText('Asked the homeowner')).toBeTruthy())
     expect(within(card).queryByRole('button', { name: 'Ask the homeowner' })).toBeNull()
+    // a real request: it is on the site, where the homeowner's page reads its tasks
+    const site = await mockApi.getSnapshot('site-demo')
+    expect(site.clarifications.find((c) => c.id === 'clr-promise-transcript-1-s125')).toMatchObject({
+      respondent: 'homeowner', state: 'open', control: { type: 'upload', accept: 'photo' },
+    })
   })
 
   it('filters to the missing ones and lists the readings', async () => {

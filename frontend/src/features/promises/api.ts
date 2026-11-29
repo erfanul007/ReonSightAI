@@ -1,6 +1,7 @@
 import { api } from '@/api'
 import { getJson, HTTP_MODE, HttpError, postJson, sitePath } from '@/api/http/client'
-import type { AnswerValue, SiteSnapshot } from '@/api/types'
+import { commit, locked, snapshot } from '@/api/mock/store'
+import type { AnswerValue, Clarification, SiteSnapshot } from '@/api/types'
 import demo from './fixtures/transcript-2.promises.json'
 import { countsOf, type PromiseLedger, type SpokenPromise, type SpokenReading } from './types'
 
@@ -71,21 +72,38 @@ const httpPromisesApi: PromisesApi = {
 
 // ---- Demo replay: the real detector's output for the demo transcript, statuses from the replayed checklist ----
 
-const requested = new Map<string, Set<string>>() // siteId → promise IDs asked of the homeowner
+/** A request made from the ledger in the demo is a real mock clarification, so the homeowner's page shows it. */
+const REQUEST_PREFIX = 'clr-promise-'
 
 const slotEvidence = (value: AnswerValue | null | undefined) =>
   value?.type === 'image' ? Object.values(value.slots).flat() : []
 
 const normalise = (text: string) => text.toUpperCase().replace(/[\s.\-/]/g, '')
 
-export function demoLedger(snapshot: SiteSnapshot, asked: Set<string> = new Set()): PromiseLedger {
+/** The homeowner request behind each item, as the server's ledger finds it: through its finding's items. */
+function homeownerRequests(snapshot: SiteSnapshot) {
+  const byItem = new Map<string, Clarification>()
+  for (const c of snapshot.clarifications) {
+    if (c.respondent !== 'homeowner' || c.control.type !== 'upload' || !c.findingId) continue
+    const finding = snapshot.findings.find((f) => f.id === c.findingId)
+    for (const id of finding?.itemIds ?? []) byItem.set(id, c)
+  }
+  return byItem
+}
+
+export function demoLedger(snapshot: SiteSnapshot): PromiseLedger {
   const analysed = snapshot.run.status === 'completed' || snapshot.run.status === 'partial'
   const evidenceIds = new Set(snapshot.evidence.map((e) => e.id))
+  const byItem = homeownerRequests(snapshot)
   const promises: SpokenPromise[] = demo.promises.map((p) => {
     const shown = p.itemIds.filter((id) => snapshot.answers[id] && snapshot.answers[id].applicability !== 'hidden')
     const kept = [...new Set(shown.flatMap((id) => slotEvidence(snapshot.answers[id]?.value)))]
     const status = shown.length === 0 ? 'noted' : kept.length > 0 ? 'kept' : analysed ? 'missing' : 'waiting'
     const open = status === 'missing' || status === 'waiting'
+    const request =
+      snapshot.clarifications.find((c) => c.id === REQUEST_PREFIX + p.id) ??
+      shown.map((id) => byItem.get(id)).find(Boolean)
+    const sent = request?.state === 'answered' && Array.isArray(request.answer) ? request.answer : []
     return {
       ...p,
       medium: p.medium as SpokenPromise['medium'],
@@ -96,9 +114,9 @@ export function demoLedger(snapshot: SiteSnapshot, asked: Set<string> = new Set(
       homeownerSafe: open && p.requestQuestion !== null,
       requestQuestion: p.requestQuestion,
       findingId: null,
-      clarificationId: asked.has(p.id) ? 'clr-' + p.id : null,
-      requestState: asked.has(p.id) ? 'open' : null,
-      homeownerEvidence: [],
+      clarificationId: request?.id ?? null,
+      requestState: request ? (request.state === 'open' ? 'open' : request.state === 'answered' ? 'answered' : 'dismissed') : null,
+      homeownerEvidence: sent.map((id) => ({ evidenceId: id, sourceId: evidenceIds.has(id) ? id : '?' })),
     }
   })
   const meterText = demo.meterNumberItemIds
@@ -117,16 +135,28 @@ export function demoLedger(snapshot: SiteSnapshot, asked: Set<string> = new Set(
 
 const mockPromisesApi: PromisesApi = {
   async getLedger(siteId) {
-    return demoLedger(await api.getSnapshot(siteId), requested.get(siteId))
+    return demoLedger(await api.getSnapshot(siteId))
   },
   async requestPhoto(siteId, promiseId) {
-    const ledger = demoLedger(await api.getSnapshot(siteId), requested.get(siteId))
-    const promise = ledger.promises.find((p) => p.id === promiseId)
-    if (!promise) throw new HttpError(404, 'not_found', 'Not found.')
-    if (!promise.homeownerSafe) {
-      throw new HttpError(422, 'unsafe_request', 'Only a professional can take this photo safely.')
-    }
-    requested.set(siteId, new Set([...(requested.get(siteId) ?? []), promiseId]))
+    await locked(() => {
+      const site = snapshot(siteId)
+      const promise = demoLedger(site).promises.find((p) => p.id === promiseId)
+      if (!promise) throw new HttpError(404, 'not_found', 'Not found.')
+      if (promise.status === 'kept') throw new HttpError(409, 'already_kept', 'This photo is already in the visit.')
+      if (!promise.homeownerSafe || !promise.requestQuestion) {
+        throw new HttpError(422, 'unsafe_request', 'Only a professional can take this photo safely.')
+      }
+      if (promise.clarificationId) throw new HttpError(409, 'already_requested', 'The homeowner was already asked.')
+      site.clarifications.push({
+        id: REQUEST_PREFIX + promise.id,
+        findingId: null,
+        question: promise.requestQuestion,
+        control: { type: 'upload', accept: 'photo' },
+        respondent: 'homeowner',
+        state: 'open',
+      })
+      commit(site, { kind: 'clarification.required', payload: { message: 'Asked the homeowner for a promised photo.' } })
+    })
   },
 }
 
