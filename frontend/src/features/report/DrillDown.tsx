@@ -6,7 +6,7 @@ import type { HouseMarker } from '@/features/house'
 import { segmentShort, valueText } from '@/features/why/answerText'
 import { Sheet } from '@/features/why/Sheet'
 import { WhyBody, WhyChips } from '@/features/why/WhyTrail'
-import { ACTOR_LABEL, citeLabel, itemTitle, refImage } from '@/lib/domain'
+import { ACTOR_LABEL, citeLabel, itemPlace, itemTitle, refImage } from '@/lib/domain'
 import { cn } from '@/lib/utils'
 import { ACTOR_TONE, blockShort, describeMarker, entityFindings, segmentItems } from './model'
 import { MARKER_BADGE } from './parts'
@@ -39,6 +39,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
 function ItemRow({ s, itemId, onOpen }: { s: SiteSnapshot; itemId: string; onOpen: (id: string) => void }) {
   const a = s.answers[itemId]
   const value = valueText(s, itemId, a?.value)
+  const place = itemPlace(s, itemId)
   return (
     <li>
       <button
@@ -47,7 +48,10 @@ function ItemRow({ s, itemId, onOpen }: { s: SiteSnapshot; itemId: string; onOpe
         className="group grid w-full grid-cols-[1fr_auto_14px] items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors hover:bg-sand"
       >
         <span className="min-w-0">
-          <span className="line-clamp-2 block text-[13.5px] font-semibold leading-snug text-ink">{itemTitle(s, itemId)}</span>
+          <span className="line-clamp-2 block text-[13.5px] font-semibold leading-snug text-ink">
+            {itemTitle(s, itemId)}
+            {place && <span className="font-normal text-muted"> · {place}</span>}
+          </span>
           <span className={cn('block truncate text-[12.5px]', value ? 'text-muted' : 'text-stone')}>{value ?? a?.nextStep ?? 'No answer yet'}</span>
         </span>
         <StatusChip status={!a ? 'missing' : a.applicability === 'pending' ? 'pending' : a.status} />
