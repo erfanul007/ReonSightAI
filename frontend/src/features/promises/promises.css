@@ -1,25 +1,26 @@
-/* Promise ledger. Daylight Energy tokens (UI_UX v2 §2), scoped so the screen looks the same before and after the
-   redesign lands; once `index.css` carries the same tokens these fallbacks are simply never used. */
+/* Promise ledger. Daylight Energy tokens (UI_UX v2 §2) read from the redesign's `--color-*` theme variables, with
+   the same values as fallbacks so the screen looks identical before the redesign lands. */
 .rs-ledger {
-  --l-bg: var(--bg, #fff8ec);
-  --l-surface: var(--surface, #ffffff);
-  --l-sand: var(--sand, #fbf4e6);
-  --l-line: var(--line, #f0e3cc);
-  --l-ink: var(--ink, #10241c);
-  --l-ink-2: var(--ink-2, #24403a);
-  --l-muted: var(--muted, #5d6b63);
-  --l-sage: var(--sage, #9fb5aa);
-  --l-sun: var(--sun, #ffb020);
-  --l-sun-text: var(--sun-text, #8a5a00);
-  --l-sun-soft: var(--sun-soft, #fff0d0);
-  --l-leaf: var(--leaf, #1f8a5b);
-  --l-mint: var(--mint, #e3f3ea);
-  --l-coral: var(--coral, #e5533d);
-  --l-coral-text: var(--coral-text, #b2361f);
-  --l-coral-soft: var(--coral-soft, #fde4df);
-  --l-sky: var(--sky, #2d6cdf);
-  --l-sky-soft: var(--sky-soft, #dce8ff);
-  --l-stone: var(--stone, #b9ae98);
+  --l-bg: var(--color-bg, #fff8ec);
+  --l-surface: var(--color-surface, #ffffff);
+  --l-sand: var(--color-sand, #fbf4e6);
+  --l-line: var(--color-line, #f0e3cc);
+  --l-ink: var(--color-ink, #10241c);
+  --l-ink-2: var(--color-ink-2, #24403a);
+  --l-muted: var(--color-muted, #5d6b63);
+  --l-sage: var(--color-sage, #9fb5aa);
+  --l-sun: var(--color-sun, #ffb020);
+  --l-sun-text: var(--color-sun-text, #8a5a00);
+  --l-sun-soft: var(--color-sun-soft, #fff0d0);
+  --l-leaf: var(--color-leaf, #1f8a5b);
+  --l-mint: var(--color-mint, #e3f3ea);
+  --l-coral: var(--color-coral, #e5533d);
+  --l-coral-text: var(--color-coral-text, #b2361f);
+  --l-coral-soft: var(--color-coral-soft, #fde4df);
+  --l-sky: var(--color-sky, #2d6cdf);
+  --l-sky-soft: var(--color-sky-soft, #dce8ff);
+  --l-stone: var(--color-stone, #b9ae98);
+  --l-leaf-glow: var(--color-leaf-glow, #5fd39b);
   --l-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --l-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
@@ -137,7 +138,7 @@
 .rs-hero__lead {
   margin-top: 12px;
   max-width: 680px;
-  color: #d7e2dc;
+  color: var(--color-chat-text, #eaf2ee);
   line-height: 1.55;
 }
 .rs-stats {
@@ -178,10 +179,10 @@ button.rs-stat:hover {
   color: var(--l-sage);
 }
 .rs-stat[data-tone='missing'] .rs-stat__value {
-  color: #ff8a73;
+  color: var(--l-coral);
 }
 .rs-stat[data-tone='kept'] .rs-stat__value {
-  color: #7fd7aa;
+  color: var(--l-leaf-glow);
 }
 
 /* ---- timeline of the visit ---- */
@@ -221,7 +222,7 @@ button.rs-stat:hover {
   transform: scale(1.35);
 }
 .rs-pin[data-status='kept'] {
-  background: #7fd7aa;
+  background: var(--l-leaf-glow);
 }
 .rs-pin[data-status='missing'] {
   background: var(--l-coral);
@@ -240,7 +241,7 @@ button.rs-stat:hover {
   margin-left: -6px;
   border-radius: 3px;
   border-width: 2px;
-  background: #cbd8d1;
+  background: var(--l-sage);
   transform: rotate(45deg);
 }
 .rs-pin--reading:hover,
@@ -323,7 +324,7 @@ button.rs-stat:hover {
   transition: box-shadow 0.2s, transform 0.2s;
 }
 .rs-card[data-status='missing'] {
-  border-color: #f6c2b8;
+  border-color: var(--l-coral-soft);
   background: linear-gradient(90deg, var(--l-coral-soft), var(--l-surface) 46%);
 }
 .rs-card[data-current='true'] {
@@ -655,15 +656,15 @@ button.rs-stat:hover {
   height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid #f0e3cc;
-  background: #fff8ec;
-  color: #10241c;
+  border: 1px solid var(--color-line, #f0e3cc);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-ink, #10241c);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 .rs-entry:hover {
-  background: #fff0d0;
+  background: var(--color-sun-soft, #fff0d0);
 }
 .rs-entry b {
   display: inline-flex;
@@ -673,7 +674,7 @@ button.rs-stat:hover {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #e5533d;
+  background: var(--color-coral, #e5533d);
   color: #fff;
   font-size: 11px;
 }

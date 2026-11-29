@@ -124,7 +124,7 @@ function Ledger({
                 ['kept', 'In the visit', counts.kept],
                 ['noted', 'No checklist slot', counts.noted],
               ] as const
-            ).map(([key, label, n]) => (
+            ).filter(([key, , n]) => key === 'all' || n > 0 || key === filter).map(([key, label, n]) => (
               <button key={key} className="rs-filter" aria-pressed={filter === key} onClick={() => setFilter(key)}>
                 {label}
                 <b>{n}</b>
@@ -238,11 +238,11 @@ function Hero({
           <span>{formatTime(end)}</span>
         </div>
         <div className="rs-timeline__legend" aria-hidden>
-          <span><i style={{ background: '#7fd7aa' }} /> In the visit</span>
+          <span><i style={{ background: 'var(--l-leaf-glow)' }} /> In the visit</span>
           <span><i style={{ background: 'var(--l-coral)' }} /> Not in the visit</span>
           {!analysed && <span><i style={{ background: 'var(--l-sun)' }} /> Waiting for analysis</span>}
           <span><i style={{ background: 'var(--l-sage)' }} /> No checklist slot</span>
-          <span><i style={{ background: '#cbd8d1', borderRadius: 2 }} /> Number read aloud</span>
+          <span><i style={{ background: 'var(--l-sage)', borderRadius: 2 }} /> Number read aloud</span>
         </div>
       </div>
     </section>
