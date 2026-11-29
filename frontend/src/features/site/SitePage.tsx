@@ -214,9 +214,9 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
             )}
           </AnimatePresence>
 
-          {(phase === 'report' || phase === 'needs_you') && (
+          {phase === 'needs_you' && (
             <AskBubble
-              label={phase === 'report' ? `Ask about this report, or "text the homeowner"` : `Ask about ${shortName(snapshot.site.name)}`}
+              label={`Ask about ${shortName(snapshot.site.name)}`}
               onOpen={() => setChatOpen(true)}
             />
           )}
