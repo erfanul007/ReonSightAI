@@ -1,4 +1,4 @@
-export const HTTP_MODE = import.meta.env.VITE_API_MODE === 'http'
+export const HTTP_MODE = import.meta.env.VITE_API_MODE !== 'mock' // the real backend unless the journey test asks for the mock
 
 const BASE = '/api/v1'
 

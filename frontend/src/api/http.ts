@@ -6,7 +6,7 @@ import {
 } from './http/mappers'
 import { invitedSite } from './http/invitation'
 import type * as Wire from './http/schema'
-import { subscribeToEvents } from './http/sse'
+import { fetchEvents, subscribeToEvents } from './http/sse'
 
 const activeChecklists = new Map<string, { id: string; revision: number }>()
 const evidenceIds = new Map<string, Map<string, string>>()
@@ -35,6 +35,12 @@ export function withProgress(s: SiteSnapshot): SiteSnapshot {
   if (s.run.status !== 'running' || p?.runId !== s.run.id) return s
   const total = s.evidence.filter((e) => !e.derivedFrom).length
   return { ...s, run: { ...s.run, stage: p.stage, processedSources: Math.min(p.processed.size, total), totalSources: total } }
+}
+
+async function listEvents(siteId: string) {
+  const events = await fetchEvents(siteId, cachedEvidenceId)
+  events.forEach(trackProgress)
+  return events
 }
 
 function listEvidence(siteId: string) {
@@ -88,6 +94,9 @@ async function readSnapshot(siteId: string, retry = true): Promise<SiteSnapshot>
   })
   // A lost file costs that one source its text, never the whole site.
   await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item).catch(() => undefined)))
+  // Live progress normally arrives on the event stream. Behind a proxy that buffers it, a running analysis would
+  // stay on "planning" with no sources counted, so a running snapshot first replays the stored events.
+  if (snapshot.run.status === 'running') await listEvents(siteId).catch(() => undefined)
   return withProgress(snapshot)
 }
 
@@ -378,6 +387,8 @@ export const httpApi: Api = {
   async getHouse(siteId) {
     return mapHouse(await getJson<Wire.HouseEntity[]>(sitePath(siteId) + '/house'))
   },
+
+  listEvents,
 
   subscribe: (siteId, after, onEvent) =>
     subscribeToEvents(cachedEvidenceId)(siteId, after, (e) => {

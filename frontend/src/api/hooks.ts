@@ -16,7 +16,17 @@ export const keys = {
 export const useSites = () => useQuery({ queryKey: keys.sites, queryFn: api.listSites })
 
 export const useSnapshot = (siteId: string) =>
-  useQuery({ queryKey: keys.snapshot(siteId), queryFn: () => api.getSnapshot(siteId) })
+  useQuery({
+    queryKey: keys.snapshot(siteId),
+    queryFn: () => api.getSnapshot(siteId),
+    // Events normally refetch this; a proxy that buffers the event stream (seen with a Cloudflare quick tunnel)
+    // would leave a running analysis frozen on screen, so a running one is also polled.
+    refetchInterval: (q) => (q.state.data?.run.status === 'running' ? 4000 : false),
+  })
+
+/** The site's event history, newest last. Polled only while `live` (the activity log is open). */
+export const useActivity = (siteId: string, live: boolean) =>
+  useQuery({ queryKey: ['activity', siteId], queryFn: () => api.listEvents(siteId), enabled: live, refetchInterval: live ? 4000 : false })
 
 /** Events are notifications; the snapshot is the truth, so every event refetches it. */
 export function useRunEvents(siteId: string, onEvent?: (e: RunEvent) => void) {

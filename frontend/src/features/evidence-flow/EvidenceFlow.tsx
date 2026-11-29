@@ -1,10 +1,13 @@
 // E2 evidence flow: sources → facts → components → answers → checks, ribbons sized by real link counts.
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Check, Circle, CircleAlert, LoaderCircle } from 'lucide-react'
 import type { Run, RunStage, SiteSnapshot } from '@/api/types'
 import { Tile } from '@/components/ui'
 import { flowParticles, Tick, useReduced } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { useActivity } from '@/api/hooks'
+import { activityLines, ago, STEPS } from './activity'
 import { flowCounts, type FlowNode } from './flowCounts'
 
 export type EvidenceFlowProps = { snapshot: SiteSnapshot; className?: string }
@@ -45,29 +48,33 @@ function layout(snapshot: SiteSnapshot) {
     { id: 'checks', value: c.flagged, label: 'flagged', sub: c.blockers ? `${c.blockers} block readiness` : undefined },
   ]
   const max = Math.max(1, ...raw.map((n) => n.value))
-  const nodes: Node[] = []
-  for (let col = 0; col < 5; col++) {
+  // A box is its text plus a part that grows with its count. In a crowded column (four kinds of source, one of
+  // them a 300-line transcript) the growing part shrinks so the column fits; only when the text alone does not
+  // fit does the drawing get taller.
+  const GAP = 14
+  const PAD = 8
+  const columns = [0, 1, 2, 3, 4].map((col) => {
     const inCol = raw.filter((n) => COLUMN[n.id] === col)
-    const hs = inCol.map((n) => 64 + (n.sub ? 16 : 0) + Math.round((150 * n.value) / max))
-    const gap = 14
-    let y = (VIEW_H - hs.reduce((a, b) => a + b, 0) - gap * (inCol.length - 1)) / 2
+    const base = inCol.map((n) => 64 + (n.sub ? 16 : 0))
+    const grow = inCol.map((n) => (150 * n.value) / max)
+    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+    const room = VIEW_H - 2 * PAD - GAP * (inCol.length - 1) - sum(base)
+    const k = Math.min(1, Math.max(0, room) / (sum(grow) || 1))
+    const hs = base.map((b, i) => b + Math.round(grow[i] * k))
+    return { inCol, hs, total: sum(hs) + GAP * (inCol.length - 1) }
+  })
+  const height = Math.max(VIEW_H, ...columns.map((c) => c.total + 2 * PAD))
+  const nodes: Node[] = []
+  for (const { inCol, hs, total } of columns) {
+    let y = (height - total) / 2
     inCol.forEach((n, i) => {
       nodes.push({ ...n, y, h: hs[i] })
-      y += hs[i] + gap
+      y += hs[i] + GAP
     })
   }
-  return { counts: c, nodes }
+  return { counts: c, nodes, height }
 }
 
-const STEPS: { stage: RunStage; label: string }[] = [
-  { stage: 'planning', label: 'Planning what to check' },
-  { stage: 'extracting', label: 'Reading the photos' },
-  { stage: 'extracting', label: 'Listening to the visit' },
-  { stage: 'linking', label: 'Linking what belongs together' },
-  { stage: 'analysing', label: 'Filling the checklist' },
-  { stage: 'verifying', label: 'Skeptic double-checks' },
-  { stage: 'publishing', label: 'Publishing the answers' },
-]
 const ORDER: RunStage[] = ['planning', 'extracting', 'linking', 'analysing', 'verifying', 'publishing']
 
 type StepState = 'done' | 'current' | 'stopped' | 'upcoming'
@@ -91,7 +98,7 @@ const STEP_TILE = {
 
 export function EvidenceFlow({ snapshot, className }: EvidenceFlowProps) {
   const reduced = useReduced()
-  const { counts, nodes } = layout(snapshot)
+  const { counts, nodes, height } = layout(snapshot)
   const { run } = snapshot
   const running = run.status === 'running'
   const byId = new Map(nodes.map((n) => [n.id, n]))
@@ -139,7 +146,7 @@ export function EvidenceFlow({ snapshot, className }: EvidenceFlowProps) {
         )}
       </header>
 
-      <svg viewBox={`0 0 860 ${VIEW_H}`} className="w-full" role="img" aria-label={label} data-testid="evidence-flow">
+      <svg viewBox={`0 0 860 ${height}`} className="w-full" role="img" aria-label={label} data-testid="evidence-flow">
         {guides.map((g) => (
           <path key={g.key} d={g.d} fill="none" stroke="var(--color-stone)" strokeWidth={1.5} strokeDasharray="2 6" strokeLinecap="round" />
         ))}
@@ -197,13 +204,15 @@ export function EvidenceFlow({ snapshot, className }: EvidenceFlowProps) {
       <Tile>
         <h3 className="mb-2.5 text-xs font-semibold text-muted">What the team is doing</h3>
         <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7" aria-label="What the team is doing">
-          {STEPS.map(({ stage, label }) => {
+          {STEPS.map(({ stage, who, label, detail }) => {
             const state = stepState(run, stage)
             const Icon = STEP_ICON[state]
             const counting = state === 'current' && stage === 'extracting' && run.totalSources > 0
             return (
-              <li key={label} data-state={state} className={cn('flex min-h-[76px] flex-col gap-1 rounded-2xl px-3 py-2.5 text-[11.5px]', STEP_TILE[state])}>
+              <li key={label} data-state={state} title={detail} className={cn('flex min-h-[76px] flex-col gap-1 rounded-2xl px-3 py-2.5 text-[11.5px]', STEP_TILE[state])}>
+                <span className="font-mono text-[10px] font-semibold tracking-[.08em] uppercase opacity-80">{who}</span>
                 <b className={cn('font-display text-[13px] leading-tight font-bold tracking-normal', state !== 'upcoming' && 'text-ink')}>{label}</b>
+                <span className="leading-snug">{detail}</span>
                 {counting && (
                   <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-black/15">
                     <i className="block h-full bg-ink" style={{ width: `${(100 * run.processedSources) / run.totalSources}%` }} />
@@ -217,7 +226,34 @@ export function EvidenceFlow({ snapshot, className }: EvidenceFlowProps) {
             )
           })}
         </ol>
+        <ActivityLog siteId={snapshot.site.id} />
       </Tile>
     </div>
+  )
+}
+
+/** The audit trail behind the step tiles: every stored event with when it happened. Closed until asked for. */
+function ActivityLog({ siteId }: { siteId: string }) {
+  const [open, setOpen] = useState(false)
+  const activity = useActivity(siteId, open)
+  const now = activity.dataUpdatedAt || 0 // re-read on every poll, so "3 min ago" stays true while open
+  const lines = activityLines(activity.data ?? [])
+  return (
+    <details className="mt-3 text-[12.5px]" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer font-semibold text-muted hover:text-ink">Activity log</summary>
+      {activity.isPending ? <p className="mt-2 text-muted">Loading…</p>
+        : activity.isError ? <p role="alert" className="mt-2 text-coral-text">The log could not be loaded.</p>
+        : !lines.length ? <p className="mt-2 text-muted">Nothing has happened on this site yet.</p>
+        : (
+          <ol aria-label="Activity log" className="mt-2 grid max-h-56 gap-1 overflow-y-auto pr-1">
+            {lines.map((l) => (
+              <li key={l.key} className="flex items-baseline gap-2 rounded-lg bg-sand px-2.5 py-1.5">
+                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{l.text}{l.count > 1 && <span className="text-muted"> × {l.count}</span>}</span>
+                <time dateTime={l.at} title={new Date(l.at).toLocaleTimeString()} className="tabular shrink-0 text-muted">{ago(l.at, now)}</time>
+              </li>
+            ))}
+          </ol>
+        )}
+    </details>
   )
 }

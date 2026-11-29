@@ -7,5 +7,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { proxy: { '/api': process.env.API_PROXY ?? 'http://localhost:8000' } },
-  test: { environment: 'jsdom', exclude: ['e2e/**', 'node_modules/**'] },
+  // unit tests keep running on the in-browser mock, as before; nothing a person runs does
+  test: { environment: 'jsdom', exclude: ['e2e/**', 'node_modules/**'], env: { VITE_API_MODE: 'mock' } },
 })

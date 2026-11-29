@@ -241,7 +241,7 @@ export function crewFor(s: SiteSnapshot, layout: SitePhase, uploading: number): 
     const heard = c.sources.statements + c.sources.notes
     const first = (['photos', 'videos', 'statements', 'notes'] as const).find((g) => c.sources[g])
     const by: Record<RunStage, Spot[]> = {
-      planning: first ? [{ name: 'Scout', sel: NODE(first), at: 'top', say: `Sizing up ${plural(run.totalSources, 'source')}` }] : [],
+      planning: first ? [{ name: 'Scout', sel: NODE(first), at: 'top', say: run.totalSources ? `Sizing up ${plural(run.totalSources, 'source')}` : 'Sizing up the visit' }] : [],
       extracting: [
         ...(seen ? [{ name: 'Lens', sel: NODE(c.sources.photos ? 'photos' : 'videos'), at: 'top', say: `Looking: ${run.processedSources} of ${run.totalSources} read` } satisfies Spot] : []),
         ...(heard ? [{ name: 'Echo', sel: NODE(c.sources.statements ? 'statements' : 'notes'), at: 'top', say: 'Listening to what was said' } satisfies Spot] : []),

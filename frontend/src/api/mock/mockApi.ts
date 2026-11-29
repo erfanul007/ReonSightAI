@@ -628,5 +628,10 @@ export const mockApi: Api = {
     return snapshot(siteId).entities.map(({ type, zone, existing }) => ({ type, zone, existing }))
   },
 
+  // shortcut: the mock keeps no event history, so its activity log is empty; record events in the store if the mock demo needs it.
+  async listEvents() {
+    return []
+  },
+
   subscribe,
 }

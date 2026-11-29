@@ -454,3 +454,17 @@ for that site, as before.
 A browser left in the homeowner role used to see "API offline" on the installer's home page, because the site list
 is refused with 403 (seen after the site it was invited to was deleted), or with 401 when the session cookie is
 no longer valid. The installer shell now switches back to the installer once on either and reloads the data. There is still no login (D27), so this grants nothing new.
+
+### D57 — A running analysis is visible without the event stream; one data source for people
+
+2026-11-29. Seen in the demo behind a Cloudflare quick tunnel: the event stream was buffered, so a run that was
+working stayed on "planning" with "0 sources" on screen. Stage and counts were derived only from streamed events.
+- While a run is running the snapshot is re-read every 4 seconds and the stored events are replayed first, so stage
+  and counts move without the stream. With the stream working this is redundant, never wrong.
+- The step tiles and a new, collapsed activity log share one list of steps: who does it (the bot's name), a plain
+  label and one line on what it means. The log shows every stored event with a relative time and folds bursts.
+- The flow diagram shrinks a crowded column to fit, so a long transcript no longer pushes boxes out of the drawing.
+- The frontend talks to the real backend unless `VITE_API_MODE=mock` is set, which only the unit tests and the
+  Playwright journey do. Supersedes the two data modes of the frontend README: nobody lands on mock data by
+  accident. The mock code stays for those tests.
+Open: the mock keeps no event history, so its activity log is empty; the chat's "Halfway" line is not replayed.

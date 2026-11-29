@@ -71,3 +71,13 @@ export function subscribeToEvents(evidenceId: (siteId: string, id: string) => st
     }
   }
 }
+
+/** The stored event history in one request (`follow=false` ends the stream after the replay). */
+export async function fetchEvents(siteId: string, evidenceId: (siteId: string, id: string) => string): Promise<RunEvent[]> {
+  const response = await fetch(apiUrl(sitePath(siteId) + '/events?follow=false'), { credentials: 'include' })
+  if (!response.ok) throw new Error(`${response.status} events`)
+  const rows = (await response.text()).split('\n').filter((l) => l.startsWith('data: ')).flatMap((l) => {
+    try { return [JSON.parse(l.slice(6)) as Wire.RunEvent] } catch { return [] }
+  })
+  return rows.filter((r) => r && typeof r.payload === 'object' && r.payload).map((r) => mapRunEvent(r, (id) => evidenceId(siteId, id)))
+}

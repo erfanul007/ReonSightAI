@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {
-    command: `pnpm dev --port ${PORT} --strictPort --bypass-lock`,
+    command: `VITE_API_MODE=mock pnpm dev --port ${PORT} --strictPort --bypass-lock`, // the journey test runs on the mock
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,

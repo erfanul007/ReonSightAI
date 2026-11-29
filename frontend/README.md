@@ -3,14 +3,13 @@
 React + TypeScript + Vite. A guided five-step flow per site: Collect → Analyse → Review → Checklist → Handover,
 plus the invite-scoped homeowner page (`/invite/:token`).
 
-## Two data modes
+## One data source
 
-`VITE_API_MODE` picks the data source:
+The app always talks to the FastAPI backend at `/api/v1`: in every build, on the dev server and behind a tunnel.
+There is no demo mode to switch on by accident.
 
-| Mode | Set in | Data |
-| --- | --- | --- |
-| `http` | `.env.production` (every `pnpm build`) | The FastAPI backend at `/api/v1`, same origin |
-| `mock` | `.env.example` (copy to `.env.local` for UI work) | A labelled demo replay in the browser, no backend |
+The automated journey test (`pnpm e2e`) is the one exception. It starts its own dev server with
+`VITE_API_MODE=mock`, which swaps in an in-browser stand-in so the test needs no backend or model.
 
 There is no login: the backend serves one seeded installer (`make seed`), shown in the header.
 
@@ -28,7 +27,7 @@ For hot reload, keep `make dev` running and start Vite in live mode. Vite proxie
 CORS setup is needed:
 
 ```bash
-cd frontend && VITE_API_MODE=http pnpm dev   # http://localhost:5173
+cd frontend && pnpm dev   # http://localhost:5173, proxies /api to the backend
 ```
 
 ## Checks

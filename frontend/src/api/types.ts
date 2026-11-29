@@ -396,4 +396,6 @@ export interface Api {
   getHouse(siteId: string): Promise<HouseEntity[]>
   /** SSE in production; returns unsubscribe. */
   subscribe(siteId: string, afterCursor: number, onEvent: (e: RunEvent) => void): () => void
+  /** Everything that has happened on the site so far (the activity log). */
+  listEvents(siteId: string): Promise<RunEvent[]>
 }
