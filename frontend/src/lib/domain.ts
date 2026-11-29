@@ -15,7 +15,8 @@ import { formatTime } from './utils'
 
 /** "Example property · Lindenweg 7" → "Lindenweg 7". The street is what installers say. */
 export function shortName(name: string): string {
-  const parts = name.split('·').map((part) => part.trim()).filter(Boolean)
+  // Both "Example property · Lindenweg 7" and the seed's "Demo house — Sonnenweg 12" put the street last.
+  const parts = name.split(/\s[·—–]\s|·/).map((part) => part.trim()).filter(Boolean)
   return parts[parts.length - 1] ?? name
 }
 
@@ -59,9 +60,17 @@ export function phaseOf(s: SiteSnapshot): Phase {
   if (s.evidence.length === 0) return 'start'
   if (s.run.status === 'running') return 'working'
   if (s.run.status === 'idle') return 'start'
+  // A run that stopped before it found anything has no result to show: go back to the files, with a retry.
+  if (s.run.status === 'failed' && !hasResult(s)) return 'start'
   if (openBlockers(s).length > 0 || openProfessionalQuestions(s).length > 0) return 'needs_you'
   return 'report'
 }
+
+/** True once some analysis has landed: an answer, a finding or a component. */
+export const hasResult = (s: SiteSnapshot) => s.readiness.answered > 0 || s.findings.length > 0 || s.entities.length > 0
+
+/** "Potsdam · PV, battery" without stray separators when a part is empty. */
+export const joinParts = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ')
 
 /** Failed or stale overlays the current phase (X1); the canvas keeps the last result. */
 export const isDegraded = (s: SiteSnapshot) => s.run.status === 'failed' || s.run.status === 'stale'

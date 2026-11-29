@@ -5,7 +5,7 @@ import { Sun } from 'lucide-react'
 import type { SiteSnapshot } from '@/api/types'
 import { Pill } from '@/components/ui'
 import { buildHouseModel, HouseWithCallouts, type HouseMarker } from '@/features/house'
-import { shortName, town } from '@/lib/domain'
+import { joinParts, shortName, town } from '@/lib/domain'
 import { cn } from '@/lib/utils'
 import { DrillDown, type Drill } from './DrillDown'
 import { attentionRows, decisionsOf, describeMarker, verdictOf } from './model'
@@ -99,7 +99,7 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
             <h1 className="font-display text-[44px] font-extrabold leading-none tracking-[-0.035em] text-ink">{shortName(snapshot.site.name)}</h1>
           )}
           <p className="mt-2.5 text-[14px] text-muted">
-            {town(snapshot.site.address)} · site visit report · <time dateTime={snapshot.run.finishedAt ?? snapshot.site.lastUpdated}>{reportDate(snapshot)}</time>
+            {joinParts(snapshot.site.address && town(snapshot.site.address), 'site visit report')} · <time dateTime={snapshot.run.finishedAt ?? snapshot.site.lastUpdated}>{reportDate(snapshot)}</time>
           </p>
         </div>
         <Pill tone={approved ? 'leaf' : 'coral'}>{approved ? 'Approved on this device' : 'Draft · not approved'}</Pill>
@@ -118,6 +118,11 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
                   reveal
                   className="absolute inset-0 h-full w-full"
                 />
+                {snapshot.entities.length === 0 && (
+                  <p className="absolute inset-x-0 bottom-16 mx-auto w-fit max-w-[90%] rounded-full border border-line bg-surface/90 px-4 py-2 text-center text-[13px] text-muted">
+                    No components were recognised in this visit yet. Photos of the roof, meter and heating fill the house in.
+                  </p>
+                )}
               </div>
               <ComponentIndex snapshot={snapshot} markers={markers} selectedId={selectedEntity} onSelect={(id) => open({ kind: 'entity', id })} />
             </section>
@@ -146,7 +151,7 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
             />
           </Rise>
           <Rise i={3}>
-            <AttentionList rows={attention} onOpen={(id) => open({ kind: 'finding', id })} />
+            <AttentionList rows={attention} hadFindings={snapshot.findings.length > 0} onOpen={(id) => open({ kind: 'finding', id })} />
           </Rise>
         </div>
       </div>

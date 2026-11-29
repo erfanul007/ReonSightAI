@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, RotateCcw } from 'lucide-react'
 import type { SiteSnapshot } from '@/api/types'
-import { Logo, Pill, Tag } from '@/components/ui'
-import { scopeLabel, shortName, town, visitDay } from '@/lib/domain'
+import { Button, Logo, Pill, Tag } from '@/components/ui'
+import { joinParts, scopeLabel, shortName, town, visitDay } from '@/lib/domain'
 import { pillState } from '@/features/assistant/templates'
 
-export function SiteHeader({ snapshot, right }: { snapshot: SiteSnapshot; right?: ReactNode }) {
+/** `onRun`: shown as "Run again" while the result is stale or the last run stopped, so the fix is one click from the status. */
+export function SiteHeader({ snapshot, right, onRun, running }: { snapshot: SiteSnapshot; right?: ReactNode; onRun?: () => void; running?: boolean }) {
   const pill = pillState(snapshot)
   const s = snapshot.site
   return (
@@ -28,13 +29,18 @@ export function SiteHeader({ snapshot, right }: { snapshot: SiteSnapshot; right?
             {s.isDemo && <Tag tone="ink" className="px-2 py-0 text-[10px] tracking-[0.06em]">DEMO</Tag>}
           </h1>
           <p className="mt-1 truncate text-[12.5px] text-muted">
-            {town(s.address)} · {scopeLabel(s.scope)} · visit of {visitDay(s.lastUpdated)}
+            {joinParts(s.address && town(s.address), scopeLabel(s.scope), `visit of ${visitDay(s.lastUpdated)}`)}
           </p>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {right}
         <Pill tone={pill.tone} live={pill.live}>{pill.text}</Pill>
+        {onRun && (snapshot.run.status === 'stale' || snapshot.run.status === 'failed') && snapshot.evidence.length > 0 && (
+          <Button variant="sun" size="sm" onClick={onRun} disabled={running}>
+            <RotateCcw className="size-3.5" aria-hidden /> {running ? 'Starting…' : 'Run again'}
+          </Button>
+        )}
       </div>
     </header>
   )

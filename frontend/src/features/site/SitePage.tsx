@@ -109,7 +109,12 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
 
   return (
     <div className="daylight flex h-dvh min-h-[640px] flex-col overflow-hidden">
-      <SiteHeader snapshot={snapshot} right={<PromiseEntryLink siteId={siteId} />} />
+      <SiteHeader
+        snapshot={snapshot}
+        right={<PromiseEntryLink siteId={siteId} />}
+        onRun={phase === 'start' ? undefined : () => start.mutate()}
+        running={start.isPending}
+      />
       <LayoutGroup>
         <main className="relative flex min-h-0 flex-1 gap-4 px-6 pb-6">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -152,6 +157,7 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
                     thinking={!assistant.thinking}
                     extra={assistant.extra}
                     onAsk={assistant.askQuestion}
+                    onFiles={(files) => upload.mutate(files)}
                   />
                 </motion.div>
                 <motion.section
@@ -231,6 +237,7 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
           messages={messages}
           extra={assistant.extra}
           onAsk={assistant.askQuestion}
+          onFiles={(files) => upload.mutate(files)}
           handlers={{
             ...handlers,
             onNeed: () => {

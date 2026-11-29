@@ -9,6 +9,7 @@ import {
   openHomeownerRequests,
   shortName,
   clock,
+  hasResult,
 } from '@/lib/domain'
 
 /** Text with inline citation chips. */
@@ -110,12 +111,14 @@ export function buildThread(s: SiteSnapshot, seen: RunEvent[] = []): Message[] {
     }
   }
 
-  if (s.run.status === 'running' && stage) {
-    say({
-      id: 'working',
-      eyebrow: `${AGENT_FOR_STAGE[stage]} · ${progressText(s)}`,
-      text: [`${capital(STAGE_DOING[stage])}.`],
-    })
+  if (s.run.status === 'running') {
+    // Before the first stage event arrives there is nothing to add; the old result's "done" must not show.
+    if (stage)
+      say({
+        id: 'working',
+        eyebrow: `${AGENT_FOR_STAGE[stage]} · ${progressText(s)}`,
+        text: [`${capital(STAGE_DOING[stage])}.`],
+      })
     return out
   }
 
@@ -129,9 +132,8 @@ export function buildThread(s: SiteSnapshot, seen: RunEvent[] = []): Message[] {
         s.run.status === 'stale'
           ? ['New evidence came in after the last run. You are seeing the result', when ? ` from ${when}` : '', '. Run it again to include it.']
           : [
-              `${s.run.error ? `${trimDot(s.run.error)}. ` : ''}Your evidence is saved and nothing was lost. You are seeing the last result`,
-              when ? ` from ${when}` : '',
-              '.',
+              `${humanError(s.run.error)}Your evidence is saved and nothing was lost. `,
+              ...(hasResult(s) ? ['You are seeing the last result', when ? ` from ${when}` : '', '.'] : ['Try again when you are ready.']),
             ],
       card: { kind: 'retry' },
     })
@@ -139,7 +141,10 @@ export function buildThread(s: SiteSnapshot, seen: RunEvent[] = []): Message[] {
 
   const { answered, applicable } = s.readiness
   const needs = needsYou(s)
-  const doneLine = `Done. ${answered} of ${applicable} items are answered, each with its source.`
+  const doneLine =
+    answered === 0
+      ? "Done, but I couldn't answer any checklist item from this evidence. Clear photos of the roof, meter and heating, or the transcript, help most."
+      : `Done. ${answered} of ${applicable} items are answered, each with its source.`
   if (needs.length > 0) {
     say({
       id: 'done',
@@ -208,12 +213,18 @@ export function pillState(s: SiteSnapshot): { tone: 'leaf' | 'sun' | 'coral' | '
     const reading = !st || st === 'planning' || st === 'extracting' || st === 'linking'
     return { tone: 'sun', text: reading ? `Looking at the evidence · ${progressText(s)}` : capital(STAGE_DOING[st]), live: true }
   }
-  if (s.run.status === 'failed') return { tone: 'coral', text: 'Analysis stopped · last result shown', live: false }
-  if (s.run.status === 'stale') return { tone: 'sun', text: 'New evidence · run again', live: false }
+  if (s.run.status === 'failed') return { tone: 'coral', text: hasResult(s) ? 'Analysis stopped · last result shown' : 'Analysis stopped', live: false }
+  if (s.run.status === 'stale') return { tone: 'sun', text: 'New evidence since the last run', live: false }
   if (s.run.status === 'idle') return { tone: 'stone', text: 'Ready to start', live: false }
   const needs = needsYou(s).length
   if (needs > 0) return { tone: 'coral', text: needs === 1 ? '1 thing needs you' : `${needs} things need you`, live: false }
   if (s.readiness.blockers.length > 0)
     return { tone: 'coral', text: s.readiness.blockers.length === 1 ? '1 blocker' : `${s.readiness.blockers.length} blockers`, live: false }
   return s.readiness.ready ? { tone: 'leaf', text: 'Ready to plan', live: false } : { tone: 'sun', text: 'Report ready', live: false }
+}
+
+/** A raw exception ("ValueError: …") means nothing to an installer; only a sentence written for people is shown. */
+function humanError(error: string | null | undefined): string {
+  if (!error || /^[\w.]*(Error|Exception)\b|Traceback|\.ya?ml|\.py\b/.test(error)) return 'The analysis stopped partway. '
+  return `${trimDot(error)}. `
 }
