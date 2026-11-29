@@ -15,6 +15,8 @@ export type HouseMarker = {
   tone: MarkerTone
   proposed: boolean // dashed, never drawn installed
   entity?: Entity
+  /** Short state for chips and screen readers: "blocks planning", "conflict", "proposed", "existing". */
+  status?: string
 }
 
 export type RoofFace = {
@@ -25,14 +27,20 @@ export type RoofFace = {
   /** Material hint drives the fill pattern: tiles, corrugated, panels. */
   covering: 'tiles' | 'corrugated' | 'unknown'
   tone: MarkerTone
+  /** True only when an assertion names solar panels / PV on this surface; never invented. */
+  panels?: boolean
 }
 
 export type HouseModel = {
   roofs: RoofFace[] // main roof first; a second roof is drawn as a lower annex
   storeys: number // stated storeys, at least 1
+  storeysStated?: boolean // false: `storeys` is the default, drawn as a neutral height
   basement: boolean // only when a basement-zoned entity or statement exists
   markers: HouseMarker[] // at most 3 drawn per zone; the rest are counted in `overflow`
   overflow: Partial<Record<PlacedZone, number>>
-  unplaced: HouseMarker[] // listed in the tray beside the drawing, never guessed onto it
+  /** The markers counted in `overflow` (not drawn, still listed by ComponentList). */
+  overflowed?: HouseMarker[]
+  /** Listed in the tray beside the drawing, never guessed onto it. Their `zone` is a placeholder; read `entity.zone`. */
+  unplaced: HouseMarker[]
   empty: boolean // no entities yet: draw the dashed "waiting for evidence" outline
 }
