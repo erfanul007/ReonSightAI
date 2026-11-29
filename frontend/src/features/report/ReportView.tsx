@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import { Sun } from 'lucide-react'
@@ -88,6 +88,7 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
   const top = stack[stack.length - 1]
   const selectedEntity = stack.find((d) => d.kind === 'entity')?.id ?? null
   const describe = useCallback((m: HouseMarker) => describeMarker(snapshot, m), [snapshot])
+  const ripple = useHomeownerRipple(snapshot)
 
   return (
     <div className={embedded ? 'mx-auto w-full max-w-[1360px] pb-28' : 'mx-auto w-full max-w-[1360px] px-4 pb-28 pt-8 sm:px-6 lg:px-10'}>
@@ -115,6 +116,7 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
                   selectedId={selectedEntity}
                   onSelect={(id) => open({ kind: 'entity', id })}
                   describe={describe}
+                  highlightIds={ripple}
                   reveal
                   className="absolute inset-0 h-full w-full"
                 />
@@ -181,4 +183,34 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
       />
     </div>
   )
+}
+
+/**
+ * The storyboard's ripple: when a homeowner answer lands while the report is open, the components it concerns ring
+ * on the house for a few seconds. Components come from the request's finding, else from its zone.
+ */
+function useHomeownerRipple(s: SiteSnapshot): string[] {
+  const touched = useMemo(() => {
+    const ids = new Set<string>()
+    for (const c of s.clarifications) {
+      if (c.respondent !== 'homeowner' || c.state !== 'answered') continue
+      const finding = c.findingId ? s.findings.find((f) => f.id === c.findingId) : undefined
+      const linked = finding?.entityIds.length ? finding.entityIds : s.entities.filter((e) => c.zone && e.zone === c.zone).map((e) => e.id)
+      for (const id of linked) ids.add(id)
+    }
+    return [...ids].sort().join('|')
+  }, [s.clarifications, s.findings, s.entities])
+  const [seen, setSeen] = useState(touched)
+  const [ripple, setRipple] = useState<string[]>([])
+  if (touched !== seen) {
+    const before = new Set(seen.split('|'))
+    setSeen(touched)
+    setRipple(touched.split('|').filter((id) => id && !before.has(id)))
+  }
+  useEffect(() => {
+    if (!ripple.length) return
+    const t = window.setTimeout(() => setRipple([]), 6000)
+    return () => window.clearTimeout(t)
+  }, [ripple])
+  return ripple
 }
