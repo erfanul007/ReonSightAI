@@ -56,22 +56,22 @@ function NodeBox({ n }: { n: Node }) {
       />
       <text
         x={n.x + 14}
-        y={n.y + 34}
+        y={n.y + 40}
         fontFamily="'Bricolage Grotesque Variable', 'Bricolage Grotesque', sans-serif"
         fontWeight={800}
-        fontSize={28}
-        letterSpacing={-0.8}
+        fontSize={34}
+        letterSpacing={-1}
         fill={n.dark ? C.sun : muted ? C.stone : C.ink}
         style={{ fontVariantNumeric: 'tabular-nums' }}
       >
         {v}
         {n.sub && (
-          <tspan fontSize={14} fontWeight={700} fill={n.dark ? C.sage : C.muted} dx={3}>
+          <tspan fontSize={16} fontWeight={700} fill={n.dark ? C.sage : C.muted} dx={3}>
             {n.sub}
           </tspan>
         )}
       </text>
-      <text x={n.x + 14} y={n.y + 54} fontFamily="'Inter Variable', Inter, sans-serif" fontWeight={600} fontSize={12.5} fill={n.dark ? C.sage : C.muted}>
+      <text x={n.x + 14} y={n.y + 64} fontFamily="'Inter Variable', Inter, sans-serif" fontWeight={600} fontSize={16} fill={n.dark ? C.sage : C.muted}>
         {n.label}
       </text>
     </g>
@@ -105,7 +105,7 @@ export function EvidenceFlow({ snapshot, className, compact }: { snapshot: SiteS
     { id: 'unplaced', x: 436, y: 236, w: 140, h: 84, label: 'not placed', value: k.unplaced, color: C.stone },
     { id: 'answered', x: 654, y: 20, w: 140, h: 170, label: 'answered', value: k.answered, color: C.leaf },
     { id: 'open', x: 654, y: 214, w: 140, h: 166, label: 'still open', value: k.open, color: C.coral },
-    { id: 'checked', x: 862, y: 40, w: 130, h: 150, label: 'double-checked', value: k.checked, color: C.ink, dashed: k.checked === 0 },
+    { id: 'checked', x: 846, y: 40, w: 148, h: 150, label: 'double-checked', value: k.checked, color: C.ink, dashed: k.checked === 0 },
   ]
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]))
   const links: Link[] = [

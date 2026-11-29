@@ -149,7 +149,7 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
                     messages={messages}
                     handlers={handlers}
                     status={status}
-                    thinking={!assistant.thinking}
+                    thinking={assistant.thinking || !snapshot.run.stage}
                     extra={assistant.extra}
                     onAsk={assistant.askQuestion}
                     onFiles={(files) => upload.mutate(files)}
