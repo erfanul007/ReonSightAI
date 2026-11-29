@@ -126,7 +126,7 @@ Every requested item gets a disposition; a missing output is a processing error,
 | `GraphPatch` | entities, identity proposals, attribute and relationship assertions, unresolved links |
 | `AnalysisProposal` | answers[], image_assignments[], findings[], clarifications[], examined_item_ids |
 | `ReviewBatch` | proposal_id, judgment, evidence_refs, reason, optional narrowed replacement |
-| `CopilotResponse` | type, answer, citations, uncertainty, proposed action |
+| `CopilotResponse` | type, answer, citations, uncertainty, proposed action, up to 3 follow-up suggestions (D46) |
 | `RunState` | run/site IDs, input revision, config/prompt versions, artifact IDs, failed tasks, budgets, stage |
 
 Evidence reference: `{source_id, locator}` where locator is `whole_image`, `{segment: 14, quote: "…"}`,

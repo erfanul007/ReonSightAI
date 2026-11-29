@@ -1,7 +1,7 @@
 // C3 answer brief (ui-ux/canvas/copilot.html#C3, D28). Shows only what the reply holds; every citation and action
 // is checked against the snapshot first, and nothing runs until the professional clicks.
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Crosshair, Globe, Image as ImageIcon, ListChecks, type LucideIcon } from 'lucide-react'
 import { useLookupReferences } from '@/api/hooks'
 import type { AnswerValue, CopilotAction, CopilotReply, EvidenceRef, SiteSnapshot } from '@/api/types'
 import { Button, Cite, citeLabel, Eyebrow } from '@/components/ui'
@@ -68,7 +68,9 @@ function Row({ lead, children }: { lead: ReactNode; children: ReactNode }) {
 
 const icTile = 'grid h-[34px] w-11 place-items-center rounded-lg font-display text-sm text-white'
 
-/** `.act`: the board's small action chip; the tool name is decoration, the words are the accessible name. */
+/** `.act`: the board's small action chip; the icon is decoration, the words are the accessible name. */
+const ACT_ICON: Record<string, LucideIcon> = { focus_item: ListChecks, open_evidence: ImageIcon, highlight_entity: Crosshair, lookup_references: Globe }
+
 function Act({ tool, primary, ...props }: { tool: string; primary?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
@@ -77,7 +79,7 @@ function Act({ tool, primary, ...props }: { tool: string; primary?: boolean } & 
         primary ? 'bg-sun hover:brightness-95' : 'bg-surface hover:bg-sand')}
       {...props}
     >
-      <i aria-hidden className="font-mono text-[10px] font-bold text-muted not-italic">{tool}</i>
+      {(() => { const Icon = ACT_ICON[tool]; return Icon ? <Icon aria-hidden className="size-3.5 shrink-0" strokeWidth={2.5} /> : null })()}
       {props.children}
     </button>
   )
@@ -253,13 +255,13 @@ export function CopilotBrief({
 }
 
 /** Loading state while the copilot reads the evidence. */
-export function CopilotBriefSkeleton() {
+export function CopilotBriefSkeleton({ topic }: { topic?: string | null }) {
   return (
     <div role="status" className="grid gap-2.5 rounded-card bg-bg p-3.5 text-ink">
       <div className="flex gap-1.5">
         {[0, 1, 2].map((i) => <div key={i} className="h-[42px] w-[58px] motion-safe:animate-pulse rounded-[9px] bg-sand" />)}
       </div>
-      <p className="text-[13px] text-muted">Looking at the evidence…</p>
+      <p className="text-[13px] text-muted">{topic ? `${topic}…` : 'Looking at the evidence…'}</p>
       <div className="h-[46px] motion-safe:animate-pulse rounded-xl bg-surface" />
     </div>
   )

@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useAskCopilot, useFollowups, useRunEvents, useSnapshot, useUploadEvidence } from '@/api/hooks'
+import { useAskCopilot, useFollowups, useRunEvents, useSnapshot, useTranscribeQuestion, useUploadEvidence } from '@/api/hooks'
 import type { RunEvent } from '@/api/types'
 import type { AssistantMessage, ThreadMessage } from './messages'
-import { evidenceCounts, messageForEvent, messagesFromSnapshot, smsMessage, X1_COPY } from './templates'
+import { evidenceCounts, messageForEvent, messagesFromSnapshot, smsMessage, suggestionsFor, X1_COPY } from './templates'
 
 const now = () => new Date().toISOString()
 const uid = () => crypto.randomUUID()
@@ -17,9 +17,11 @@ export function useAssistantThread(siteId: string) {
   const { data: followups } = useFollowups(siteId)
   const ask = useAskCopilot(siteId)
   const upload = useUploadEvidence(siteId)
+  const transcribe = useTranscribeQuestion(siteId)
   const [events, setEvents] = useState<RunEvent[]>([])
   const [log, setLog] = useState<AssistantMessage[]>([])
   const [restored, setRestored] = useState<Set<string> | null>(null)
+  const [topic, setTopic] = useState<string | null>(null) // what the copilot is thinking about right now (D47)
 
   const onEvent = useCallback((e: RunEvent) => setEvents((prev) => [...prev, e]), [])
   useRunEvents(siteId, onEvent)
@@ -61,12 +63,24 @@ export function useAssistantThread(siteId: string) {
     if (!question) return
     add({ id: `user:${uid()}`, from: 'user', text: question, at: now(), trigger: 'user' })
     try {
-      const reply = await ask.mutateAsync(question)
+      setTopic(null)
+      const reply = await ask.mutateAsync({ question, onThinking: setTopic })
       add({ id: `copilot:${uid()}`, from: 'assistant', text: reply.answer || X1_COPY.noEvidence, at: now(),
         trigger: 'copilot', card: { kind: 'copilot', reply } })
     } catch {
       add({ id: `copilot-error:${uid()}`, from: 'assistant', text: X1_COPY.copilotFailed, at: now(), trigger: 'copilot' })
     }
+  }
+
+  /** A spoken question (D46): shown as the user's message once heard, then asked like typed text. */
+  async function sendVoice(audio: File) {
+    let heard: string
+    try {
+      heard = await transcribe.mutateAsync(audio)
+    } catch {
+      return add({ id: `voice-error:${uid()}`, from: 'assistant', text: X1_COPY.voiceNotHeard, at: now(), trigger: 'voice' })
+    }
+    await send(heard)
   }
 
   async function sendFiles(files: File[]) {
@@ -83,5 +97,15 @@ export function useAssistantThread(siteId: string) {
     }
   }
 
-  return { messages, send, sendFiles, pending: ask.isPending || upload.isPending, snapshot }
+  const pending = ask.isPending || upload.isPending || transcribe.isPending
+  // One honest line while the user waits; never a silent spinner.
+  const working = transcribe.isPending ? X1_COPY.hearing
+    : ask.isPending ? (topic ? `${topic}…` : X1_COPY.reading)
+    : upload.isPending ? X1_COPY.adding
+    : null
+  const last = messages.at(-1)
+  const followUps = last?.card?.kind === 'copilot' ? last.card.reply.suggestions : []
+  const suggestions = pending || !snapshot ? [] : followUps.length ? followUps : suggestionsFor(snapshot)
+
+  return { messages, send, sendVoice, sendFiles, pending, working, snapshot, suggestions }
 }

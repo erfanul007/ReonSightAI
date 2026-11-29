@@ -252,7 +252,145 @@ Rejected: a "For" site picker on home (not on board S1, one more choice before e
 2026-11-29. Open. Accepting a blocking finding keeps readiness blocked (D26); the question stage says "still blocks
 until resolved" and the report says "Booked, still blocks". Confirm the wording at the demo rehearsal.
 
-### D39 — The promise ledger holds the visit to what the consultant said
+### D39 — Copilot action chips show an icon, not the tool name
+
+2026-11-29. Refines board C3. The "Next" chips in the copilot brief carry a Lucide icon and plain words ("Go to …",
+"Show … on the house"); the tool name (`focus_item`, `highlight_entity`) no longer appears, per UI_UX §1.7 (installer
+language). The Why trail opened from the report closes back to the report. Rejected: keeping the mono tool name as
+decoration (reads as debug output to an installer and to a judge).
+
+### D40 — The report also exports as CSV, one flat table
+
+2026-11-29. The track brief asks for the filled checklist with value, status, evidence and confidence per item plus a
+list of flags; it suggests JSON and does not ask for CSV. "Export data" (JSON) stays the machine format. "Export CSV"
+is added for a planner's spreadsheet: built in the browser from the same snapshot the report shows, so mock and live
+API give the same file and the row counts equal the report's "N of M answered". File `<site>-report.csv`, UTF-8 with
+BOM, CRLF, every cell quoted (RFC 4180), a leading apostrophe on cells a spreadsheet would run as a formula.
+
+One row per applicable checklist item (template order), then one row per finding; both use the same columns:
+
+| Column | Item row | Flag row |
+| --- | --- | --- |
+| `record_type` | `item` | `flag` |
+| `site`, `revision` | site name, snapshot revision | same |
+| `block`, `segment` | where the item sits | empty |
+| `id`, `title` | item ID and question | finding ID and title |
+| `item_type`, `required` | Radio / Checkbox / Image / Freetext, yes / no | empty |
+| `status` | filled / missing / conflict / needs_human | open / accepted / dismissed / resolved |
+| `value` | option texts, free text or attached evidence IDs | empty |
+| `confidence`, `confidence_label` | 0..1 and High / Medium / Low (D16), only with a value | empty |
+| `evidence` | `photo-24 (seen)`, `transcript-1 seg 14 (said): quote`, `video-01 at 0:42 (seen)`, joined by ` \| ` | same |
+| `note`, `next_step` | why this value, what to do when unresolved | why it matters, next step |
+| `review` | unreviewed / accepted / corrected / rejected / reopened | empty |
+| `blocks_planning` | yes when a required answer is missing | yes when it blocks readiness |
+| `acts`, `related_item_ids` | empty | who acts, the items it touches |
+
+Rejected: two files (items, flags), which a planner would have to join by hand; a server endpoint (a second code path
+for the same snapshot).
+
+### D41 — Mini bots show the assistant doing the work
+
+2026-11-29. The assistant's helpers are small sun bots that leave its ☀ badge, act on the part of the screen that is changing or
+being worked on, and return. They are an overlay driven only by real state, never block input, never delay content,
+carry no labels, and are absent under reduced motion, on a restored page, on phones and on the homeowner page.
+Supersedes nothing; narrows UI_UX principle 7 ("nothing says agent 3 running"): bots are unnamed and unnumbered.
+Built with `motion` only (no new dependency): each bot springs toward its target's live rectangle every frame, so it
+travels with a panel that is moving. Rejected: Rive or Lottie characters (new dependency, licensed asset, fixed loop).
+
+### D42 — Each mini bot says its task and stays tethered to the assistant
+
+2026-11-29. Supersedes the "carry no labels" part of D41. A bot with no words read as decoration: a viewer could not
+tell what it was doing or whose it was. Each bot now carries a short task chip in installer words ("Receiving your
+files", "Grouping the facts", "Filling the checklist", "Laying out the report") and a dashed sun tether back to the
+assistant's badge, so the assistant reads as the one in charge and the bots as its helpers. During a run the tasks
+follow the real run stage and the bots stand on the flow nodes that stage feeds. Still no names or numbers; the chip
+is hidden on the way home.
+
+### D43 — Components answer the bots physically; the crew grows to five
+
+2026-11-29. Extends D41/D42 at the owner's request: the product should feel like the assistant commands the screen
+and its bots make it real. What a bot touches reacts: a squash-and-spring on landing, a small knock and a spark on
+every strike of its arm, and on a rebuild each part of the new view (house, verdict, attention list, checklist, the
+question and its answer row) pops into being as its own bot arrives. The canvas is stretched open from its top-left
+corner with a strong overshoot and the bot on the far corner rides the moving edge. The assistant's badge kicks on
+each launch and return. Reactions are Web Animations added on top of the element's own transform (`composite: add`),
+sized in pixels so a node and a panel give alike, transform and opacity only, once per job. This is stage business,
+not a claim about what the pipeline does; the task chips still follow the real run stage. A part being "built" is
+dimmed for under half a second, a deliberate exception to "never hide data for choreography".
+
+### D44 — A named crew that goes only where there is work, and no model call to steer it
+
+2026-11-29. Supersedes D42's fixed task chips and D43's crews of four and five. Owner feedback: bots were being sent
+to places with nothing to do. Now one pure function, `crewFor(snapshot, layout, uploading)`, decides who is out, where
+and what they say; nothing else moves a bot. Each bot has a short name for its kind of work (Sort, Scout, Lens, Echo,
+Link, Tick, Doubt, Rig; they follow the pipeline's roles: planner, investigator, analyst, skeptic) and a dialogue
+window that shows only while it stands on its work, with one line built from live numbers (sources read, facts,
+components, answered, flagged, blocking). The line re-pops when the numbers change. No work means no bot: an idle,
+finished or failed site has none. Movement is a stiff spring, about a third of a second per trip.
+
+Rejected: a Gemini call to decide bot behaviour. The pipeline's stages are already the model's decisions and reach
+the page as the snapshot; deriving the crew from it is instant, free, deterministic and cannot contradict the screen.
+A model call per decision would add 0.3–2 s of lag, cost per frame of the demo, and a second source of truth. Revisit
+only if bots should say free-form things the snapshot does not hold.
+
+### D45 — The pipeline announces each stage as it starts
+
+2026-11-29. A live run showed the page frozen on "Reading the photos" for almost six of its six and a half minutes:
+the backend emitted only `analysis.started`, `evidence.processed` and the publish burst at the end, so linking,
+checklist filling and the skeptic's check were invisible and the working screen (and the D44 bots) had nothing true to
+show. New event kind `stage.started` with payload `{stage}`, emitted when the extract, resolve_entities, analyze,
+verify and publish nodes begin. The frontend already preferred `payload.stage`; once a run has announced a stage, a
+stage guessed from another event's kind no longer overrides it. Additive: old clients ignore the unknown kind.
+
+### D46 — Voice ask and prompt suggestions
+
+2026-11-29. A spoken copilot question is transcribed by Gradium through `POST /sites/{id}/copilot/transcribe` and
+discarded: it is input, not evidence, and never moves the revision. The client then asks the unchanged copilot route,
+so the heard text shows before the answer. Prompt suggestions come from code over the snapshot until the copilot has
+answered; then from `CopilotReply.suggestions`, produced in the same model call (prompt `copilot@2`) and trimmed,
+deduplicated and capped at three by code. Extends D28 (copilot) and D30 (Gradium); supersedes nothing.
+
+### D47 — The copilot reads the whole site state and says what it is thinking about
+
+2026-11-29. Supersedes the 60 000-character context cut of D28's implementation: on a large site ("Birkenallee 3",
+181 k characters) the cut removed all 54 open findings and all 65 components, so the copilot answered from a third of
+the state. The whole state now goes in (about 58 k tokens there); the copilot timeout rises from 60 s to 150 s.
+Because a full answer takes 30–40 s, `POST /sites/{id}/copilot/stream` returns NDJSON: `thinking` lines carrying the
+headline of each Gemini thought summary (`include_thoughts`), then one `reply` or `error` line. Only the headline is
+shown; the summary body quotes raw IDs. The thread shows it as its last line with a running clock. `/copilot` stays
+for callers that do not stream. The default thinking level is kept (owner's call): quality over speed.
+
+### D48 — One evidence store, and a lost file costs one source
+
+2026-11-29. A relative `EVIDENCE_STORAGE_PATH` resolves against the repo root, not the working directory: `make dev`
+(from `backend/`) and the evaluation runner (from the root) had been writing two stores, and a site lost its files.
+A row whose file is gone returns 404; the frontend loads the site without that source's text, and a home card that
+cannot load says so. The snapshot refetch on run events is debounced (150 ms): subscribing replays the event history,
+which reloaded the whole site once per event (about 430 requests on opening a large site, now 22).
+
+### D49 — Prompts state what the code enforces; flags and questions are budgeted
+
+2026-11-29. Every agent prompt now names its inputs and the rules code already applies to its output (entity types
+in all three extraction prompts, quote and slot limits, evidence refs on findings, the copilot's citation-or-unknown
+rule). Per segment the Analyst raises every trigger that applies plus at most 3 further findings, and at most 3
+clarifications, one fact each; bank details, signatures and ID documents are asked only of the professional; the app
+adds "I don't know", the model never does. The Skeptic judges the claim a status makes, so a `conflict` or a
+catch-all `needs_human` can be supported. All prompt versions are bumped, so cached model outputs are not reused.
+Supersedes nothing. Open: clarifications are not de-duplicated across segments, tense is not stored on assertions,
+and items a professional has decided are filtered out of the Analyst's context, so its conflict rule for them
+never fires.
+
+### D50 — Areas resolved apart share an entity by type and label
+
+2026-11-29. Refines D26. Entity resolution runs per house area in parallel, so two areas created the same thing
+twice in one run (measured: "Planned rooftop PV system" and two others doubled on one site). When a patch is stored,
+a new entity reuses an existing one of the same type and the same label (trimmed, case-insensitive) unless an
+identifier differs. Type alone still never merges two devices. Open: near-duplicates with different labels
+("Meter cabinet" and "Meter cabinet (first video view)") stay apart, and sites analysed before this keep their
+duplicates until an initial run rebuilds the graph. Rejected: an attribute ontology (the checklist item is the
+schema for values) and a second resolution pass across areas (latency, risk before the freeze).
+
+### D51 — The promise ledger holds the visit to what the consultant said
 
 2026-11-29. Every shot the consultant announces in the transcript becomes an expected photo, matched to the
 checklist's Image items by title through a rule table (English and German), and checked against their slots. An
@@ -262,7 +400,7 @@ only (PRD §9). Meter numbers and register readings spoken aloud are parsed and 
 model call. Spec: `docs/spec/2026-11-29-promise-ledger.md`. Rejected: asking the model to list promises (a paid,
 slower call for a pattern code finds 39 of 39 on the sample visits).
 
-### D40 — A live model run can be recorded once and replayed
+### D52 — A live model run can be recorded once and replayed
 
 2026-11-29. `MODEL_RECORD_PATH` writes every successful structured model call of a live run to JSON;
 `MODEL_REPLAY_PATH` serves those answers instead of Gemini (exact prompt first, else the same task and unit in

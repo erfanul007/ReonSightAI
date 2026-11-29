@@ -11,7 +11,7 @@ tasks:
   entity_resolution: {timeout_seconds: 300}
   checklist: {timeout_seconds: 300}  # D32: large segments hit 180 s on V3
   skeptic: {}
-  copilot: {timeout_seconds: 60, max_retries: 1}  # interactive: fail fast
+  copilot: {timeout_seconds: 150, max_retries: 1}  # D47: the whole site state goes in; ~40 s on a large site
   baseline: {timeout_seconds: 600, max_retries: 0}  # evaluation variant A: one call with everything
 execution:
   max_concurrent_requests: 10  # 9 checklist segments analyse in one wave

@@ -8,7 +8,7 @@ import { animate, motion, useReducedMotionConfig, type HTMLMotionProps, type Tra
 const easeOut = [0.16, 1, 0.3, 1] as const
 const spring800 = { type: 'spring', duration: 0.8, bounce: 0.15 } as const
 
-type Pose = { opacity?: number; x?: number; y?: number; scale?: number }
+type Pose = { opacity?: number; x?: number; y?: number; scale?: number; scaleX?: number; scaleY?: number }
 export type EnterPreset = { initial: Pose; animate: Pose; transition: Transition }
 
 /** Run started: the chat moves (shared `layoutId`) and the canvas slides in, 800 ms spring. */
@@ -19,6 +19,12 @@ export const runStarted = {
 
 /** A new assistant message or card enters the thread (also the completion summary rising), 320 ms. */
 export const messageIn: EnterPreset = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.32, ease: easeOut } }
+
+/** The canvas changes phase (flow → question → report) or a trail opens: the new view rises in, 450 ms. Never a hard cut. */
+export const phaseIn: EnterPreset = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, ease: easeOut } }
+
+/** D41/D43: the canvas is stretched open from its top-left corner and overshoots; the bot on its far corner is dragged along with the edge. */
+export const botBuild: EnterPreset = { initial: { opacity: 0, y: 30, scaleX: 0.55, scaleY: 0.85 }, animate: { opacity: 1, y: 0, scaleX: 1, scaleY: 1 }, transition: { type: 'spring', duration: 0.95, bounce: 0.45 } }
 
 /** `finding.proposed`: the card slides into "up next", 320 ms. */
 export const findingIn: EnterPreset = { initial: { opacity: 0, x: 20 }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.32, ease: easeOut } }

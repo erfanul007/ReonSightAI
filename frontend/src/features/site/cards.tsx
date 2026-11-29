@@ -69,7 +69,7 @@ function LiveSummary({ revision }: { revision: number }) {
   const summary = useCompletionSummary(siteId, revision, true)
   return (
     <div className="grid gap-2">
-      {summary.isPending ? <CopilotBriefSkeleton /> : summary.data ? <Brief reply={summary.data} />
+      {summary.isPending ? <CopilotBriefSkeleton topic={summary.topic} /> : summary.data ? <Brief reply={summary.data} />
         : summary.isError && (
           <p role="status" className="flex flex-wrap items-center gap-2 text-xs text-sage">
             {X1_COPY.copilotFailed}

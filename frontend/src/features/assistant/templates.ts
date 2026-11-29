@@ -33,6 +33,10 @@ export const X1_COPY = {
   voiceDenied: "I can't use the microphone. Allow it in the browser settings, or type instead.",
   voiceUnsupported: "This browser can't record voice notes. Type instead.",
   voiceFailed: "The microphone didn't start. Nothing was recorded. Try again, or type instead.",
+  hearing: 'Listening to what you said…',
+  reading: 'Reading the site…',
+  adding: 'Adding your files…',
+  voiceNotHeard: "I didn't catch that. Nothing was sent. Try again, or type instead.",
 } as const
 
 export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`
@@ -93,8 +97,8 @@ function milestone(s: SiteSnapshot, m: Milestone, at: string): AssistantMessage 
     at,
     trigger: 'evidence.processed',
     text: m === 'all'
-      ? `All ${plural(total, 'source')} looked at. Now checking the answers.`
-      : `Halfway: ${Math.ceil(total / 2)} of ${total} sources looked at.`,
+      ? `${total === 1 ? 'The source is' : `All ${total} sources are`} read. Now checking the answers.`
+      : `Halfway: ${Math.ceil(total / 2)} of ${total} sources read.`,
   }
 }
 
@@ -158,7 +162,7 @@ function homeownerInput(s: SiteSnapshot, e: Evidence, at: string): AssistantMess
     from: 'assistant',
     at,
     trigger: 'answer.published',
-    text: `The homeowner sent a ${KIND_WORD[e.kind][0]}: ${e.label}. It now backs ${plural(backs, 'answer')}.`,
+    text: `The homeowner sent a ${KIND_WORD[e.kind][0]}${/\.\w{3,4}$/.test(e.label) ? '' : `: ${e.label}`}. It now backs ${plural(backs, 'answer')}.`,
     card: { kind: 'uploads', evidenceIds: [e.id] },
   }
 }
@@ -231,4 +235,18 @@ export function smsMessage(followup: Followup): AssistantMessage {
     text: 'I drafted a text to the homeowner. Check it before it goes out.',
     card: { kind: 'sms', followupId: followup.id },
   }
+}
+
+/** Up to three prompts from the site's current state (D46); the copilot's own follow-ups replace them after an answer. */
+export function suggestionsFor(s: SiteSnapshot): string[] {
+  if (!s.evidence.length) return []
+  const asks = (who: Clarification['respondent']) => s.clarifications.some((c) => c.state === 'open' && c.respondent === who)
+  return [
+    s.readiness.blockers.length > 0 && 'What blocks planning?',
+    asks('professional') && 'What do you still need from me?',
+    s.readiness.missingRequired.length > 0 && 'Which required answers are missing?',
+    asks('homeowner') && 'What should I ask the homeowner?',
+    s.readiness.ready && 'Is anything still uncertain before handover?',
+    'What did you find on this visit?',
+  ].filter((text) => typeof text === 'string').slice(0, 3)
 }

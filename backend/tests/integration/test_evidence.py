@@ -120,6 +120,14 @@ async def test_traversal_filename_is_only_display_text(pro):
     assert r.json()["filename"] == "passwd.jpeg"
 
 
+async def test_content_of_a_lost_file_is_404(pro):
+    row = (await upload(pro["client"], pro["a"].id, PHOTOS[0])).json()
+    for file in stored_files():
+        file.unlink()
+    r = await pro["client"].get(f"/api/v1/sites/{pro['a'].id}/evidence/{row['id']}/content")
+    assert r.status_code == 404
+
+
 async def test_cross_site_content_is_404(pro):
     row = (await upload(pro["client"], pro["a"].id, PHOTOS[0])).json()
     r = await pro["client"].get(f"/api/v1/sites/{pro['b'].id}/evidence/{row['id']}/content")

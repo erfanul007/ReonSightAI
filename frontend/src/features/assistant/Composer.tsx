@@ -1,18 +1,22 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react'
-import { ArrowUp, Paperclip } from 'lucide-react'
+import { ArrowUp, Mic, Paperclip, Square } from 'lucide-react'
 import { Tag } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import { X1_COPY } from './templates'
+import { useVoiceRecorder } from './useVoiceRecorder'
 
 const KINDS = ['Photos', 'Clips ≤ 2 min', 'Transcript', 'Notes']
 
 /**
  * Drop-or-ask composer (S1, J3): Enter sends text, the clip or a drop sends files.
  * `pill` is the deep-ink reply bar of the assistant panel; `drop` is the big home composer with the dashed drop area,
- * whose ring turns (M3) while files are dragged over it or it is busy.
+ * whose ring turns (M3) while files are dragged over it or it is busy. With `onVoice`, a mic records a spoken question
+ * (tap to start, tap to stop) and hands over the audio; browsers that cannot record get no mic.
  */
 export function Composer({
   onSend,
   onFiles,
+  onVoice,
   pending = false,
   placeholder = 'Drop files or ask…',
   variant = 'pill',
@@ -22,6 +26,7 @@ export function Composer({
 }: {
   onSend: (text: string) => void
   onFiles: (files: File[]) => void
+  onVoice?: (audio: File) => void
   pending?: boolean
   placeholder?: string
   variant?: 'pill' | 'drop'
@@ -32,6 +37,9 @@ export function Composer({
   const [text, setText] = useState('')
   const [dragging, setDragging] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+  const voice = useVoiceRecorder((audio) => onVoice?.(audio))
+  const listening = voice.state === 'recording'
+  const voiceProblem = voice.state === 'denied' ? X1_COPY.voiceDenied : voice.state === 'failed' ? X1_COPY.voiceFailed : null
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -69,7 +77,7 @@ export function Composer({
       value={text}
       onChange={(e) => setText(e.target.value)}
       disabled={pending}
-      placeholder={placeholder}
+      placeholder={listening ? `Listening… ${Math.floor(voice.elapsed / 60)}:${String(voice.elapsed % 60).padStart(2, '0')}` : placeholder}
       aria-label="Message the assistant"
       className={cn(
         'min-h-11 min-w-0 flex-1 bg-transparent text-on-ink placeholder:text-sage focus:outline-none disabled:opacity-60',
@@ -90,6 +98,19 @@ export function Composer({
       </span>
     </button>
   )
+  const mic = onVoice && voice.state !== 'unsupported' && (
+    <button
+      type="button"
+      aria-label={listening ? 'Stop and ask' : 'Ask by voice'}
+      aria-pressed={listening}
+      disabled={pending && !listening}
+      onClick={() => (listening ? voice.stop() : void voice.start())}
+      className={cn('grid size-11 shrink-0 place-items-center rounded-control disabled:opacity-50', listening ? 'text-coral' : 'text-sage hover:text-white')}
+    >
+      {listening ? <Square aria-hidden className="size-4 fill-current" /> : <Mic aria-hidden className="size-[18px]" strokeWidth={2} />}
+    </button>
+  )
+  const alert = voiceProblem && <p role="alert" className="text-xs font-semibold text-coral">{voiceProblem}</p>
   const dragProps = {
     onDragOver: (e: DragEvent) => {
       e.preventDefault()
@@ -131,23 +152,27 @@ export function Composer({
     )
 
   return (
-    <form
-      onSubmit={submit}
-      {...dragProps}
-      className={cn('flex items-center gap-1 rounded-2xl bg-deep p-[5px] text-on-ink transition has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-sky', dragging && 'ring-2 ring-sun', className)}
-    >
-      <button
-        type="button"
-        aria-label="Attach files"
-        disabled={pending}
-        onClick={pickFiles}
-        className="grid size-11 shrink-0 place-items-center rounded-control text-sage hover:text-white disabled:opacity-50"
+    <>
+      {alert}
+      <form
+        onSubmit={submit}
+        {...dragProps}
+        className={cn('flex items-center gap-1 rounded-2xl bg-deep p-[5px] text-on-ink transition has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-sky', dragging && 'ring-2 ring-sun', className)}
       >
-        <Paperclip aria-hidden className="size-[18px]" strokeWidth={2} />
-      </button>
-      {hidden}
-      {field}
-      {send}
-    </form>
+        <button
+          type="button"
+          aria-label="Attach files"
+          disabled={pending}
+          onClick={pickFiles}
+          className="grid size-11 shrink-0 place-items-center rounded-control text-sage hover:text-white disabled:opacity-50"
+        >
+          <Paperclip aria-hidden className="size-[18px]" strokeWidth={2} />
+        </button>
+        {hidden}
+        {field}
+        {mic}
+        {send}
+      </form>
+    </>
   )
 }

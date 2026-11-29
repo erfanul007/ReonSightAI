@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Followup, RunEvent, SiteSnapshot } from '@/api/types'
 import { seedSnapshot } from '@/test/seedSnapshot'
-import { messageForEvent, messagesFromSnapshot, smsMessage, X1_COPY } from './templates'
+import { messageForEvent, messagesFromSnapshot, smsMessage, suggestionsFor, X1_COPY } from './templates'
 import { pillState } from './TopPill'
 
 const at = '2026-11-28T15:01:00Z'
@@ -27,10 +27,10 @@ describe('messageForEvent', () => {
   it('progress only at half and all of the sources', () => {
     expect(messageForEvent(ev('evidence.processed', { evidenceId: 'photo-01' }), running(23))).toBeNull()
     expect(messageForEvent(ev('evidence.processed'), running(24))).toMatchObject({
-      id: 'progress:run-1:half', text: 'Halfway: 24 of 48 sources looked at.' })
+      id: 'progress:run-1:half', text: 'Halfway: 24 of 48 sources read.' })
     expect(messageForEvent(ev('evidence.processed'), running(31))?.id).toBe('progress:run-1:half')
     expect(messageForEvent(ev('evidence.processed'), running(48))).toMatchObject({
-      id: 'progress:run-1:all', text: 'All 48 sources looked at. Now checking the answers.' })
+      id: 'progress:run-1:all', text: 'All 48 sources are read. Now checking the answers.' })
   })
 
   it('blocking finding → blocker card; non-blocking → nothing', () => {
@@ -129,5 +129,30 @@ describe('pillState', () => {
     expect(pillState(withQuestion).label).toBe('3 things need you')
     expect(pillState(snap({}, { status: 'failed' })).label).toBe('Analysis failed')
     expect(pillState(snap({ evidence: [] }, { status: 'idle' })).label).toBe('Waiting for evidence')
+  })
+})
+
+describe('suggestionsFor', () => {
+  const clarification = (respondent: 'professional' | 'homeowner') =>
+    ({ ...seedSnapshot.clarifications[0], state: 'open' as const, respondent })
+  const readiness = (patch: Partial<SiteSnapshot['readiness']>) => ({ ...seedSnapshot.readiness, blockers: [], missingRequired: [], ready: false, ...patch })
+
+  it('offers nothing before there is evidence', () => {
+    expect(suggestionsFor(snap({ evidence: [] }))).toEqual([])
+  })
+
+  it('takes the first three that apply, most urgent first', () => {
+    const all = snap({
+      readiness: readiness({ blockers: ['f1'], missingRequired: ['i1'] }),
+      clarifications: [clarification('homeowner'), clarification('professional')],
+    })
+    expect(suggestionsFor(all)).toEqual(['What blocks planning?', 'What do you still need from me?', 'Which required answers are missing?'])
+    expect(suggestionsFor(snap({ readiness: readiness({ missingRequired: ['i1'] }), clarifications: [clarification('homeowner')] })))
+      .toEqual(['Which required answers are missing?', 'What should I ask the homeowner?', 'What did you find on this visit?'])
+  })
+
+  it('a ready site asks about what is left uncertain', () => {
+    expect(suggestionsFor(snap({ readiness: readiness({ ready: true }), clarifications: [] })))
+      .toEqual(['Is anything still uncertain before handover?', 'What did you find on this visit?'])
   })
 })

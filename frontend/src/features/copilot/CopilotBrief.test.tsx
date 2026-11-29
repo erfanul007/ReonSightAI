@@ -32,7 +32,7 @@ it('does not render citations or actions whose target is not in the snapshot', (
       { evidenceId: 'photo-02', sourceKind: 'seen' },
       { evidenceId: 'photo-99', sourceKind: 'seen' },
     ],
-    unknowns: [],
+    unknowns: [], suggestions: [],
     actions: [
       { type: 'highlight_entity', entityId: 'ent-roof' },
       { type: 'highlight_entity', entityId: 'ent-ghost' },
@@ -51,13 +51,13 @@ it('does not render citations or actions whose target is not in the snapshot', (
 })
 
 it('shows the honest brief when the reply holds no evidence and nothing unknown', () => {
-  renderBrief({ answer: 'Probably a 10 kWp system.', citations: [{ evidenceId: 'photo-99', sourceKind: 'seen' }], unknowns: [], actions: [] })
+  renderBrief({ answer: 'Probably a 10 kWp system.', citations: [{ evidenceId: 'photo-99', sourceKind: 'seen' }], unknowns: [], suggestions: [], actions: [] })
   expect(screen.getByText("I can't find evidence for that in this visit.")).toBeTruthy()
   expect(screen.queryByText(/10 kWp/)).toBeNull()
 })
 
 it('lists unknowns under "Not known"', () => {
-  renderBrief({ answer: 'A 1997 oil boiler.', citations: [], unknowns: ['Manufacturer and model'], actions: [] })
+  renderBrief({ answer: 'A 1997 oil boiler.', citations: [], unknowns: ['Manufacturer and model'], suggestions: [], actions: [] })
   expect(screen.getByText('Not known · 1')).toBeTruthy()
   expect(screen.getByText('Manufacturer and model')).toBeTruthy()
 })
@@ -66,7 +66,7 @@ it('runs no action on render and exactly one per click, proposals included', () 
   const correction: CopilotAction = { type: 'propose_correction', itemId: roofItem, value: { type: 'text', text: 'Slate' } }
   const focus: CopilotAction = { type: 'focus_item', itemId: roofItem }
   const ask: CopilotAction = { type: 'propose_clarification', draft: { kind: 'request_photo', question: 'Can you photograph the boiler sticker?', options: [], respondent: 'homeowner', itemIds: [] } }
-  const { onAction } = renderBrief({ answer: 'Roof photos exist.', citations: [{ evidenceId: 'photo-01', sourceKind: 'seen' }], unknowns: [], actions: [focus, correction, ask] })
+  const { onAction } = renderBrief({ answer: 'Roof photos exist.', citations: [{ evidenceId: 'photo-01', sourceKind: 'seen' }], unknowns: [], suggestions: [], actions: [focus, correction, ask] })
   expect(onAction).not.toHaveBeenCalled()
   expect(screen.getByText('Slate')).toBeTruthy() // shows what would change before anything changes
 
@@ -90,7 +90,7 @@ it('looks up web references only on click and labels them as not evidence', asyn
   const { onAction } = renderBrief({
     answer: 'The meter cabinet is old.',
     citations: [{ evidenceId: 'photo-03', sourceKind: 'seen' }],
-    unknowns: [],
+    unknowns: [], suggestions: [],
     actions: [{ type: 'lookup_references', entityId: 'ent-meter' }],
   })
   expect(lookup).not.toHaveBeenCalled()

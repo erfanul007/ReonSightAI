@@ -14,7 +14,7 @@ import type { Clarification, Evidence, EvidenceRef, Finding, SiteSnapshot } from
 import { Button, Cite, citeLabel, Eyebrow, Field, Kbd, TextArea, TextInput, Tile } from '@/components/ui'
 import { X1_COPY } from '@/features/assistant'
 import { Enter, findingIn, questionStage } from '@/lib/motion'
-import { cn } from '@/lib/utils'
+import { cn, priorityLabel } from '@/lib/utils'
 import { entryEvidence, entryId, entryTitle, questionQueue, type QueueEntry } from './order'
 
 type Status = { tone: 'error' | 'info'; text: string; retry?: () => void }
@@ -129,7 +129,7 @@ export function QuestionStage({
           </Tile>
         )}
         {others.length > 0 && (
-          <Tile>
+          <Tile className="min-h-24 overflow-y-auto">
             <Eyebrow as="h3" caps={false} className="mb-2.5">Other evidence</Eyebrow>
             <ul className="grid gap-2">
               {others.map((ref) => (
@@ -138,7 +138,7 @@ export function QuestionStage({
             </ul>
           </Tile>
         )}
-        <Tile className="flex min-h-0 grow flex-col gap-2 overflow-y-auto">
+        <Tile className="flex min-h-44 shrink-0 grow basis-0 flex-col gap-2 overflow-y-auto">
           <nav aria-label="Up next" className="contents">
             <Eyebrow as="h3" caps={false} className="mb-0.5">Up next</Eyebrow>
             <ul className="grid gap-2">
@@ -192,7 +192,7 @@ const CONTROL: Record<Clarification['control']['type'], string> = { choice: 'Cho
 function needLine(e: QueueEntry): string {
   if (e.kind === 'finding') {
     const { actor, blocksReadiness, severity } = e.finding
-    return `${actor[0].toUpperCase()}${actor.slice(1)} · ${blocksReadiness ? 'blocks planning' : `${severity} priority`}`
+    return `${actor === 'consultant' ? 'You' : `${actor[0].toUpperCase()}${actor.slice(1)}`} · ${blocksReadiness ? 'blocks planning' : priorityLabel(severity)}`
   }
   const c = e.clarification.control
   return c.type === 'number' ? `Number in ${c.unit} · for you` : `${CONTROL[c.type]} · for you`
@@ -202,7 +202,7 @@ function StatusLine({ status }: { status: Status }) {
   return (
     <div role={status.tone === 'error' ? 'alert' : 'status'} className={cn('flex basis-full flex-wrap items-center gap-2 text-sm font-semibold', status.tone === 'error' && 'text-coral-text')}>
       {status.text}
-      {status.retry && <Button variant="secondary" onClick={status.retry}>Retry</Button>}
+      {status.retry && <Button variant="secondary" onClick={status.retry}>{X1_COPY.retry}</Button>}
     </div>
   )
 }
@@ -253,7 +253,7 @@ function OtherEvidence({ snapshot, evidenceRef }: { snapshot: SiteSnapshot; evid
   const text = quote ? `“${quote}”` : evidenceRef.note ?? ev?.label
   return (
     <li className="flex gap-2">
-      {src && <img src={src} alt={ev?.label ?? evidenceRef.evidenceId} className="h-[70px] w-1/2 shrink-0 rounded-[10px] object-cover" />}
+      {src && <img src={src} alt={ev?.label ?? evidenceRef.evidenceId} className="h-[70px] w-20 shrink-0 rounded-[10px] object-cover" />}
       <div className="grid min-w-0 grow content-start justify-items-start gap-1 rounded-[10px] bg-sand p-2 text-[12.5px]">
         <Cite evidence={evidenceRef} />
         {text && <span className={cn(quote && 'italic')}>{text}</span>}

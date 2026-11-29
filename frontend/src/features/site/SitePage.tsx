@@ -4,11 +4,14 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { LayoutGroup, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { useSnapshot, useStartRun } from '@/api/hooks'
-import type { Evidence, SiteSnapshot } from '@/api/types'
+import type { Evidence, RunStage, SiteSnapshot } from '@/api/types'
 import { Button, Tile } from '@/components/ui'
-import { Composer, evidenceCounts, plural, ThreadPanel, TopPill, useAssistantThread, X1_COPY } from '@/features/assistant'
-import { Enter, LiveScope, messageIn, runStarted } from '@/lib/motion'
-import { cn, formatTime } from '@/lib/utils'
+import { Composer, evidenceCounts, plural, Suggestions, ThreadPanel, TopPill, useAssistantThread, X1_COPY } from '@/features/assistant'
+import { bots, type Spot } from '@/features/bots'
+import { flowCounts } from '@/features/evidence-flow'
+import { reportModel } from '@/features/report'
+import { botBuild, Enter, LiveScope, messageIn, runStarted } from '@/lib/motion'
+import { cn, formatTime, SCOPE_LABEL } from '@/lib/utils'
 import { renderCard } from './cards'
 import { canStart, overlay, sitePhase, type SitePhase } from './phase'
 import { CanvasSlot, LastResult } from './slots'
@@ -67,6 +70,11 @@ function DesktopSite({ siteId }: { siteId: string }) {
     if (handoff.ask) void send(handoff.ask)
   }, [location.state, location.search, navigate, send, upload])
 
+  const rawView = params.get('view') ?? ''
+  // a Why trail opened from the report keeps the report layout
+  const layoutView = rawView.startsWith('why:') && params.get('from') === 'report' ? 'report' : rawView
+  useSiteBots(query.data, layoutView, uploading)
+
   if (query.isPending) return <SiteSkeleton />
   if (query.isError)
     return (
@@ -80,22 +88,25 @@ function DesktopSite({ siteId }: { siteId: string }) {
     )
 
   const s = query.data
-  const layout = layoutFor(sitePhase(s), params.get('view') ?? '', overlay(s) === 'failed')
+  const layout = layoutFor(sitePhase(s), layoutView, overlay(s) === 'failed')
   const setView = (v: string | null) => setParams((p) => { if (v) p.set('view', v); else p.delete('view'); return p })
 
   const chat = (className?: string, status?: string) => (
-    <motion.div layoutId="assistant" transition={runStarted.transition} className={cn('min-h-0', className)}>
+    <motion.div layoutId="assistant" layout="position" transition={runStarted.transition} className={cn('relative z-10 min-h-0', className)}>
       <ThreadPanel
         className="h-full"
         status={status}
         messages={thread.messages}
+        working={thread.working}
         renderCard={renderCard}
         onRetry={() => start.mutate()}
         onOpenReport={layout === 'report' ? undefined : () => setView('report')}
         footer={
           <div className="grid gap-2.5">
             {canStart(s) && <StartOffer snapshot={s} pending={start.isPending} failed={start.isError} onStart={() => start.mutate()} />}
-            <Composer onSend={(t) => void send(t)} onFiles={(f) => addFiles(f)} pending={thread.pending}
+            <Suggestions items={thread.suggestions} onPick={(t) => void send(t)} />
+            <Composer onSend={(t) => void send(t)} onFiles={(f) => addFiles(f)} onVoice={(f) => void thread.sendVoice(f)}
+              pending={thread.pending}
               placeholder={layout === 'report' ? 'Ask about this report…' : 'Drop files or ask…'} />
           </div>
         }
@@ -115,7 +126,7 @@ function DesktopSite({ siteId }: { siteId: string }) {
         <div className="mx-auto grid w-full max-w-[760px] content-center pb-20 text-center">
           <h1 className="font-display text-5xl leading-[1.02] tracking-[-0.04em]">What did you see at {place}?</h1>
           <p className="mt-3 mb-[26px] text-base text-muted">Drop the photos, clips and transcript. I'll do the checklist and tell you only what needs you.</p>
-          <motion.section layoutId="assistant" transition={runStarted.transition} aria-label="Drop the visit" className="text-left">
+          <motion.section layoutId="assistant" layout="position" transition={runStarted.transition} aria-label="Drop the visit" className="text-left">
             <Composer variant="drop" title="Drop the visit here" placeholder="Or tell me about the visit…"
               onSend={(t) => void send(t)} onFiles={(f) => addFiles(f)} pending={thread.pending} />
           </motion.section>
@@ -143,17 +154,17 @@ function DesktopSite({ siteId }: { siteId: string }) {
         {top}
         <Canvas snapshot={s} siteId={siteId} phase="report" />
         {chatOpen ? (
-          <div className="fixed right-7 bottom-7 z-10 h-[70vh] w-[420px] max-w-[calc(100vw-32px)]">
+          <Enter preset={messageIn} live className="fixed right-7 bottom-7 z-10 h-[70vh] w-[420px] max-w-[calc(100vw-32px)]">
             <button type="button" aria-label="Close the assistant" onClick={() => setChatOpen(false)}
               className="absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-control text-sage hover:text-white">
               <X aria-hidden className="size-5" />
             </button>
             {chat('h-full')}
-          </div>
+          </Enter>
         ) : (
-          <motion.button layoutId="assistant" transition={runStarted.transition} type="button" onClick={() => setChatOpen(true)}
-            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-[#EAF2EE] shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)]">
-            <span aria-hidden className="grid size-[30px] place-items-center rounded-[10px] bg-sun text-ink">☀</span>
+          <motion.button initial={{ opacity: 0, scale: 0.9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={messageIn.transition} type="button" onClick={() => setChatOpen(true)}
+            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-on-ink shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)]">
+            <span aria-hidden data-bot-home className="grid size-[30px] place-items-center rounded-[10px] bg-sun text-ink">☀</span>
             Ask about this report
           </motion.button>
         )}
@@ -162,7 +173,20 @@ function DesktopSite({ siteId }: { siteId: string }) {
   } else {
     body = (
       <main data-layout="split" className="grid h-full gap-4 p-4 lg:grid-cols-[420px_1fr]">
-        {chat('h-[70vh] lg:h-full', s.run.status === 'running' ? 'working for you' : undefined)}
+        <div className={cn('min-h-0', chatOpen ? 'max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:z-40 max-lg:h-[70vh]' : 'max-lg:hidden')}>
+          <button type="button" aria-label="Close the assistant" onClick={() => setChatOpen(false)}
+            className="absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-control text-sage hover:text-white lg:hidden">
+            <X aria-hidden className="size-5" />
+          </button>
+          {chat('h-full', s.run.status === 'running' ? 'working for you' : undefined)}
+        </div>
+        {!chatOpen && (
+          <button type="button" onClick={() => setChatOpen(true)}
+            className="fixed right-7 bottom-7 z-10 flex min-h-11 items-center gap-2.5 rounded-[20px] bg-ink py-3 pr-4 pl-3 text-sm text-on-ink shadow-[0_18px_40px_-12px_rgb(0_0_0/45%)] lg:hidden">
+            <span aria-hidden data-bot-home className="grid size-[30px] place-items-center rounded-[10px] bg-sun text-ink">☀</span>
+            Assistant
+          </button>
+        )}
         <Enter preset={runStarted.canvas} className="grid min-h-0 content-start gap-3.5 overflow-y-auto">
           {top}
           <Canvas snapshot={s} siteId={siteId} phase={layout} />
@@ -178,13 +202,83 @@ function DesktopSite({ siteId }: { siteId: string }) {
   )
 }
 
-const SCOPE = { pv: 'PV', battery: 'battery', heat_pump: 'heat pump' } as const
+const CANVAS = '[data-bot-target="canvas"]'
+const NODE = (id: string) => `[data-testid="evidence-flow"] g[data-node="${id}"]`
+
+/**
+ * D44: where the crew is and what each one says, decided from the snapshot alone, so a bot is only ever on work the
+ * page is really showing and its line carries the real numbers. Returns the steady crew and the one-beat crew that
+ * builds a new layout.
+ */
+export function crewFor(s: SiteSnapshot, layout: SitePhase, uploading: number): { steady: Spot[]; rebuild: Spot[] } {
+  const c = flowCounts(s)
+  const { run } = s
+  const m = reportModel(s)
+  const rig = (say: string): Spot => ({ name: 'Rig', sel: CANVAS, at: 'top', say }) // top centre: clear of the title and the status pill
+  let steady: Spot[] = []
+  if (run.status === 'failed') steady = []
+  else if (uploading && layout === 'start') {
+    const last = s.evidence.at(-1)
+    steady = [last
+      ? { name: 'Sort', sel: 'ul[aria-label="Accepted files"] > li:last-child', at: 'top', say: `Filed ${last.id} · ${uploading} to go` }
+      : { name: 'Sort', sel: 'section[aria-label="Drop the visit"]', at: 'top-right', say: `Catching ${plural(uploading, 'file')}` }]
+  } else if (run.status === 'running' && layout === 'working') {
+    const seen = c.sources.photos + c.sources.videos
+    const heard = c.sources.statements + c.sources.notes
+    const first = (['photos', 'videos', 'statements', 'notes'] as const).find((g) => c.sources[g])
+    const by: Record<RunStage, Spot[]> = {
+      planning: first ? [{ name: 'Scout', sel: NODE(first), at: 'top', say: `Sizing up ${plural(run.totalSources, 'source')}` }] : [],
+      extracting: [
+        ...(seen ? [{ name: 'Lens', sel: NODE(c.sources.photos ? 'photos' : 'videos'), at: 'top', say: `Looking: ${run.processedSources} of ${run.totalSources} read` } satisfies Spot] : []),
+        ...(heard ? [{ name: 'Echo', sel: NODE(c.sources.statements ? 'statements' : 'notes'), at: 'top', say: 'Listening to what was said' } satisfies Spot] : []),
+      ],
+      linking: [{ name: 'Link', sel: NODE('components'), at: 'top', say: c.facts ? `${plural(c.facts, 'fact')} → ${plural(c.components, 'component')}` : 'Grouping what was noticed' }],
+      analysing: [{ name: 'Tick', sel: NODE('answers'), at: 'top', say: `${c.answered} answered · ${c.open} to go` }],
+      verifying: [{ name: 'Doubt', sel: NODE('checks'), at: 'top', say: c.flagged ? `${c.flagged} flagged · ${c.blockers} blocking` : 'Checking every answer against its photo' }],
+      publishing: [{ name: 'Tick', sel: NODE('answers'), at: 'top', say: `Publishing ${plural(c.answered, 'answer')}` }],
+    }
+    steady = by[run.stage ?? 'planning']
+  }
+  const rebuild: Spot[] =
+    layout === 'working' ? [rig('Opening the workspace')]
+      : layout === 'needs-you' ? [{ name: 'Doubt', sel: 'section[aria-label="Questions"]', at: 'top-left', say: 'This one needs you', build: true }]
+        : layout === 'report' ? [
+            // the report's own numbers (reportModel), so a line never disagrees with the tile it stands on
+            ...(m.provenance.facts ? [{ name: 'Link', sel: 'section[aria-label="The house"]', at: 'top', say: `${plural(m.provenance.facts, 'fact')} into one house`, build: true } satisfies Spot] : []),
+            { name: 'Tick', sel: 'ul[aria-label="Checklist by block"]', at: 'top', say: `${c.answered} of ${c.answered + c.open} answered`, build: true },
+            { name: 'Doubt', sel: 'ol[aria-label="Needs attention"]', at: 'top-right', say: m.verdict.left ? `${plural(m.verdict.left, 'item')} block planning` : 'Nothing blocks planning', build: true },
+          ]
+          : []
+  return { steady, rebuild }
+}
+
+/**
+ * D41: sends the assistant's bots where the page is really changing. A layout change gets a rebuild crew for one
+ * beat; uploads and a running analysis keep bots on the work until it ends. A first render never plays a rebuild.
+ */
+function useSiteBots(s: SiteSnapshot | undefined, view: string, uploading: number) {
+  const layout = s ? layoutFor(sitePhase(s), view, overlay(s) === 'failed') : null
+  const crew = s && layout ? crewFor(s, layout, uploading) : null
+  const key = JSON.stringify(crew) // a new line or place, not a new render, is what moves a bot
+  const prev = useRef(layout)
+  useEffect(() => {
+    const was = prev.current
+    prev.current = layout
+    const crew = JSON.parse(key) as ReturnType<typeof crewFor> | null
+    const steady = () => (crew?.steady.length ? bots.work(crew.steady) : bots.home())
+    if (!was || !layout || was === layout || !crew?.rebuild.length) return steady()
+    bots.work(crew.rebuild)
+    const t = setTimeout(steady, 1500)
+    return () => clearTimeout(t)
+  }, [layout, key])
+  useEffect(() => () => bots.home(), [])
+}
 
 /** J3/E2 `.top`: the site as a 28 px title, where and what below it, the phase pill on the right. */
 function TopBar({ snapshot }: { snapshot: SiteSnapshot }) {
   const { address, name, scope, visitLabel } = snapshot.site
   const [street, ...rest] = address.split(',').map((p) => p.trim())
-  const sub = [rest.join(', '), scope.map((k) => SCOPE[k]).join(', '), visitLabel].filter(Boolean).join(' · ')
+  const sub = [rest.join(', '), scope.map((k) => SCOPE_LABEL[k]).join(', '), visitLabel].filter(Boolean).join(' · ')
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3.5">
       <div className="min-w-0">
@@ -217,7 +311,9 @@ function Crumb({ snapshot }: { snapshot: SiteSnapshot }) {
 function Canvas({ snapshot, siteId, phase }: { snapshot: SiteSnapshot; siteId: string; phase: Exclude<SitePhase, 'start'> }) {
   return (
     <LastResult snapshot={snapshot}>
-      <CanvasSlot phase={phase} snapshot={snapshot} siteId={siteId} />
+      <Enter key={phase} preset={botBuild} data-bot-target="canvas" className="origin-top-left">
+        <CanvasSlot phase={phase} snapshot={snapshot} siteId={siteId} />
+      </Enter>
     </LastResult>
   )
 }
@@ -245,7 +341,7 @@ function UploadBar({ accepted, uploading, disabled, onFiles }: { accepted: numbe
     const files = [...e.dataTransfer.files]
     if (!disabled && files.length) onFiles(files)
   }
-  const label = uploading ? `Uploading ${plural(uploading, 'file')} · ${accepted} accepted` : `${plural(accepted, 'file')} accepted · drop more here`
+  const label = uploading ? `Uploading ${plural(uploading, 'file')} · ${accepted} accepted` : accepted ? `${plural(accepted, 'file')} accepted · drop more here` : 'Drop more files here'
   return (
     <section
       aria-label="Drop the visit"

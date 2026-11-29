@@ -49,13 +49,17 @@ async def test_run_emits_started_and_completed_over_sse(setup):
     stream = await client.get(f"/api/v1/sites/{site.id}/events?follow=false")
     assert stream.headers["content-type"].startswith("text/event-stream")
     received = parse_sse(stream.text)
-    assert [e["event"] for e in received] == ["analysis.started", "analysis.completed"]
+    # stage.started events (D45) sit between the two; their order is asserted in test_publish
+    assert [e["event"] for e in received if e["event"] != "stage.started"] == [
+        "analysis.started",
+        "analysis.completed",
+    ]
     assert received[0]["data"]["run_id"] == run["id"]
 
     replay = await client.get(
         f"/api/v1/sites/{site.id}/events?follow=false", headers={"last-event-id": str(received[0]["id"])}
     )
-    assert [e["event"] for e in parse_sse(replay.text)] == ["analysis.completed"]
+    assert [e["event"] for e in parse_sse(replay.text)][-1] == "analysis.completed"
 
 
 async def test_run_without_checklist_is_rejected(db, fake_model):

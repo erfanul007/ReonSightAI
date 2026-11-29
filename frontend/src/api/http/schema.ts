@@ -184,7 +184,7 @@ export type CopilotAction =
   | { type: 'propose_correction'; item_id: string; value: AnswerValue }
   | { type: 'propose_clarification'; draft: ClarificationDraft }
   | { type: 'lookup_references'; entity_id: string }
-export type CopilotReply = { answer: string; citations: EvidenceRef[]; unknowns: string[]; actions: CopilotAction[] }
+export type CopilotReply = { answer: string; citations: EvidenceRef[]; unknowns: string[]; actions: CopilotAction[]; suggestions?: string[] }
 export type Followup = {
   id: string
   site_id: string

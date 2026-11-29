@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from reonsight.settings import Settings
+from reonsight.settings import REPO_ROOT, Settings
 
 pytestmark = pytest.mark.unit
 
@@ -42,3 +42,10 @@ def test_secrets_are_redacted(env):
     rendered = repr(settings) + str(settings) + settings.model_dump_json()
     assert "super-secret-value" not in rendered
     assert "AIza-very-secret" not in rendered
+
+
+def test_relative_evidence_path_is_anchored_to_the_repo(env):
+    for key, value in REQUIRED.items():
+        env.setenv(key, value)
+    env.setenv("EVIDENCE_STORAGE_PATH", ".data/evidence")
+    assert Settings(_env_file=None).evidence_storage_path == REPO_ROOT / ".data/evidence"

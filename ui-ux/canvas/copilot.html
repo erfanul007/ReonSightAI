@@ -56,7 +56,7 @@ cite.ext { background: #E6DEFF; color: #4B2FC2; }
 .unk b { color: var(--sun); font-size: 11.5px; display: block; margin-bottom: 2px; }
 .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .act { display: inline-flex; gap: 6px; align-items: center; font: 600 12.5px Inter; padding: 7px 11px; border-radius: 11px; background: var(--bg); color: var(--ink); border: 0; }
-.act i { font-style: normal; font: 700 10px 'JetBrains Mono'; color: var(--muted); }
+.act i { font-style: normal; font: 700 12px Inter; color: var(--ink); }
 .act.pri { background: var(--sun); }
 .composer { margin-top: 12px; background: var(--deep); border-radius: 16px; padding: 12px 14px; color: #8FA79B; display: flex; justify-content: space-between; font-size: 14px; }
 .composer b { width: 30px; height: 30px; margin: -5px -6px -5px 0; border-radius: 10px; background: var(--sun); color: var(--ink); display: grid; place-items: center; }
@@ -139,9 +139,9 @@ const A2 = `<div class="msg" ${d(.4)}>A low-temperature oil boiler, 35 kW, from 
   <div class="msg unk" ${d(.8)}><b>Not known</b>The manufacturer and model. The nameplate isn't readable in any photo, and nobody said it.</div>`
 
 // ---------- C1 · Cited chat ----------
-const c1a = shell(Q1 + A1 + `<div class="msg acts" ${d(1.35)}><span class="act pri"><i>open_evidence</i>Open photo 24</span><span class="act"><i>highlight_entity</i>Show on house</span><span class="act"><i>focus_item</i>Roof photos item</span></div>`,
+const c1a = shell(Q1 + A1 + `<div class="msg acts" ${d(1.35)}><span class="act pri"><i>▣</i>Open photo 24</span><span class="act"><i>⌖</i>Show on house</span><span class="act"><i>☰</i>Roof photos item</span></div>`,
   `${topbar}<div class="tile houseT" style="flex:1">${house()}<div class="cap">Hover a citation to see it on the house</div></div><div class="tile"><h3><span>Sources in this answer</span><span>2</span></h3><div class="ev" style="grid-template-columns:1fr 1fr"><div ${d(1)}><img src="${P24}" alt=""><p><b>photo 24</b>lower roof · corrugated sheets</p></div><div ${d(1.2)}><img src="${P48}" alt=""><p><b>photo 48</b>closed service box</p></div></div></div>`)
-const c1b = shell(Q2 + A2 + `<div class="msg acts" ${d(1.15)}><span class="act pri"><i>propose_clarification</i>Ask homeowner for a nameplate photo</span><span class="act"><i>lookup_references</i>Look up 35 kW oil boilers</span></div>`,
+const c1b = shell(Q2 + A2 + `<div class="msg acts" ${d(1.15)}><span class="act pri"><i>?</i>Ask homeowner for a nameplate photo</span><span class="act"><i>◍</i>Look up 35 kW oil boilers</span></div>`,
   `${topbar}<div class="tile houseT" style="flex:1">${house()}<div class="cap">The boiler is hotspot 4</div></div><div class="tile"><h3><span>Sources in this answer</span><span>3</span></h3><div class="ev"><div ${d(1)}><img src="${P05}" alt=""><p><b>photo 05</b>nameplate not visible</p></div><div ${d(1.1)}><blockquote>"Low-temperature, 1997."</blockquote><p><b>said 13:41</b>homeowner</p></div><div ${d(1.2)}><blockquote>"Thirty-five kilowatt, 1997."</blockquote><p><b>said 13:55</b>consultant</p></div></div></div>`)
 
 // ---------- C2 · Answer drives the canvas ----------
@@ -159,12 +159,12 @@ const c3a = shell(Q1 + `<div class="msg brief" ${d(.4)}><div class="srcs"><img s
   <div class="sec"><b>Blocks planning · 1</b><div class="row"><img src="${P24}" alt=""><div>Lower roof may be asbestos cement · inspection booked</div></div></div>
   <div class="sec"><b>Open, not blocking · 2</b><div class="row"><img src="${P48}" alt=""><div>Main fuse rating · electrician</div></div><div class="row"><img src="${P15}" alt=""><div>Heat pump spot photo · homeowner</div></div></div>
   <div class="sec"><b>Not known · 1</b><div class="row"><span class="ic" style="background:#B9AE98">?</span><div>Whether the sheets contain asbestos</div></div></div>
-  <div class="sec"><b>Next</b><div class="acts"><span class="act pri" style="background:var(--sun)"><i>open_evidence</i>Open photo 24</span><span class="act" style="background:#fff"><i>highlight_entity</i>Show on house</span></div></div></div>`,
+  <div class="sec"><b>Next</b><div class="acts"><span class="act pri" style="background:var(--sun)"><i>▣</i>Open photo 24</span><span class="act" style="background:#fff"><i>⌖</i>Show on house</span></div></div></div>`,
   `${topbar}<div class="tile houseT" style="flex:1">${house([2, 6, 5])}<div class="cap">The three items from the answer, highlighted</div></div>`)
 const c3b = shell(Q2 + `<div class="msg brief" ${d(.4)}><div class="srcs"><img src="${P05}" alt=""><span>13:41</span><span>13:55</span></div>
   <div class="sec"><b>Known</b><div class="row"><img src="${P05}" alt=""><div>Oil, low-temperature, 35 kW, 1997</div></div></div>
   <div class="sec"><b>Not known · 1</b><div class="row"><span class="ic" style="background:#B9AE98">?</span><div>Manufacturer and model: nameplate not readable</div></div></div>
-  <div class="sec"><b>Next</b><div class="acts"><span class="act pri" style="background:var(--sun)"><i>propose_clarification</i>Ask for a nameplate photo</span><span class="act" style="background:#fff"><i>lookup_references</i>Web references</span></div></div></div>`,
+  <div class="sec"><b>Next</b><div class="acts"><span class="act pri" style="background:var(--sun)"><i>?</i>Ask for a nameplate photo</span><span class="act" style="background:#fff"><i>◍</i>Web references</span></div></div></div>`,
   `${topbar}<div class="tile houseT" style="flex:1">${house([4], true)}<div class="cap">Oil boiler · hotspot 4</div></div>`)
 
 const OPTS = [

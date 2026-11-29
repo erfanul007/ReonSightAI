@@ -90,8 +90,13 @@ export function mapEvidence(rows: Wire.Evidence[]): UI.Evidence[] {
   })
 }
 
-export function mapRun(run: Wire.Run | null): UI.Run {
-  const status = run?.status
+/**
+ * `siteInput` is the site's `input_revision`: a finished run made from older input is `stale`, so the assistant
+ * offers Start again (the backend only re-runs by itself after a correction or an answered question).
+ */
+export function mapRun(run: Wire.Run | null, siteInput?: number): UI.Run {
+  const outdated = siteInput !== undefined && run !== null && run.input_revision < siteInput
+  const status = outdated && (run.status === 'completed' || run.status === 'partial') ? 'stale' : run?.status
   return {
     id: run?.id ?? '',
     status: status === 'queued' ? 'running' : status === 'interrupted' ? 'failed' : status ?? 'idle',
@@ -215,7 +220,7 @@ function mapAction(action: Wire.CopilotAction, evidenceId: MapId): UI.CopilotAct
 
 export function mapCopilot(reply: Wire.CopilotReply, evidenceId: MapId): UI.CopilotReply {
   return {
-    answer: reply.answer, unknowns: reply.unknowns,
+    answer: reply.answer, unknowns: reply.unknowns, suggestions: reply.suggestions ?? [],
     citations: reply.citations.map((ref) => evidenceRef(ref, null, evidenceId)),
     actions: reply.actions.map((action) => mapAction(action, evidenceId)),
   }
@@ -281,7 +286,7 @@ export function mapSnapshot(rows: SnapshotRows): UI.SiteSnapshot {
     entities,
     findings,
     clarifications: rows.clarifications.map((row) => mapClarification(row, evidenceId)),
-    run: mapRun(rows.site.latest_run),
+    run: mapRun(rows.site.latest_run, rows.site.input_revision),
     readiness: {
       ready: rows.findings !== null && ready.ready && blockers.length === 0 && missingRequired.length === 0,
       blockers, missingRequired, answered, applicable,

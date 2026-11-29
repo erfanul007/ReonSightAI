@@ -205,11 +205,12 @@ Versioned REST under `/api/v1`, Pydantic response models, one error format, Open
 | Runs | `POST /sites/{id}/runs` (202), `GET /sites/{id}/runs/{rid}` |
 | Events | `GET /sites/{id}/events` (SSE) |
 | Handover | `/sites/{id}/handovers`, export |
+| Copilot | `POST /sites/{id}/copilot`, `POST /sites/{id}/copilot/stream` (NDJSON: thinking topics, then the reply, [D47](decisions.md)), `POST /sites/{id}/copilot/transcribe` (spoken question → text, nothing stored, [D46](decisions.md)) |
 | Homeowner | `POST /invites/{token}/accept`, scoped contribution commands |
 | Health | `/health` |
 
 Mutating review commands carry the expected revision; stale edits get `409`. SSE events are persisted run events
-(cursor, site, run, revision, kind, small payload): `analysis.started`, `evidence.processed`, `finding.proposed`,
+(cursor, site, run, revision, kind, small payload): `analysis.started`, `stage.started` (payload `stage`: extracting, linking, analysing, verifying, publishing; D45), `evidence.processed`, `finding.proposed`,
 `finding.reviewed`, `answer.published`, `clarification.required`, `analysis.completed`, `analysis.failed`. This list is the
 only event vocabulary; the UI choreography in [UI_UX §6](UI_UX.md#6-motion) uses exactly these. Reconnect with the last event
 ID; TanStack Query invalidates affected queries. Polling is the fallback.

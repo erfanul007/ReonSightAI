@@ -14,7 +14,7 @@ const evidenceIds = new Map<string, Map<string, string>>()
 const cachedEvidenceId = (siteId: string, id: string) => evidenceIds.get(siteId)?.get(id) ?? id
 
 // The backend run has no stage or counts, so live progress is read from the events it streams (replayed on subscribe).
-type Progress = { runId: string; stage: RunStage; processed: Set<string> }
+type Progress = { runId: string; stage: RunStage; processed: Set<string>; announced?: boolean }
 const progress = new Map<string, Progress>()
 const STAGE_OF: Partial<Record<RunEvent['kind'], RunStage>> = {
   'analysis.started': 'planning', 'evidence.processed': 'extracting', 'finding.proposed': 'analysing',
@@ -24,7 +24,9 @@ export function trackProgress(e: RunEvent) {
   const stage = e.payload.stage ?? STAGE_OF[e.kind]
   if (!stage || !e.runId) return
   const p = progress.get(e.siteId)?.runId === e.runId ? progress.get(e.siteId)! : { runId: e.runId, stage, processed: new Set<string>() }
-  p.stage = stage
+  // D45: once the backend announces stages (`stage.started`), a stage guessed from an event kind never overrides one
+  if (e.payload.stage) p.announced = true
+  if (e.payload.stage || !p.announced) p.stage = stage
   if (e.kind === 'evidence.processed' && e.payload.evidenceId) p.processed.add(e.payload.evidenceId)
   progress.set(e.siteId, p)
 }
@@ -84,7 +86,8 @@ async function readSnapshot(siteId: string, retry = true): Promise<SiteSnapshot>
     site: detail, checklist, evidence, graph: graph ?? { entities: [], relationships: [] },
     findings, clarifications: clarifications ?? [],
   })
-  await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item)))
+  // A lost file costs that one source its text, never the whole site.
+  await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item).catch(() => undefined)))
   return withProgress(snapshot)
 }
 
@@ -103,6 +106,31 @@ function upload(siteId: string, value: File | string, clarificationId?: string) 
   else body.set('file', value)
   if (clarificationId) body.set('clarification_id', clarificationId)
   return getJson<Wire.Evidence>(sitePath(siteId) + '/evidence', { method: 'POST', body })
+}
+
+type CopilotLine =
+  | { type: 'thinking'; topic: string }
+  | { type: 'reply'; reply: Wire.CopilotReply }
+  | { type: 'error'; code: string; message: string }
+
+/** Reads the NDJSON answer stream (D47): thinking topics as they arrive, then the reply or the error. */
+async function copilotReply(response: Response, onThinking?: (topic: string) => void): Promise<Wire.CopilotReply> {
+  const reader = response.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const rows = buffer.split('\n')
+    buffer = done ? '' : rows.pop()! // the last piece may be half a line
+    for (const row of rows.filter(Boolean)) {
+      const line = JSON.parse(row) as CopilotLine
+      if (line.type === 'reply') return line.reply
+      if (line.type === 'error') throw new HttpError(503, line.code, line.message)
+      onThinking?.(line.topic)
+    }
+    if (done) throw new HttpError(502, 'stream_ended', 'The answer stopped before it finished.')
+  }
 }
 
 function transcriptFile(text: string) {
@@ -232,6 +260,10 @@ export const httpApi: Api = {
     return { token: decodeURIComponent(token), siteId, url: invite.url, expiresAt: invite.expires_at }
   },
 
+  async asProfessional() {
+    await postJson('/demo/persona', { role: 'professional' })
+  },
+
   async getInvitation(token) {
     const siteId = await invitedSite(token)
     const [site, clarifications] = await Promise.all([
@@ -269,9 +301,18 @@ export const httpApi: Api = {
     return { id: row.id, revision: row.revision }
   },
 
-  async askCopilot(siteId, question) {
-    const reply = await postJson<Wire.CopilotReply>(sitePath(siteId) + '/copilot', { question })
+  async askCopilot(siteId, question, onThinking) {
+    const response = await request(sitePath(siteId) + '/copilot/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }),
+    })
+    const reply = await copilotReply(response, onThinking)
     return mapCopilot(reply, (id) => cachedEvidenceId(siteId, id))
+  },
+
+  async transcribeQuestion(siteId, audio) {
+    const body = new FormData()
+    body.set('file', audio)
+    return (await getJson<{ text: string }>(sitePath(siteId) + '/copilot/transcribe', { method: 'POST', body })).text
   },
 
   async createClarification(siteId, { findingId, ...draft }, expectedRevision) {

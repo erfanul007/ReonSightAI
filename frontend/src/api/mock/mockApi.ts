@@ -348,13 +348,15 @@ export const mockApi: Api = {
     })
   },
 
+  async asProfessional() {}, // the mock has no session
+
   async getInvitation(token) {
     await latency(110)
     const site = siteForToken(token)
     return {
       siteId: site.site.id,
       siteName: site.site.name,
-      askedBy: site.site.isDemo ? 'Tom Berger' : 'Your installer',
+      askedBy: site.site.isDemo ? 'Clara Consultant' : 'Your installer',
       // open and answered ones, like the backend (spec D6c: "Sent" vs "Confirmed")
       requests: structuredClone(site.clarifications.filter((request) => request.respondent === 'homeowner')),
     }
@@ -417,12 +419,22 @@ export const mockApi: Api = {
     return { id: `handover-${site.revision}`, revision: site.revision }
   },
 
-  async askCopilot(siteId, question) {
-    await latency(400)
+  async askCopilot(siteId, question, onThinking) {
+    for (const topic of ['Reading the site', 'Checking the evidence', 'Writing the answer']) {
+      onThinking?.(topic)
+      await latency(250)
+    }
     const site = snapshot(siteId)
     const open = site.findings.filter((entry) => entry.state === 'open')
-    const finding = open.find((entry) => entry.blocksReadiness) ?? open[0]
-    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [question], actions: [] }
+    const words = question.toLowerCase().match(/[a-zäöüß]{5,}/g) ?? []
+    const score = (entry: (typeof open)[number]) => {
+      const text = `${entry.title} ${entry.whyItMatters} ${entry.nextStep}`.toLowerCase()
+      return words.filter((word) => text.includes(word)).length
+    }
+    const best = [...open].sort((a, b) => score(b) - score(a))[0]
+    const general = /block|open|missing|need|planning|ready|homeowner/i.test(question)
+    const finding = general ? (open.find((entry) => entry.blocksReadiness) ?? open[0]) : best && score(best) > 0 ? best : undefined
+    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [], actions: [], suggestions: [] }
     const actions: CopilotAction[] = [
       ...finding.itemIds.slice(0, 1).map((itemId) => ({ type: 'focus_item' as const, itemId })),
       ...finding.entityIds.slice(0, 1).map((entityId) => ({ type: 'highlight_entity' as const, entityId })),
@@ -432,7 +444,13 @@ export const mockApi: Api = {
       citations: structuredClone(finding.evidence.slice(0, 3)),
       unknowns: [finding.nextStep],
       actions,
+      suggestions: ['What should I ask the homeowner?', 'What else is still open?'],
     }
+  },
+
+  async transcribeQuestion() {
+    await latency(400)
+    return 'What blocks planning?'
   },
 
   async createClarification(siteId, { findingId, ...draft }, expectedRevision) {
@@ -466,7 +484,7 @@ export const mockApi: Api = {
       if (ids.some((id) => !open.some((entry) => entry.id === id))) throw new Error('422 Not an open homeowner request.')
       const chosen = ids.length ? open.filter((entry) => ids.includes(entry.id)) : open
       if (!chosen.length) throw new Error('422 There is no open homeowner request to follow up.')
-      const installer = site.site.isDemo ? 'Tom Berger' : 'your installer'
+      const installer = site.site.isDemo ? 'Clara Consultant' : 'your installer'
       const lines = chosen.map((entry, index) => `${index + 1}. ${entry.question}`).join('\n')
       const followups = followupsOf(siteId)
       const followup: Followup = {

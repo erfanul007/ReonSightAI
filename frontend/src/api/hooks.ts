@@ -18,14 +18,19 @@ export const useSnapshot = (siteId: string) =>
 /** Events are notifications; the snapshot is the truth, so every event refetches it. */
 export function useRunEvents(siteId: string, onEvent?: (e: RunEvent) => void) {
   const qc = useQueryClient()
-  useEffect(
-    () =>
-      api.subscribe(siteId, 0, (e) => {
-        onEvent?.(e)
-        qc.invalidateQueries({ queryKey: keys.snapshot(siteId) })
-      }),
-    [siteId, qc, onEvent],
-  )
+  useEffect(() => {
+    // Subscribing replays the site's whole event history; one refetch per burst, not one per event.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stop = api.subscribe(siteId, 0, (e) => {
+      onEvent?.(e)
+      clearTimeout(timer)
+      timer = setTimeout(() => void qc.invalidateQueries({ queryKey: keys.snapshot(siteId) }), 150)
+    })
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
+  }, [siteId, qc, onEvent])
 }
 
 function useSnapshotMutation<V>(siteId: string, fn: (v: V, revision: number) => Promise<SiteSnapshot>) {
@@ -96,7 +101,13 @@ export const useExport = (siteId: string) =>
   useMutation({ mutationFn: () => api.exportHandover(siteId) })
 
 export const useAskCopilot = (siteId: string) =>
-  useMutation({ mutationFn: (question: string) => api.askCopilot(siteId, question) })
+  useMutation({
+    mutationFn: (input: { question: string; onThinking?: (topic: string) => void }) =>
+      api.askCopilot(siteId, input.question, input.onThinking),
+  })
+
+export const useTranscribeQuestion = (siteId: string) =>
+  useMutation({ mutationFn: (audio: File) => api.transcribeQuestion(siteId, audio) })
 
 export function useCreateClarification(siteId: string) {
   const qc = useQueryClient()

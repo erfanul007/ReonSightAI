@@ -8,6 +8,7 @@ RunMode = Literal["initial", "incremental", "correction"]
 RunStatus = Literal["queued", "running", "completed", "partial", "failed", "stale", "interrupted"]
 EventKind = Literal[
     "analysis.started",
+    "stage.started",
     "evidence.processed",
     "finding.proposed",
     "finding.reviewed",

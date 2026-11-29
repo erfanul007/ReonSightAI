@@ -22,9 +22,14 @@ class ScriptedModel:
         self.calls: list[tuple[str, str]] = []
         self.prompts: dict[tuple[str, str], list[Part]] = {}
         self.uploads: list[str] = []
+        self.thoughts: list[str] = []  # thinking topics reported to `on_thought` before each answer
 
-    async def generate(self, *, task: str, key: str, system: str, parts: list[Part], schema: type[T]) -> T:
+    async def generate(
+        self, *, task: str, key: str, system: str, parts: list[Part], schema: type[T], on_thought=None
+    ) -> T:
         call = (task, key)
+        for thought in self.thoughts if on_thought else []:
+            on_thought(thought)
         self.calls.append(call)
         self.prompts[call] = parts
         if call not in self.script and ":" in key and (task, key.split(":")[0]) in self.script:

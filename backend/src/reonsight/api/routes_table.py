@@ -52,6 +52,8 @@ ROUTES: list[RouteSpec] = [
     RouteSpec("GET", "/sites/{site_id}/handovers/{handover_id}/export", "P"),
     # P1
     RouteSpec("POST", "/sites/{site_id}/copilot", "P"),
+    RouteSpec("POST", "/sites/{site_id}/copilot/stream", "P"),
+    RouteSpec("POST", "/sites/{site_id}/copilot/transcribe", "P"),
     RouteSpec("GET", "/sites/{site_id}/entities/{entity_id}/references", "P"),
     RouteSpec("POST", "/sites/{site_id}/entities/{entity_id}/references", "P"),
     RouteSpec("GET", "/sites/{site_id}/followups", "P"),

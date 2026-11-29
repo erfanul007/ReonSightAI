@@ -71,6 +71,8 @@ test('demo storyboard: visit → why → blocker → SMS → homeowner photo →
     await shot(page, '03-why-meter')
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(trail).toBeHidden()
+    await expect(page.getByTestId('verdict')).toBeVisible() // back on the report it was opened from
+    await page.goto('/sites/site-demo')
   })
 
   const stage = page.getByRole('region', { name: 'Questions' })
@@ -123,7 +125,7 @@ test('demo storyboard: visit → why → blocker → SMS → homeowner photo →
 
   await test.step('7 · installer: the homeowner photo ripples into the snapshot', async () => {
     await pushMockState(phone, page)
-    await expect(log.getByText(/The homeowner sent a photo: Gemini_Generated_Image_2ev91n2ev91n2ev9\.jpeg\. It now backs/))
+    await expect(log.getByText(/The homeowner sent a photo\. It now backs/))
       .toBeVisible({ timeout: 15_000 })
     await shot(page, '07-installer-ripple')
   })

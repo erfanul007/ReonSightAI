@@ -26,7 +26,8 @@ did, asks only what needs a person, and ends with an honest report.
 4. Evidence is one interaction away from every claim; unknowns are said out loud.
 5. A photo, component, finding and field are views of the same object.
 6. Motion marks discovery, a question and a resolution; it is driven only by real events.
-7. Installer language, technical detail on demand. Nothing on primary screens says "agent 3 running".
+7. Installer language, technical detail on demand. Nothing on primary screens says "agent 3 running"; the assistant's
+   crew (D44) has short work names (Lens, Tick, Doubt) and says the real numbers in front of it.
 8. A schematic or a green label is not proof of compliance; blocked handovers are never celebrated.
 
 ## 2. Visual system
@@ -142,6 +143,9 @@ Events are notifications, the snapshot is the truth ([ARCHITECTURE §8](ARCHITEC
 | `answer.published` | Diff against the previous snapshot; marker fills, ring ×3, "What changed" toast | ~1.6 s |
 | `analysis.completed` | Camera settle, staggered hotspots, summary rises | 900–1200 ms |
 | `analysis.failed` | House greys, ribbon, assistant message with retry | no spinner |
+| Phase or page change, a trail opening | The new view rises in (`phaseIn`); the chat only moves, it never morphs its size | 450 ms |
+| Mini bots (D44) | A named bot leaves the assistant's ☀ badge only for work the page is really showing, stands on it, and while standing shows a dialogue window with its name and one live line ("Lens · Looking: 3 of 12 read", "Tick · 38 answered · 17 to go"). Sort files uploads; Scout, Lens, Echo, Link, Tick and Doubt follow the run stage on the flow node that stage feeds; Rig opens the workspace at run start; Link, Tick and Doubt each deliver their part of the report as it appears. No work, no bot. A dashed tether leads back to the badge | fast spring (~0.3 s trips); rebuild crew 1.5 s; home at once on failure |
+| What a bot touches (D43) | Squash and spring on landing, a small knock and spark per arm strike; a part being delivered pops in once; the canvas is stretched open from its top-left corner | 380–950 ms, added on top of the component's own motion |
 | Reconnect / first load | Restore the snapshot | no replay |
 
 Motion (`motion/react`) for layout and springs, CSS for the rest; `MotionConfig reducedMotion="user"`: reduced motion
@@ -150,8 +154,19 @@ choreography; cancel superseded animations.
 
 ## 7. Screens
 
+**Role switch (D31).** The app bar's "Installer | Homeowner" control opens the homeowner page for the open site (the
+demo site from home) in the same browser; a "Demo · viewing as the homeowner" bar leads back. A real invite link
+never shows that bar.
+
 **Home (S1).** Greeting, the drop-or-ask composer (photos, clips ≤ 2 min, transcript, notes), site chips with their mini
 house and verdict. The seeded demo site is labelled "Demo".
+
+**Ask by voice, suggested questions (D46).** The panel composer has a mic (tap to start, tap to stop): the heard
+question appears as the user's message, then the answer. Above it sit up to three prompt chips: from the site's state
+(blockers, open questions, missing answers) until the copilot answers, then its own follow-ups.
+
+**Waiting (D47).** The thread never waits in silence: its last line shows three dots, what the assistant is doing
+("Listening to what you said…", "Reading the site…", then the topic the copilot is thinking about) and a running clock.
 
 **Evidence intake.** Real transfer state per file, size or duration errors with retry ([D11](decisions.md)); video
 cards show duration and later their keyframes.
@@ -166,9 +181,9 @@ with unit, photo or clip request, free text) and always "I don't know". A2UI whe
 
 **Report (RF).** Verdict tile ("Not yet." with the reason, Export draft, Approve disabled with its reason), attention
 ranked by who acts, checklist bars per segment with drill-down to items and their trail, provenance numbers, decisions
-by a person. Export is a document (verdict, attention, checklist with citation footnotes).
+by a person. Export is a document (verdict, attention, checklist with citation footnotes); the data also exports as JSON and as CSV ([D40](decisions.md)).
 
-**Copilot (C3).** Answers as a brief: source strip, Blocks / Open / Not known / Next, typed actions that change nothing
+**Copilot (C3).** Answers as a brief: source strip, Blocks / Open / Not known / Next, typed actions (an icon and plain words, never the tool name) that change nothing
 until clicked ([D28](decisions.md)); web references violet and labelled "not evidence".
 
 **SMS follow-up (F1 + F2).** Template draft in the chat, editable, number with "last 3 digits kept", safety checks,
@@ -192,7 +207,7 @@ no flashing, no automatic focus moves. The component list covers everything the 
 | Viewport | Layout |
 | --- | --- |
 | ≥ 1280 px | Chat 420 px + canvas |
-| Tablet | Chat as a sheet over the canvas |
+| Tablet | Chat as a sheet over the canvas, opened from the "Assistant" bubble |
 | Phone | Assistant pocket (installer), house tasks (homeowner); sticky primary action |
 
 ## 9. Demo storyboard (5 minutes)

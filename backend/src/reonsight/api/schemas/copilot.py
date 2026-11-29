@@ -12,6 +12,10 @@ class CopilotIn(BaseModel):
     question: str = Field(min_length=2, max_length=500)
 
 
+class Transcript(BaseModel):
+    text: str
+
+
 class FocusItem(BaseModel):
     type: Literal["focus_item"] = "focus_item"
     item_id: str
@@ -60,3 +64,4 @@ class CopilotReply(BaseModel):
     citations: list[EvidenceRef]
     unknowns: list[str] = Field(description="What the evidence does not show; ask or inspect for these")
     actions: list[CopilotAction]
+    suggestions: list[str] = Field(default=[], description="Up to 3 follow-up questions to offer next")

@@ -194,6 +194,7 @@ export type CopilotReply = {
   citations: EvidenceRef[]
   unknowns: string[] // what the evidence does not show
   actions: CopilotAction[]
+  suggestions: string[] // up to 3 follow-up questions to offer next
 }
 
 /** Homeowner SMS follow-up. A failed send still resolves: `error: 'vonage_unconfigured'` = no SMS, copy `inviteUrl`. */
@@ -281,6 +282,7 @@ export type SiteSnapshot = {
 
 export type RunEventKind =
   | 'analysis.started'
+  | 'stage.started'
   | 'evidence.processed'
   | 'finding.proposed'
   | 'finding.reviewed'
@@ -325,13 +327,18 @@ export interface Api {
   actOnFinding(siteId: string, findingId: string, cmd: FindingCommand, expectedRevision: number): Promise<SiteSnapshot>
   answerClarification(siteId: string, clarificationId: string, answer: string | string[] | 'unknown'): Promise<SiteSnapshot>
   createInvitation(siteId: string): Promise<Invitation>
+  /** Demo persona switch back (D31): drops a homeowner session this browser took by opening an invite. */
+  asProfessional(): Promise<void>
   /** Homeowner side, token-scoped */
   getInvitation(token: string): Promise<{ siteId: string; siteName: string; askedBy: string; requests: Clarification[] }>
   submitInvitation(token: string, clarificationId: string, answer: string | File[] | 'unknown'): Promise<void>
   exportHandover(siteId: string): Promise<Blob>
   /** Approves the handover at this revision; the backend refuses while anything blocks readiness (D24, D26). */
   approveHandover(siteId: string, expectedRevision: number): Promise<{ id: string; revision: number }>
-  askCopilot(siteId: string, question: string): Promise<CopilotReply>
+  /** `onThinking` gets a short topic line each time the copilot moves on while it thinks (D47). */
+  askCopilot(siteId: string, question: string, onThinking?: (topic: string) => void): Promise<CopilotReply>
+  /** A recorded question → the text that was heard. Nothing is stored. */
+  transcribeQuestion(siteId: string, audio: File): Promise<string>
   createClarification(siteId: string, input: ClarificationInput, expectedRevision: number): Promise<Clarification>
   listFollowups(siteId: string): Promise<Followup[]>
   /** No `clarificationIds`: every open homeowner request. */

@@ -19,7 +19,7 @@ git fetch origin && git checkout claude/ledger-on-main && git pull
 cp .env.example .env          # fill DATABASE_URL, AUTH_SECRET (openssl rand -hex 32), AI_DEFAULT_MODEL, GEMINI_API_KEY
 make migrate seed
 cd frontend && pnpm install && cd ..
-make gate                     # expect: ruff clean, 307 backend passed, 173 frontend passed, build OK
+make gate                     # expect: ruff clean, 333 backend passed, 194 frontend passed, build OK
 ```
 
 ## B. Demo replay (no backend, no key)

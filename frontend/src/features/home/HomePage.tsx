@@ -33,7 +33,7 @@ function verdict(s: SiteSnapshot): { tone: PillTone | 'empty'; label: string } {
 
 /** Mini house from the site's own snapshot (one request per site; few sites). Inert: the whole chip is the link. */
 function SiteChip({ site }: { site: SiteSummary }) {
-  const snap = useSnapshot(site.id).data
+  const { data: snap, isError } = useSnapshot(site.id)
   const model = useMemo(() => snap && buildHouseModel(snap.entities, { findings: snap.findings }), [snap])
   const empty = !snap?.evidence.length
   const v = snap && verdict(snap)
@@ -55,7 +55,9 @@ function SiteChip({ site }: { site: SiteSummary }) {
             {site.isDemo && <span className="rounded-md bg-ink px-2 py-0.5 font-sans text-[10.5px] font-bold tracking-normal text-sun">DEMO</span>}
           </span>
           {v ? (
-            <span className={cn('rounded-full px-2.5 py-[3px] text-[11.5px] leading-[1.4] font-bold whitespace-nowrap', ST[v.tone])}>{v.label}</span>
+            <span className={cn('max-w-full truncate rounded-full px-2.5 py-[3px] text-[11.5px] leading-[1.4] font-bold', ST[v.tone])}>{v.label}</span>
+          ) : isError ? (
+            <span className="text-[11.5px] font-bold text-coral-text">Can't load</span>
           ) : (
             <span className="h-5 w-20 rounded-full bg-sand motion-safe:animate-pulse" />
           )}
@@ -148,7 +150,7 @@ export function HomePage() {
   return (
     <main className="grid min-h-full w-full grid-rows-[1fr_auto] gap-4 p-4">
       <section className="mx-auto grid w-full max-w-[780px] content-center text-center">
-        <h1 className="font-display text-[54px] leading-none tracking-[-0.04em]">{greeting()}, Clara.<br />What did you see today?</h1>
+        <h1 className="font-display text-[34px] leading-none sm:text-[54px] tracking-[-0.04em]">{greeting()}, Clara.<br />What did you see today?</h1>
         <p className="mt-3.5 mb-[26px] text-base text-muted">Drop a visit in any order. I'll sort it, fill the checklist and only ask what needs you.</p>
         <Composer
           variant="drop"
@@ -158,6 +160,18 @@ export function HomePage() {
           onFiles={(files) => void route({ files })}
           placeholder={list[0] ? `Or ask: "What's open at ${shortName(list[0])}?"` : 'Or ask a question'}
         />
+        {!pending && list[0] && (
+          <ul aria-label="Try asking" className="mt-3 flex flex-wrap justify-center gap-2">
+            {[`What blocks planning at ${shortName(list[0])}?`, `What's still open at ${shortName(list[0])}?`, `What should I ask the homeowner at ${shortName(list[0])}?`].map((ask) => (
+              <li key={ask}>
+                <button type="button" onClick={() => void route({ ask })}
+                  className="min-h-9 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink motion-reduce:hover:translate-y-0">
+                  {ask}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {pending && (
           <Router key={JSON.stringify([pending.ask, pending.files?.map((f) => f.name)])} pending={pending} sites={list}
             onPick={pick} onCancel={() => setPending(null)} />
