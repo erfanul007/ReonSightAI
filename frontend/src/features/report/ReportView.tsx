@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
-import { Sun } from 'lucide-react'
+import { Printer, Sun } from 'lucide-react'
 import type { SiteSnapshot } from '@/api/types'
-import { Pill } from '@/components/ui'
+import { Button, Pill } from '@/components/ui'
 import { buildHouseModel, HouseWithCallouts, type HouseMarker } from '@/features/house'
-import { joinParts, shortName, town } from '@/lib/domain'
+import { citationCount, joinParts, shortName, town } from '@/lib/domain'
 import { cn } from '@/lib/utils'
 import { DrillDown, type Drill } from './DrillDown'
 import { attentionRows, decisionsOf, describeMarker, verdictOf } from './model'
@@ -100,10 +100,25 @@ export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapsh
             <h1 className="font-display text-[44px] font-extrabold leading-none tracking-[-0.035em] text-ink">{shortName(snapshot.site.name)}</h1>
           )}
           <p className="mt-2.5 text-[14px] text-muted">
-            {joinParts(snapshot.site.address && town(snapshot.site.address), 'site visit report')} · <time dateTime={snapshot.run.finishedAt ?? snapshot.site.lastUpdated}>{reportDate(snapshot)}</time>
+            {embedded ? (
+              <>
+                <b className="font-semibold text-ink tabular">{snapshot.readiness.answered} of {snapshot.readiness.applicable}</b> answered ·{' '}
+                <span className="tabular">{citationCount(snapshot)}</span> citations to the evidence ·{' '}
+              </>
+            ) : (
+              `${joinParts(snapshot.site.address && town(snapshot.site.address), 'site visit report')} · `
+            )}
+            <time dateTime={snapshot.run.finishedAt ?? snapshot.site.lastUpdated}>{reportDate(snapshot)}</time>
           </p>
         </div>
-        <Pill tone={approved ? 'leaf' : 'coral'}>{approved ? 'Approved on this device' : 'Draft · not approved'}</Pill>
+        <div className="flex items-center gap-2">
+          <Pill tone={approved ? 'leaf' : 'coral'}>{approved ? 'Approved on this device' : 'Draft · not approved'}</Pill>
+          {embedded && (
+            <Button size="sm" onClick={() => navigate(`/sites/${snapshot.site.id}/report/print`)}>
+              <Printer className="size-3.5" aria-hidden /> Print or PDF
+            </Button>
+          )}
+        </div>
       </header>
 
       <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_400px]">

@@ -43,7 +43,7 @@ test.describe('demo storyboard on the mock', () => {
 
   test('1 · home: replaying the visit opens the live workspace', async () => {
     await shot(page, '01-home')
-    await page.getByRole('button', { name: /Replay the demo visit/ }).click()
+    await page.getByRole('button', { name: /come together/ }).click()
     await expect(page).toHaveURL(/\/sites\/site-demo/)
     await expect(page.getByText('From evidence to answers')).toBeVisible()
     await shot(page, '02-working')
