@@ -26,14 +26,29 @@ _CUES = [
     re.compile(
         r"(?:^|[.!?…]\s+)(?:okay[.,]?\s+|right[.,]?\s+|thanks[.,]?\s+)?(photos?|pictures?|close-ups?)\b", re.I
     ),
+    # German, as Reonic's consultants speak it on site ("Ich mach mal ein Foto vom Zählerschrank.")
+    re.compile(
+        r"\b(mach|mache|machen|nehm|nehme|schieß|schieße)\b[^.?!…]{0,30}?\b(fotos?|bild(?:er)?|aufnahmen?|nahaufnahmen?)\b",
+        re.I,
+    ),
+    re.compile(r"\b(ich\s+)?(fotografiere|filme)\b|\b(fotografier|film)\s+(ich|das|den|die|mal)\b", re.I),
+    re.compile(
+        r"(?:^|[.!?…]\s+)(?:okay[.,]?\s+|gut[.,]?\s+|so[.,]?\s+|danke[.,]?\s+)?(foto|fotos|bild)\b", re.I
+    ),
 ]
-_NEGATED = re.compile(r"\b(didn't|did not|never|haven't|have not|don't|do not|can't|cannot)\b", re.I)
-_SHOWING = re.compile(r"\bshow you (a|the|some) (video|photos?|pictures?)\b", re.I)
-_VIDEO = re.compile(r"\b(film|video|record)\b", re.I)
+_NEGATED = re.compile(
+    r"\b(didn't|did not|never|haven't|have not|don't|do not|can't|cannot|nicht|kein|keine|keinen|nie)\b", re.I
+)
+_SHOWING = re.compile(
+    r"\bshow you (a|the|some) (video|photos?|pictures?)\b|\bzeig\w* (ihnen|dir|euch) (ein|das|die)\b", re.I
+)
+_VIDEO = re.compile(r"\b(film|filme|filmen|video|record)\b", re.I)
 # "And one of the outside spot for the core hole" right after a promise is another shot.
-_ANOTHER = re.compile(r"^\s*(?:and\s+)?one\s+of\b", re.I)
+_ANOTHER = re.compile(r"^\s*(?:and\s+)?one\s+of\b|^\s*(?:und\s+)?(?:noch\s+)?eins?\s+von\b", re.I)
 _RETAKE = re.compile(
-    r"^\s*(?:hm+\.?\s*)?(?:[\w\s]{0,30}[.,]\s*)?(?:and\s+)?one more\b|\btake that again\b", re.I
+    r"^\s*(?:hm+\.?\s*)?(?:[\w\s]{0,30}[.,]\s*)?(?:and\s+)?one more\b|\btake that again\b"
+    r"|^\s*(?:[\w\s]{0,30}[.,]\s*)?noch (eins|einmal|mal)\b|\bnochmal\b",
+    re.I,
 )
 _SENTENCE = re.compile(r"(?<=[.!?…])\s+")
 
@@ -52,7 +67,11 @@ def _p(*pairs: tuple[str, float]) -> tuple[tuple[re.Pattern[str], float], ...]:
     return tuple((re.compile(rx, re.I), w) for rx, w in pairs)
 
 
-_HOLE = re.compile(r"\b(core hole|the hole|drill|opening through|wall opening|penetration)\b", re.I)
+_HOLE = re.compile(
+    r"\b(core hole|the hole|drill|opening through|wall opening|penetration"
+    r"|kernbohrung|wanddurchführung|durchbruch|bohrung|das loch)\b",
+    re.I,
+)
 
 RULES: tuple[Rule, ...] = (
     Rule(
@@ -219,6 +238,53 @@ RULES: tuple[Rule, ...] = (
         None,
         _p((r"\bmanifold\b", 3), (r"\bunderfloor\b", 1.5)),
     ),
+)
+_GERMAN: dict[str, tuple[tuple[str, float], ...]] = {
+    "heating": (
+        (r"\b(heizkessel|kessel|ölheizung|gasheizung|gastherme|therme|brenner)\b", 2),
+        (r"\btypenschild\b", 3),
+    ),
+    "indoor": (
+        (r"\b(innengerät|inneneinheit|hydraulikmodul|pufferspeicher)\b", 3),
+        (r"\bwo (jetzt )?der kessel steht\b", 3),
+    ),
+    "penetration_inside": ((r"\b(von innen|innen|hier drin)\b", 3),),
+    "penetration_outside": ((r"\b(von außen|außen|draußen|kommt raus)\b", 3),),
+    "outdoor": ((r"\b(umgebung|außengerät|außeneinheit|aufstellort)\b", 3),),
+    "meter_cabinet": (
+        (r"\bzählerschrank\w*\b", 3),
+        (r"\b(tür|schrank) (auf|offen)\b|\boffenen? schrank\b", 2),
+    ),
+    "meter_1_8_0": (
+        (r"\b(zählernummer|zählerstand)\b|\bzähler\b(?!schrank)", 3),
+        (r"\beins[\s,.-]*(punkt[\s,.-]*)?acht\b", 2.5),
+    ),
+    "meter_2_8_0": (
+        (r"\bzwei[\s,.-]*(punkt[\s,.-]*)?acht\b|\beinspeisung\b|\beingespeist\b", 3),
+        (r"\bbalkonkraftwerk\b", 2),
+    ),
+    "connection_box": (
+        (r"\b(hausanschlusskasten|hausanschluss|hak)\b", 4),
+        (r"\bgraue[rn]? kasten\b", 2),
+        (r"\bnetzbetreiber\b", 1.5),
+        (r"\bgeschlossen\b|\bzu\b", 1),
+    ),
+    "scaffolding": ((r"\bgerüst\w*\b", 3),),
+    "roof_tile": (
+        (r"\b(dach)?ziegel\w*\b|\bdachstein\w*\b|\bnahaufnahme\b", 3),
+        (r"\bbiberschwanz\b|\bpfanne\b", 2),
+    ),
+    "roof": (
+        (r"\b(dachfläche\w*|dachseite\w*)\b", 3),
+        (r"\bdrohne\b", 2),
+        (r"\b(gaube\w*|schornstein)\b", 2),
+    ),
+    "solar_thermal": ((r"\b(kollektor\w*|solarthermie)\b", 3),),
+    "manifold": ((r"\b(heizkreisverteiler|verteiler)\b", 3), (r"\bfußbodenheizung\b", 1.5)),
+}
+RULES = tuple(
+    Rule(r.key, r.subject, r.title, r.patterns + _p(*_GERMAN.get(r.key, ())), r.requires, r.ask)
+    for r in RULES
 )
 THRESHOLD = 2.5
 # position weights: the cue sentence, the rest of its segment, then the segments before it, then the one after

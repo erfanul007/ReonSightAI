@@ -47,10 +47,82 @@ SCALES = {"hundred": 100, "thousand": 1000}
 # German meter IDs (DIN 43863-5): one digit, a 3-letter manufacturer code, 8 to 10 digits.
 METER_ID = re.compile(r"^\d[A-Z]{3}\d{8,10}$")
 _REGISTER = re.compile(
-    r"\b(?P<a>one|two|1|2)[\s-]*point[\s-]*eight(?:[\s-]*point[\s-]*(?:zero|oh))?\b|\b(?P<b>[12])\.8\.0\b",
+    r"\b(?P<a>one|two|1|2)[\s-]*point[\s-]*eight(?:[\s-]*point[\s-]*(?:zero|oh))?\b|\b(?P<b>[12])\.8\.0\b"
+    r"|\b(?P<c>eins|zwei)[\s,.-]*(?:punkt[\s,.-]*)?acht(?:[\s,.-]*(?:punkt[\s,.-]*)?null)?\b",
     re.I,
 )
-_TOKEN = re.compile(r"[A-Za-z]+|\d+")
+_TOKEN = re.compile(r"[^\W\d_]+|\d+")
+
+# German, as read aloud at a German meter ("eins E S Y, eins eins sechs eins …", "einundsechzigtausend …")
+DE_DIGITS = {
+    "null": 0,
+    "eins": 1,
+    "zwei": 2,
+    "zwo": 2,
+    "drei": 3,
+    "vier": 4,
+    "fünf": 5,
+    "sechs": 6,
+    "sieben": 7,
+    "acht": 8,
+    "neun": 9,
+}
+_DE_UNITS = {**DE_DIGITS, "ein": 1, "eine": 1}
+_DE_TEENS = {
+    "zehn": 10,
+    "elf": 11,
+    "zwölf": 12,
+    "dreizehn": 13,
+    "vierzehn": 14,
+    "fünfzehn": 15,
+    "sechzehn": 16,
+    "siebzehn": 17,
+    "achtzehn": 18,
+    "neunzehn": 19,
+}
+_DE_TENS = {
+    "zwanzig": 20,
+    "dreißig": 30,
+    "vierzig": 40,
+    "fünfzig": 50,
+    "sechzig": 60,
+    "siebzig": 70,
+    "achtzig": 80,
+    "neunzig": 90,
+}
+
+
+def _de_below_100(w: str) -> int | None:
+    if w == "":
+        return 0
+    for table in (_DE_UNITS, _DE_TEENS, _DE_TENS):
+        if w in table:
+            return table[w]
+    if "und" in w:
+        unit, _, tens = w.partition("und")
+        if unit in _DE_UNITS and tens in _DE_TENS:
+            return _DE_UNITS[unit] + _DE_TENS[tens]
+    return None
+
+
+def _de_below_1000(w: str) -> int | None:
+    if "hundert" not in w:
+        return _de_below_100(w)
+    left, _, right = w.partition("hundert")
+    hundreds, rest = (_de_below_100(left) or 1) if left else 1, _de_below_100(right)
+    return None if rest is None else hundreds * 100 + rest
+
+
+def parse_german_number(word: str) -> int | None:
+    """German cardinal, written as one word ("einundsechzigtausendachthundertvierundsiebzig" → 61874)."""
+    w = word.lower()
+    if "tausend" in w:
+        left, _, right = w.partition("tausend")
+        thousands = _de_below_1000(left) if left else 1
+        rest = _de_below_1000(right)
+        return None if thousands is None or rest is None else thousands * 1000 + rest
+    value = _de_below_1000(w)
+    return value if value is not None and w not in ("ein", "eine") else None
 
 
 @dataclass(frozen=True)
@@ -67,7 +139,7 @@ class SpokenReading:
 def _digit(tok: str) -> str | None:
     if tok.isdigit() and len(tok) <= 4:
         return tok
-    d = DIGITS.get(tok.lower())
+    d = DIGITS.get(tok.lower(), DE_DIGITS.get(tok.lower()))
     return str(d) if d is not None else None
 
 
@@ -137,6 +209,16 @@ def largest_number(text: str) -> int | None:
     """The largest run of number words (or digits) in the text."""
     best: int | None = None
     run: list[str] = []
+    de_run: list[str] = []  # "einundsechzigtausend achthundertvierundsiebzig" is one number in two words
+    for tok in [*re.findall(r"[^\W\d_]+", text.lower()), "."]:
+        if tok not in _NUMBER_WORDS and parse_german_number(tok) is not None:
+            de_run.append(tok)
+            continue
+        if de_run:
+            value = parse_german_number("".join(de_run))
+            if value is not None and (best is None or value > best):
+                best = value
+        de_run = []
     for tok in [*re.findall(r"[A-Za-z]+(?:-[A-Za-z]+)*|\d[\d.,]*", text), "."]:
         parts = tok.lower().split("-")
         if all(p in _NUMBER_WORDS for p in parts):
@@ -176,9 +258,14 @@ def extract(segments: list[dict], consultant: str | None) -> list[SpokenReading]
         rest = _blank(text, [(a, b) for _, a, b in spans])
         registers = list(_REGISTER.finditer(rest))
         if registers:
-            a = (registers[-1].group("a") or registers[-1].group("b") or "").lower()
-            armed = ("register_2_8_0" if a in ("two", "2") else "register_1_8_0", idx)
-        elif re.search(r"\bthe reading is\b", rest, re.I) and last_meter and idx - last_meter[1] <= 1:
+            last = registers[-1]
+            a = (last.group("a") or last.group("b") or last.group("c") or "").lower()
+            armed = ("register_2_8_0" if a in ("two", "2", "zwei") else "register_1_8_0", idx)
+        elif (
+            re.search(r"\bthe reading is\b|\bzählerstand\b|\bder stand\b", rest, re.I)
+            and last_meter
+            and idx - last_meter[1] <= 1
+        ):
             armed = ("register_1_8_0", idx)
         if armed is None:
             continue
