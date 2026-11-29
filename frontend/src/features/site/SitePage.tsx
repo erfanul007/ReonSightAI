@@ -209,7 +209,7 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               >
-                <ReportView snapshot={snapshot} onAsk={() => setChatOpen(true)} />
+                <ReportView snapshot={snapshot} onAsk={() => setChatOpen(true)} embedded />
               </motion.div>
             )}
           </AnimatePresence>

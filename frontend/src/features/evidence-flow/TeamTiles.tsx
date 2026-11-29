@@ -19,8 +19,7 @@ function stateOf(stages: readonly RunStage[], s: SiteSnapshot): State {
   if (s.run.status !== 'running' || !s.run.stage) return 'waiting'
   const now = ORDER.indexOf(s.run.stage)
   if (stages.includes(s.run.stage)) return 'working'
-  // The Analyst publishes after the Skeptic: done only when every one of its stages is behind us.
-  return stages.every((st) => ORDER.indexOf(st) < now) ? 'done' : 'waiting'
+    return stages.some((st) => ORDER.indexOf(st) < now) ? 'done' : 'waiting'
 }
 
 /** "The team working on your visit": business roles, never "agent 3 running" (UI_UX §1.7). */
@@ -36,19 +35,19 @@ export function TeamTiles({ snapshot, className, vertical }: { snapshot: SiteSna
           <li
             key={t.id}
             className={cn(
-              'flex flex-col rounded-[14px] border p-3 transition-colors duration-500', vertical ? 'min-h-0' : 'min-h-[112px]',
+              'flex flex-col rounded-[14px] border transition-colors duration-500', vertical ? 'grid min-h-0 grid-cols-[1fr_auto] items-baseline gap-x-2 px-3 py-2.5' : 'min-h-[112px] p-3',
               st === 'working' && 'border-sun bg-sun',
               st === 'done' && 'border-transparent bg-mint',
               st === 'waiting' && 'border-line bg-sand',
             )}
           >
             <b className="font-display text-[14px] font-extrabold">{t.name}</b>
-            <span className={cn('mt-0.5 text-[11.5px] leading-snug', st === 'working' ? 'text-ink/80' : 'text-muted', vertical && st !== 'working' && 'sr-only')}>{t.job}</span>
-            <span className={cn('mt-auto text-[11.5px] font-bold', vertical ? 'pt-1' : 'pt-2')}>
+            <span className={cn('mt-0.5 text-[11.5px] leading-snug', st === 'working' ? 'text-ink/80' : 'text-muted', vertical && 'col-span-2', vertical && st !== 'working' && 'sr-only')}>{t.job}</span>
+            <span className={cn('mt-auto text-[11.5px] font-bold', vertical ? 'col-start-2 row-start-1' : 'pt-2')}>
               {st === 'done' ? <span className="text-leaf">Done</span> : st === 'working' ? 'Working' : <span className="text-muted">Waiting</span>}
             </span>
             {st === 'working' && t.id === 'investigator' && (
-              <span className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink/15" aria-hidden>
+              <span className={cn('mt-1.5 h-1 overflow-hidden rounded-full bg-ink/15', vertical && 'col-span-2')} aria-hidden>
                 <motion.span
                   className="block h-full rounded-full bg-ink"
                   initial={false}
@@ -62,7 +61,7 @@ export function TeamTiles({ snapshot, className, vertical }: { snapshot: SiteSna
       })}
       <li
         className={cn(
-          'flex flex-col rounded-[14px] border p-3', vertical ? 'min-h-0' : 'min-h-[112px]',
+          'flex flex-col rounded-[14px] border', vertical ? 'grid min-h-0 grid-cols-[1fr_auto] items-baseline gap-x-2 px-3 py-2.5' : 'min-h-[112px] p-3',
           yours > 0 && snapshot.run.status !== 'running' ? 'border-ink bg-ink text-white shadow-sticker' : 'border-line bg-sand',
         )}
       >
@@ -70,7 +69,7 @@ export function TeamTiles({ snapshot, className, vertical }: { snapshot: SiteSna
         <span className={cn('mt-0.5 text-[11.5px] leading-snug', yours > 0 && snapshot.run.status !== 'running' ? 'text-sage' : 'text-muted', vertical && 'sr-only')}>
           Decide what only a person can
         </span>
-        <span className={cn('mt-auto text-[11.5px] font-bold', vertical ? 'pt-1' : 'pt-2')}>
+        <span className={cn('mt-auto text-[11.5px] font-bold', vertical ? 'col-start-2 row-start-1' : 'pt-2')}>
           {snapshot.run.status === 'running' ? (
             <span className="text-muted">Waiting</span>
           ) : yours > 0 ? (

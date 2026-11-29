@@ -71,7 +71,8 @@ function ComponentIndex({ snapshot, markers, selectedId, onSelect }: { snapshot:
 }
 
 /** RF report (UI_UX §7): house hero, verdict, attention by who acts, checklist bars, provenance, decisions. */
-export function ReportView({ snapshot, onAsk }: { snapshot: SiteSnapshot; onAsk?: () => void }) {
+/** `embedded`: inside the site page, whose header already names the site. */
+export function ReportView({ snapshot, onAsk, embedded }: { snapshot: SiteSnapshot; onAsk?: () => void; embedded?: boolean }) {
   const navigate = useNavigate()
   const model = useMemo(() => buildHouseModel(snapshot.entities, snapshot.findings), [snapshot.entities, snapshot.findings])
   const markers = useMemo(() => [...model.markers, ...model.unplaced], [model])
@@ -89,10 +90,14 @@ export function ReportView({ snapshot, onAsk }: { snapshot: SiteSnapshot; onAsk?
   const describe = useCallback((m: HouseMarker) => describeMarker(snapshot, m), [snapshot])
 
   return (
-    <div className="mx-auto w-full max-w-[1360px] px-4 pb-28 pt-8 sm:px-6 lg:px-10">
+    <div className={embedded ? 'mx-auto w-full max-w-[1360px] pb-28' : 'mx-auto w-full max-w-[1360px] px-4 pb-28 pt-8 sm:px-6 lg:px-10'}>
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 className="font-display text-[44px] font-extrabold leading-none tracking-[-0.035em] text-ink">{shortName(snapshot.site.name)}</h1>
+          {embedded ? (
+            <h2 className="font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink">Site visit report</h2>
+          ) : (
+            <h1 className="font-display text-[44px] font-extrabold leading-none tracking-[-0.035em] text-ink">{shortName(snapshot.site.name)}</h1>
+          )}
           <p className="mt-2.5 text-[14px] text-muted">
             {town(snapshot.site.address)} · site visit report · <time dateTime={snapshot.run.finishedAt ?? snapshot.site.lastUpdated}>{reportDate(snapshot)}</time>
           </p>

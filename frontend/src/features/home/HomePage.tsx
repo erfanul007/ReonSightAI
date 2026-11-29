@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useQueries } from '@tanstack/react-query'
+import { useQueries, useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Play } from 'lucide-react'
 import { api } from '@/api'
+import { HTTP_MODE } from '@/api/http/client'
+import { unanalysedDemo } from '@/api/mock/mockApi'
 import { keys, useSites } from '@/api/hooks'
 import type { SiteSnapshot, SiteSummary } from '@/api/types'
 import { Logo, Tag } from '@/components/ui'
@@ -19,6 +21,7 @@ const EASE = [0.16, 1, 0.3, 1] as const
 export function HomePage() {
   const reduce = useReducedMotion()
   const navigate = useNavigate()
+  const qc = useQueryClient()
   const me = useInstaller()
   const sites = useSites()
   const snaps = useQueries({
@@ -106,15 +109,24 @@ export function HomePage() {
           </motion.div>
           {demo && !pending && (
             <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-5 flex justify-center">
-              <Link
-                to={`/sites/${demo.id}`}
+              <button
+                type="button"
+                onClick={async () => {
+                  // Mock mode replays the visit from the start, clearly labelled DEMO; live mode opens the seeded site.
+                  if (!HTTP_MODE) {
+                    await unanalysedDemo()
+                    await api.startRun(demo.id)
+                    await qc.invalidateQueries({ queryKey: keys.snapshot(demo.id) })
+                  }
+                  navigate(`/sites/${demo.id}`)
+                }}
                 className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold transition-colors hover:border-ink"
               >
                 <span className="grid size-6 place-items-center rounded-full bg-leaf text-white">
                   <Play className="size-3 fill-current" aria-hidden />
                 </span>
-                Open the demo visit · {shortName(demo.name)}
-              </Link>
+                {HTTP_MODE ? 'Open' : 'Replay'} the demo visit · {shortName(demo.name)}
+              </button>
             </motion.div>
           )}
         </section>

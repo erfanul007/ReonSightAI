@@ -9,7 +9,7 @@ import { commit, currentState, locked, observeHomeownerJobs, saveInvitation, sna
 import { prepareUpload, restoreUpload } from './uploads'
 import { mockCopilot, mockDraft, mockList, mockSend } from './copilot'
 
-export { resetDemo } from './store'
+export { resetDemo, unanalysedDemo } from './store'
 
 const TOKEN = 'demo-invite'
 const latency = (ms = 150) => pause(ms)
