@@ -5,6 +5,8 @@ import {
   Send, Video,
 } from 'lucide-react'
 import { useSnapshot } from '@/api/hooks'
+import { isNotFound } from '@/lib/utils'
+import { SiteError } from '@/features/site/SiteStates'
 import { HTTP_MODE } from '@/api/http/client'
 import type { Evidence } from '@/api/types'
 import { formatTime } from '@/lib/utils'
@@ -34,6 +36,9 @@ export function PromiseLedgerPage() {
     () => new Map((snapshot.data?.evidence ?? []).map((e) => [e.id, e])),
     [snapshot.data?.evidence],
   )
+
+  // an unknown site gets the app's own not-found page, not a retry button
+  if (isNotFound(ledger.error) || isNotFound(snapshot.error)) return <SiteError notFound />
 
   const focus = (id: string) => {
     setCurrent(id)
