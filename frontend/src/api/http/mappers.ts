@@ -90,11 +90,17 @@ export function mapEvidence(rows: Wire.Evidence[]): UI.Evidence[] {
   })
 }
 
-export function mapRun(run: Wire.Run | null): UI.Run {
+/** `siteInputRevision`: evidence added after a finished run makes its result stale (X1), which the API leaves to clients. */
+export function mapRun(run: Wire.Run | null, siteInputRevision?: number): UI.Run {
   const status = run?.status
+  const behind = run != null && siteInputRevision != null && siteInputRevision > run.input_revision
   return {
     id: run?.id ?? '',
-    status: status === 'queued' ? 'running' : status === 'interrupted' ? 'failed' : status ?? 'idle',
+    status:
+      status === 'queued' ? 'running'
+      : status === 'interrupted' ? 'failed'
+      : (status === 'completed' || status === 'partial') && behind ? 'stale'
+      : status ?? 'idle',
     stage: null,
     processedSources: 0,
     totalSources: 0,
@@ -281,7 +287,7 @@ export function mapSnapshot(rows: SnapshotRows): UI.SiteSnapshot {
     entities,
     findings,
     clarifications: rows.clarifications.map((row) => mapClarification(row, evidenceId)),
-    run: mapRun(rows.site.latest_run),
+    run: mapRun(rows.site.latest_run, rows.site.input_revision),
     readiness: {
       ready: rows.findings !== null && ready.ready && blockers.length === 0 && missingRequired.length === 0,
       blockers, missingRequired, answered, applicable,
