@@ -13,6 +13,7 @@ import { renderCard } from './cards'
 import { canStart, overlay, sitePhase, type SitePhase } from './phase'
 import { CanvasSlot, LastResult } from './slots'
 import { Pocket, useIsPhone } from './mobile'
+import { PromiseEntryLink } from '@/features/promises'
 
 /** What the home composer hands to a site through router state (no create-site API yet). */
 export type SiteHandoff = { ask?: string; files?: File[] }
@@ -190,7 +191,10 @@ function TopBar({ snapshot }: { snapshot: SiteSnapshot }) {
         <h1 className="font-display text-[28px] leading-none tracking-[-0.03em]">{street || name}</h1>
         <p className="mt-[3px] text-[13px] text-muted">{sub}</p>
       </div>
-      <TopPill snapshot={snapshot} className="ml-auto" />
+      <div className="ml-auto flex items-center gap-2">
+        <PromiseEntryLink siteId={snapshot.site.id} />
+        <TopPill snapshot={snapshot} />
+      </div>
     </header>
   )
 }
@@ -202,7 +206,10 @@ function Crumb({ snapshot }: { snapshot: SiteSnapshot }) {
       <Link to="/" className="rounded-control text-[13px] font-semibold text-muted hover:text-ink">Sites</Link>
       <span aria-hidden className="text-stone">/</span>
       <span className="text-[13px] font-semibold">{snapshot.site.name}</span>
-      <TopPill snapshot={snapshot} className="ml-auto" />
+      <div className="ml-auto flex items-center gap-2">
+        <PromiseEntryLink siteId={snapshot.site.id} />
+        <TopPill snapshot={snapshot} />
+      </div>
     </header>
   )
 }

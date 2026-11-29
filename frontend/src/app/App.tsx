@@ -6,6 +6,7 @@ import { HomePage } from '@/features/home/HomePage'
 import { SitePage } from '@/features/site/SitePage'
 import { ReportPrintPage } from '@/features/report/ReportPrintPage'
 import { HomeownerPage } from '@/features/homeowner/HomeownerPage'
+import { PromiseLedgerPage } from '@/features/promises'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, retry: 1 } } })
 
@@ -30,6 +31,7 @@ export function App() {
             <Route element={<InstallerShell />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/sites/:siteId" element={<SitePage />} />
+              <Route path="/sites/:siteId/promises" element={<PromiseLedgerPage />} />
             </Route>
             <Route path="/sites/:siteId/report/print" element={<ReportPrintPage />} />
             <Route path="/invite/:token" element={<HomeownerPage />} />
