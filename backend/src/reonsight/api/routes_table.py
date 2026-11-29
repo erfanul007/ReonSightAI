@@ -59,4 +59,7 @@ ROUTES: list[RouteSpec] = [
     RouteSpec("GET", "/sites/{site_id}/followups", "P"),
     RouteSpec("POST", "/sites/{site_id}/followups", "P"),
     RouteSpec("POST", "/sites/{site_id}/followups/{followup_id}:send", "P"),
+    # Promise ledger (spec 2026-11-29-promise-ledger)
+    RouteSpec("GET", "/sites/{site_id}/promises", "P"),
+    RouteSpec("POST", "/sites/{site_id}/promises/{promise_id}:request", "P", True),
 ]

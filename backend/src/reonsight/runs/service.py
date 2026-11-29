@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -12,25 +13,36 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from reonsight.db import models
 from reonsight.db.session import get_sessionmaker
 from reonsight.integrations.model import ModelClient
+from reonsight.integrations.recorded import RecordingModel, ReplayModel
 from reonsight.pipeline import graph
 from reonsight.pipeline.budget import BudgetedModel
 from reonsight.pipeline.context import RunContext, RunResult
 from reonsight.pipeline.routing import get_routing
 from reonsight.runs import events
 from reonsight.runs.locks import site_lock
-from reonsight.settings import get_settings
+from reonsight.settings import REPO_ROOT, get_settings
 
 log = logging.getLogger(__name__)
 _tasks: set[asyncio.Task] = set()
 
 
+def _repo_path(path: Path) -> Path:
+    return path if path.is_absolute() else REPO_ROOT / path
+
+
 def _default_model() -> ModelClient:
     from reonsight.integrations.gemini import GeminiClient
 
-    key = get_settings().gemini_api_key
+    settings = get_settings()
+    if settings.model_replay_path is not None:
+        return ReplayModel(_repo_path(settings.model_replay_path))
+    key = settings.gemini_api_key
     if key is None or not key.get_secret_value():
         raise RuntimeError("GEMINI_API_KEY is not set")
-    return GeminiClient(key.get_secret_value(), get_routing())
+    client = GeminiClient(key.get_secret_value(), get_routing())
+    if settings.model_record_path is not None:
+        return RecordingModel(client, _repo_path(settings.model_record_path))
+    return client
 
 
 # Tests replace this with a scripted fake; production builds the Gemini client lazily.

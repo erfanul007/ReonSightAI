@@ -29,7 +29,9 @@ from reonsight.pipeline.stages.analyst import SegmentRef, analyze_segment, build
 from reonsight.pipeline.stages.investigator import EXTRACTORS, PROMPT_NAMES
 from reonsight.pipeline.state import RunState
 from reonsight.pipeline.validate import EvidenceInfo, Validated, validate_proposal
+from reonsight.promises import ledger as promise_ledger
 from reonsight.runs import events
+from reonsight.sites.service import bump_revision
 
 
 def _ctx(config: RunnableConfig) -> RunContext:
@@ -317,6 +319,10 @@ async def publish(state: RunState, config: RunnableConfig) -> RunState:
             },
             only=state.get("publish_items"),
         )
+        if not result.stale and await promise_ledger.sync_findings(
+            session, ctx.site_id, ctx.run_id, ctx.input_revision
+        ):
+            await bump_revision(session, ctx.site_id)
     events.notify(ctx.site_id)
     if result.stale:
         return {"outcome": "stale"}
