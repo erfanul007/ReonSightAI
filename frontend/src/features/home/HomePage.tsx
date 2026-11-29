@@ -69,7 +69,7 @@ export function HomePage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col px-6">
-        <section className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center py-14 text-center">
+        <section className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center py-10 text-center">
           <motion.h1
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -108,26 +108,19 @@ export function HomePage() {
             {error && <p className="mt-3 text-center text-[13px] font-semibold text-coral-text" role="alert">{error}</p>}
           </motion.div>
           {demo && !pending && (
-            <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-5 flex justify-center">
-              <button
-                type="button"
-                onClick={async () => {
-                  // Mock mode replays the visit from the start, clearly labelled DEMO; live mode opens the seeded site.
-                  if (!HTTP_MODE) {
-                    await unanalysedDemo()
-                    await api.startRun(demo.id)
-                    await qc.invalidateQueries({ queryKey: keys.snapshot(demo.id) })
-                  }
-                  navigate(`/sites/${demo.id}`)
-                }}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold transition-colors hover:border-ink"
-              >
-                <span className="grid size-6 place-items-center rounded-full bg-leaf text-white">
-                  <Play className="size-3 fill-current" aria-hidden />
-                </span>
-                {HTTP_MODE ? 'Open' : 'Replay'} the demo visit · {shortName(demo.name)}
-              </button>
-            </motion.div>
+            <DemoCard
+              site={demo}
+              snapshot={snaps[list.indexOf(demo)]?.data}
+              onPlay={async () => {
+                // Mock mode replays the visit from the start, clearly labelled DEMO; live mode opens the seeded site.
+                if (!HTTP_MODE) {
+                  await unanalysedDemo()
+                  await api.startRun(demo.id)
+                  await qc.invalidateQueries({ queryKey: keys.snapshot(demo.id) })
+                }
+                navigate(`/sites/${demo.id}`)
+              }}
+            />
           )}
         </section>
 
@@ -247,5 +240,44 @@ function WhichSite({
         </button>
       </div>
     </div>
+  )
+}
+
+/** The first thing a visitor can do: the demo visit, shown as its own finished house, one click from replaying. */
+function DemoCard({ site, snapshot, onPlay }: { site: SiteSummary; snapshot?: SiteSnapshot; onPlay: () => void }) {
+  const reduce = useReducedMotion()
+  const model = useMemo(() => buildHouseModel(snapshot?.entities ?? [], snapshot?.findings ?? []), [snapshot])
+  const count = (kind: string) => snapshot?.evidence.filter((e) => e.kind === kind).length ?? 0
+  const photos = count('photo')
+  const clips = count('video')
+  return (
+    <motion.button
+      type="button"
+      onClick={onPlay}
+      initial={reduce ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3, duration: 0.5, ease: EASE }}
+      className="group mt-5 flex w-full items-center gap-4 rounded-tile border border-line bg-surface p-2.5 pr-4 text-left transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-ink hover:shadow-sticker"
+    >
+      <span className="relative h-[92px] w-[124px] shrink-0 overflow-hidden rounded-[14px] bg-[linear-gradient(180deg,var(--color-sky-soft),var(--color-bg))]">
+        <IsoHouse model={model} size="mini" className="absolute inset-0" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5 text-[11.5px] font-bold text-muted">
+          Demo visit <Tag tone="sun" className="px-1.5 py-0 text-[9.5px] tracking-[0.06em]">DEMO</Tag>
+        </span>
+        <b className="mt-0.5 block truncate font-display text-[19px] leading-tight font-extrabold tracking-[-0.02em]">
+          Watch {shortName(site.name)} come together
+        </b>
+        <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">
+          {photos > 0
+            ? `${photos} photos${clips ? `, ${clips === 1 ? 'a clip' : `${clips} clips`}` : ''} and the conversation become a cited checklist.`
+            : 'Photos, a clip and the conversation become a cited checklist.'}
+        </span>
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-btn bg-sun px-3.5 py-2.5 text-[13.5px] font-bold text-ink transition-transform group-hover:translate-x-0.5">
+        <Play className="size-3.5 fill-current" aria-hidden /> {HTTP_MODE ? 'Open' : 'Replay'}
+      </span>
+    </motion.button>
   )
 }
