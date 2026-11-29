@@ -209,3 +209,17 @@ async def test_sync_is_idempotent(db, client):
     async with get_sessionmaker()() as session, session.begin():
         second = await ledger.sync_findings(session, site.id, None, 0)
     assert first == 9 and second == 0
+
+
+async def test_a_transcript_before_any_checklist_lists_promises_as_noted(db, client):
+    user = await f.user(db)
+    site = await f.site(db, user)
+    await db.commit()
+    async with get_sessionmaker()() as session:
+        await evidence.ingest_file(
+            session, site.id, _chunks(V3.read_bytes()), filename=V3.name, actor="professional", user_id=None
+        )
+        await session.commit()
+    body = await ledger_json(client, site)
+    assert body["counts"]["promised"] > 0 and body["counts"]["noted"] == body["counts"]["promised"]
+    assert all(r["check"] in ("info", "not_in_checklist") for r in body["readings"])

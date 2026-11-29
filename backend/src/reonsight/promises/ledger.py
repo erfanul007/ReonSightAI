@@ -133,10 +133,11 @@ async def _analysed_since(session: AsyncSession, site_id: UUID) -> datetime | No
 
 async def build(session: AsyncSession, site_id: UUID, *, analysed_now: bool = False) -> Ledger:
     """`analysed_now`: called from the publish step of a run, so this run counts as a finished analysis."""
-    checklist_row = await checklists.latest(session, site_id)
-    state = await checklists.load_state(session, checklist_row)
-    images = [i for i in state.checklist.items() if isinstance(i, ImageItem)]
-    shown = {k for k, v in state.applicability.items() if v != "hidden"}
+    chosen = await checklists.list_for_site(session, site_id)
+    # a site can hold a transcript before anyone picks a checklist: promises are then "noted", not an error
+    state = await checklists.load_state(session, chosen[-1]) if chosen else None
+    images = [i for i in state.checklist.items() if isinstance(i, ImageItem)] if state else []
+    shown = {k for k, v in state.applicability.items() if v != "hidden"} if state else set()
     source_ids = {
         str(r.id): r.source_id
         for r in await session.scalars(select(models.Evidence).where(models.Evidence.site_id == site_id))
@@ -239,10 +240,12 @@ def _reading_view(row: models.Evidence, r: readings.SpokenReading, state) -> Rea
     )
     if r.kind != "meter_number":
         return view
+    view.check = "not_in_checklist"
+    if state is None:
+        return view
     fields = [
         i for i in state.checklist.items() if isinstance(i, FreetextItem) and _METER_TITLE.search(i.title)
     ]
-    view.check = "not_in_checklist"
     for item in fields:
         value = (state.rows.get(item.id).value or {}) if state.rows.get(item.id) else {}
         text = value.get("text") if value.get("type") == "Freetext" else None
