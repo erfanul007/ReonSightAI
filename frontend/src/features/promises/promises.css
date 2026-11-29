@@ -666,6 +666,10 @@ button.rs-stat:hover {
 .rs-entry:hover {
   background: var(--color-sun-soft, #fff0d0);
 }
+.rs-entry b.rs-entry__count {
+  background: var(--color-sand, #f6ead4);
+  color: var(--color-ink, #10241c);
+}
 .rs-entry b {
   display: inline-flex;
   align-items: center;

@@ -5,7 +5,8 @@ import { MessageSquareQuote } from 'lucide-react'
 import { usePromiseLedger } from './usePromises'
 import './promises.css'
 
-/** The one way into the ledger from a site screen: "Said on site", with the count of promised photos missing.
+/** The one way into the ledger from a site screen: "Said on site", with the count of promised photos missing
+ *  (before any analysis: how many were promised, in a quiet badge).
  *  Renders nothing outside a QueryClientProvider (isolated screen tests). */
 export function PromiseEntryLink({ siteId }: { siteId: string }) {
   return useContext(QueryClientContext) ? <Entry siteId={siteId} /> : null
@@ -22,7 +23,7 @@ function Entry({ siteId }: { siteId: string }) {
       aria-label={`Said on site: ${data.counts.promised} photos promised${missing ? `, ${missing} not in the visit` : ''}`}
     >
       <MessageSquareQuote size={14} aria-hidden /> Said on site
-      {missing > 0 && <b>{missing}</b>}
+      {missing > 0 ? <b>{missing}</b> : !data.analysed && <b className="rs-entry__count">{data.counts.promised}</b>}
     </Link>
   )
 }
