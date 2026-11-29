@@ -44,6 +44,8 @@ class PromiseView:
     request_question: str | None = None
     finding_id: UUID | None = None
     clarification_id: UUID | None = None
+    request_state: str | None = None  # open | answered | dismissed: the homeowner request for this photo
+    homeowner_evidence: list[dict] = field(default_factory=list)  # what the homeowner sent back
 
 
 @dataclass
@@ -148,14 +150,14 @@ async def build(session: AsyncSession, site_id: UUID, *, analysed_now: bool = Fa
             )
         )
     }
-    asked = {}
+    asked: dict[str, models.Clarification] = {}  # item → its latest photo request
     for q in await session.scalars(
-        select(models.Clarification).where(
-            models.Clarification.site_id == site_id, models.Clarification.kind == "request_photo"
-        )
+        select(models.Clarification)
+        .where(models.Clarification.site_id == site_id, models.Clarification.kind == "request_photo")
+        .order_by(models.Clarification.created_at)
     ):
         for item_id in q.item_ids:
-            asked.setdefault(item_id, q.id)
+            asked[item_id] = q
 
     promises: list[PromiseView] = []
     spoken: list[ReadingView] = []
@@ -194,6 +196,8 @@ def _promise_view(row, p, images, shown, state, source_ids, analysed, findings, 
     else:
         status = "waiting"
     safe = bool(rule and rule.ask and not is_unsafe(rule.ask))
+    request = next((asked[i.id] for i in shown_targets if i.id in asked), None)
+    sent = [str(e) for e in ((request.response or {}).get("evidence_ids") or [])] if request else []
     finding = findings.get(FINGERPRINT_PREFIX + rule.key) if rule else None
     return PromiseView(
         id=f"{row.source_id}-s{p.segment}",
@@ -213,7 +217,9 @@ def _promise_view(row, p, images, shown, state, source_ids, analysed, findings, 
         homeowner_safe=safe and status in ("missing", "waiting"),
         request_question=rule.ask if safe else None,
         finding_id=finding.id if finding is not None and status == "missing" else None,
-        clarification_id=next((asked[i.id] for i in shown_targets if i.id in asked), None),
+        clarification_id=request.id if request else None,
+        request_state=request.state if request else None,
+        homeowner_evidence=[{"evidence_id": e, "source_id": source_ids.get(e, "?")} for e in sent],
     )
 
 

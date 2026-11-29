@@ -2737,6 +2737,13 @@
             ],
             "title": "Finding Id"
           },
+          "homeowner_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/KeptEvidence"
+            },
+            "title": "Homeowner Evidence",
+            "type": "array"
+          },
           "homeowner_safe": {
             "title": "Homeowner Safe",
             "type": "boolean"
@@ -2792,6 +2799,22 @@
               }
             ],
             "title": "Request Question"
+          },
+          "request_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "answered",
+                  "dismissed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request State"
           },
           "rule": {
             "anyOf": [
@@ -2853,7 +2876,9 @@
           "homeowner_safe",
           "request_question",
           "finding_id",
-          "clarification_id"
+          "clarification_id",
+          "request_state",
+          "homeowner_evidence"
         ],
         "title": "SpokenPromise",
         "type": "object"

@@ -34,6 +34,8 @@ class SpokenPromise(BaseModel):
     request_question: str | None
     finding_id: UUID | None
     clarification_id: UUID | None
+    request_state: Literal["open", "answered", "dismissed"] | None
+    homeowner_evidence: list[KeptEvidence]
 
 
 class SpokenReading(BaseModel):

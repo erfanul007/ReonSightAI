@@ -20,6 +20,7 @@ type WireLedger = {
     subject: string; rule: string | null; item_ids: string[]; item_title: string | null
     status: SpokenPromise['status']; kept_evidence: { evidence_id: string; source_id: string }[]; shots: number
     homeowner_safe: boolean; request_question: string | null; finding_id: string | null; clarification_id: string | null
+    request_state: SpokenPromise['requestState']; homeowner_evidence: { evidence_id: string; source_id: string }[]
   }[]
   readings: {
     id: string; source_id: string; kind: SpokenReading['kind']; value: string; unit: string | null
@@ -37,7 +38,8 @@ export const mapLedger = (w: WireLedger): PromiseLedger => ({
     subject: p.subject, rule: p.rule, itemIds: p.item_ids, itemTitle: p.item_title, status: p.status,
     keptEvidence: p.kept_evidence.map((e) => ({ evidenceId: e.evidence_id, sourceId: e.source_id })),
     shots: p.shots, homeownerSafe: p.homeowner_safe, requestQuestion: p.request_question,
-    findingId: p.finding_id, clarificationId: p.clarification_id,
+    findingId: p.finding_id, clarificationId: p.clarification_id, requestState: p.request_state,
+    homeownerEvidence: p.homeowner_evidence.map((e) => ({ evidenceId: e.evidence_id, sourceId: e.source_id })),
   })),
   readings: w.readings.map((r) => ({
     id: r.id, sourceId: r.source_id, kind: r.kind, value: r.value, unit: r.unit, meter: r.meter,
@@ -95,6 +97,8 @@ export function demoLedger(snapshot: SiteSnapshot, asked: Set<string> = new Set(
       requestQuestion: p.requestQuestion,
       findingId: null,
       clarificationId: asked.has(p.id) ? 'clr-' + p.id : null,
+      requestState: asked.has(p.id) ? 'open' : null,
+      homeownerEvidence: [],
     }
   })
   const meterText = demo.meterNumberItemIds

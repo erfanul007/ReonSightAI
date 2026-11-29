@@ -61,11 +61,15 @@ it('maps the wire ledger', () => {
       id: 'transcript-01-s130', source_id: 'transcript-01', segment: 130, t_seconds: 772.6, quote: 'I’ll take a picture.',
       medium: 'photo', subject: 'Service connection box, closed', rule: 'connection_box', item_ids: ['i1'],
       item_title: 'Photo of the service connection box', status: 'missing', kept_evidence: [], shots: 1,
-      homeowner_safe: true, request_question: 'Could you…', finding_id: 'f1', clarification_id: null,
+      homeowner_safe: true, request_question: 'Could you…', finding_id: 'f1', clarification_id: 'c1',
+      request_state: 'answered', homeowner_evidence: [{ evidence_id: 'e9', source_id: 'photo-09' }],
     }],
     readings: [],
   })
-  expect(ledger.promises[0]).toMatchObject({ sourceId: 'transcript-01', tSeconds: 772.6, itemIds: ['i1'], findingId: 'f1' })
+  expect(ledger.promises[0]).toMatchObject({
+    sourceId: 'transcript-01', tSeconds: 772.6, itemIds: ['i1'], findingId: 'f1', requestState: 'answered',
+    homeownerEvidence: [{ evidenceId: 'e9', sourceId: 'photo-09' }],
+  })
 })
 
 it('groups a meter number the way it is printed', () => {

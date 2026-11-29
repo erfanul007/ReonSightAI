@@ -22,6 +22,8 @@ export type SpokenPromise = {
   requestQuestion: string | null
   findingId: string | null
   clarificationId: string | null
+  requestState: 'open' | 'answered' | 'dismissed' | null // the homeowner request for this photo
+  homeownerEvidence: { evidenceId: string; sourceId: string }[] // what the homeowner sent back
 }
 
 export type SpokenReading = {

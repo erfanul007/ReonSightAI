@@ -114,7 +114,23 @@ async def test_request_is_safe_asked_once_and_reaches_the_homeowner(db, client):
     asked = (await homeowner.get(f"/api/v1/sites/{site.id}/clarifications")).json()
     assert [c["id"] for c in asked] == [q["id"]]
     assert (await homeowner.get(f"/api/v1/sites/{site.id}/promises")).status_code == 403
+    # the homeowner sends the photo: the ledger shows it next to the promise for the professional to review
+    upload = await homeowner.post(
+        f"/api/v1/sites/{site.id}/evidence",
+        data={"clarification_id": q["id"]},
+        files={"file": ("box.jpeg", PHOTOS[1].read_bytes())},
+    )
+    assert upload.status_code == 201, upload.text
+    answered = await homeowner.post(
+        f"/api/v1/sites/{site.id}/clarifications/{q['id']}/response",
+        json={"evidence_ids": [upload.json()["id"]]},
+    )
+    assert answered.status_code == 200, answered.text
     await homeowner.aclose()
+    await runs.wait_idle()  # the response queues a run; without a model it fails and the ledger is unaffected
+    box = by_rule(await ledger_json(client, site))["connection_box"]
+    assert box["request_state"] == "answered"
+    assert box["homeowner_evidence"] == [{"evidence_id": upload.json()["id"], "source_id": "photo-02"}]
     missing = await client.post(f"{base}/transcript-01-s999:request", json={"expected_revision": 0})
     assert missing.status_code in (404, 409)
 

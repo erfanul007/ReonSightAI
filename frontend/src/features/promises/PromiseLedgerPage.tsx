@@ -303,11 +303,18 @@ function PromiseCard({ siteId, promise: p, evidence, current, primary }: {
         </div>
         <div className="rs-card__foot">
           {p.status === 'kept' && <Thumbs kept={p.keptEvidence} evidence={evidence} />}
-          {open && p.clarificationId && (
+          {open && p.clarificationId && p.homeownerEvidence.length > 0 ? (
+            <>
+              <span className="rs-chip" data-tone="asked">
+                <Send size={13} aria-hidden /> The homeowner sent a photo: review it in the checklist
+              </span>
+              <Thumbs kept={p.homeownerEvidence} evidence={evidence} />
+            </>
+          ) : open && p.clarificationId ? (
             <span className="rs-chip" data-tone="asked">
-              <Send size={13} aria-hidden /> Asked the homeowner
+              <Send size={13} aria-hidden /> {p.requestState === 'answered' ? 'The homeowner answered' : 'Asked the homeowner'}
             </span>
-          )}
+          ) : null}
           {open && !p.clarificationId && p.homeownerSafe && p.requestQuestion && (
             <>
               <button
