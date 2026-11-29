@@ -46,7 +46,10 @@ export function Pocket({
   const pill = pillState(snapshot)
   const needed = stillNeeded(snapshot)
 
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [messages.length, extra])
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect must not return one.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' })
+  }, [messages.length, extra])
 
   return (
     <div className="daylight flex h-dvh flex-col">

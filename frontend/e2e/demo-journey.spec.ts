@@ -118,10 +118,22 @@ test.describe('demo storyboard on the mock', () => {
     await shot(page, '10-installer-after-homeowner')
   })
 
-  test('6 · print: the A4 report renders', async () => {
+  test('6 · phone: the site opens as the pocket assistant without errors', async () => {
+    const phone = await context.newPage()
+    phone.on('pageerror', (e) => errors.push(e.message))
+    await phone.setViewportSize({ width: 390, height: 844 })
+    await phone.goto('/sites/site-demo')
+    await expect(phone.getByRole('textbox', { name: 'Message' })).toBeVisible()
+    await expect(phone.getByRole('log')).toContainText('Lindenweg 7')
+    await phone.waitForTimeout(1000) // let effects settle, so a bad cleanup would surface as a page error
+    await shot(phone, '11-phone-pocket')
+    await phone.close()
+  })
+
+  test('7 · print: the A4 report renders', async () => {
     await page.goto('/sites/site-demo/report/print')
     await expect(page.getByText(/site visit report/i).first()).toBeVisible()
-    await shot(page, '11-print')
+    await shot(page, '12-print')
     expect(errors, 'no uncaught page errors on the whole journey').toEqual([])
   })
 })

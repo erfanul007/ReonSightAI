@@ -108,7 +108,10 @@ function Document({ s }: { s: SiteSnapshot }) {
       </dl>
 
       <figure className="print-avoid m-0 mt-4 overflow-hidden rounded-[14px] border border-line bg-[linear-gradient(180deg,var(--color-sky-soft),var(--color-surface))]">
-        <IsoHouse model={model} size="card" className="h-[230px] w-full print:h-[165px]" />
+        {/* The drawing takes its height from its width (aspect 1.36), so the width sets the band's height. */}
+        <div className="flex justify-center pt-3">
+          <IsoHouse model={model} size="card" backdrop={false} footer={false} className="w-[340px] print:w-[250px]" />
+        </div>
         <figcaption className="border-t border-line bg-surface px-3.5 py-1.5 text-[10.5px] font-semibold text-muted">
           Schematic · not to scale · {s.entities.length} components from the visit evidence
         </figcaption>

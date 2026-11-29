@@ -131,11 +131,11 @@ export function HomePage() {
           )}
         </section>
 
-        <section aria-labelledby="your-sites" className="pb-8">
+        <section aria-labelledby="your-sites" className="mx-auto w-full max-w-[640px] pb-8">
           <h2 id="your-sites" className="mb-3 text-[12px] font-semibold text-muted">Your sites</h2>
           {sites.isPending ? (
             <div className="flex gap-3">
-              {[0, 1].map((i) => <div key={i} className="skeleton h-[92px] w-[300px]" />)}
+              {[0, 1].map((i) => <div key={i} className="skeleton h-[92px] flex-1" />)}
             </div>
           ) : sites.isError ? (
             <p className="text-[13px] text-muted">
@@ -144,7 +144,7 @@ export function HomePage() {
           ) : list.length === 0 ? (
             <p className="text-[13px] text-muted">No sites yet. Drop a visit above to start one.</p>
           ) : (
-            <ul className="flex flex-wrap gap-3">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {list.map((s, i) => (
                 <motion.li
                   key={s.id}
@@ -181,17 +181,17 @@ function SiteChip({ site, snapshot }: { site: SiteSummary; snapshot?: SiteSnapsh
   return (
     <Link
       to={`/sites/${site.id}`}
-      className="group flex w-[300px] items-center gap-3 rounded-tile border border-line bg-surface p-2.5 pr-4 transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-ink hover:shadow-sticker"
+      className="group flex w-full items-center gap-3 rounded-tile border border-line bg-surface p-2.5 pr-4 transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-ink hover:shadow-sticker"
     >
       <span className="relative h-[72px] w-[96px] shrink-0 overflow-hidden rounded-[14px] bg-bg">
         <IsoHouse model={model} size="mini" className="absolute inset-0" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <b className="truncate font-display text-[16px] font-extrabold tracking-[-0.02em]">{shortName(site.name)}</b>
-          {site.isDemo && <Tag tone="sun" className="px-1.5 py-0 text-[9.5px] tracking-[0.06em]">DEMO</Tag>}
+        <b className="block truncate font-display text-[16px] font-extrabold tracking-[-0.02em]">{shortName(site.name)}</b>
+        <span className="flex items-center gap-1.5 text-[12px] text-muted">
+          <span className="truncate">{site.address ? town(site.address) : 'No address yet'}</span>
+          {site.isDemo && <Tag tone="sun" className="shrink-0 px-1.5 py-0 text-[9.5px] tracking-[0.06em]">DEMO</Tag>}
         </span>
-        <span className="block truncate text-[12px] text-muted">{town(site.address)}</span>
         <Tag tone={v.tone} className="mt-1.5">{v.text}</Tag>
       </span>
       <ArrowRight className="size-4 shrink-0 text-stone transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden />
