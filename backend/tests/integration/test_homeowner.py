@@ -106,9 +106,8 @@ async def test_homeowner_answers_a_photo_request_and_it_stays_a_report(db, tmp_p
             f"/api/v1/sites/{site.id}/clarifications/{qid}/response", json={"unknown": True}
         )
         assert again.status_code == 409
-        assert (
-            await home.get(f"/api/v1/sites/{site.id}/clarifications")
-        ).json() == []  # nothing else is shown
+        shown = (await home.get(f"/api/v1/sites/{site.id}/clarifications")).json()
+        assert [(r["id"], r["state"]) for r in shown] == [(qid, "answered")]  # nothing else is shown
 
         before = await db.scalar(select(func.count()).select_from(models.Handover))
         assert (

@@ -63,3 +63,27 @@ it('maps all named RunEvent kinds and resumes from the last delivered cursor wit
   vi.runOnlyPendingTimers()
   expect(MockEventSource.connections).toHaveLength(2)
 })
+
+it('maps the backend clarification_id and singular item_id', async () => {
+  const { mapRunEvent } = await import('./http/sse')
+  const row = { ...(fixture as RunEvent[])[0], payload: { clarification_id: 'c-1', item_id: 'item-9' } } as RunEvent
+  expect(mapRunEvent(row, (id) => id).payload).toMatchObject({ clarificationId: 'c-1', itemIds: ['item-9'] })
+})
+
+it('reads live run progress from the event stream (the backend run has no stage or counts)', async () => {
+  const { trackProgress, withProgress } = await import('./http')
+  const { seedSnapshot } = await import('@/test/seedSnapshot')
+  const siteId = 'site-progress'
+  const s = { ...seedSnapshot, site: { ...seedSnapshot.site, id: siteId },
+    run: { ...seedSnapshot.run, id: 'run-9', status: 'running' as const, stage: null, processedSources: 0, totalSources: 0 } }
+  const ev = (kind: RunEvent['kind'], evidenceId?: string) =>
+    ({ cursor: 1, siteId, runId: 'run-9', revision: 1, kind, payload: { evidenceId }, at: '' }) as import('./types').RunEvent
+  trackProgress(ev('analysis.started'))
+  trackProgress(ev('evidence.processed', 'photo-01'))
+  trackProgress(ev('evidence.processed', 'photo-01'))
+  trackProgress(ev('evidence.processed', 'photo-02'))
+  const run = withProgress(s).run
+  expect(run).toMatchObject({ stage: 'extracting', processedSources: 2 })
+  expect(run.totalSources).toBe(s.evidence.filter((e) => !e.derivedFrom).length)
+  expect(withProgress({ ...s, run: { ...s.run, status: 'completed' } }).run.processedSources).toBe(0)
+})

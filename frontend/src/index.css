@@ -1,43 +1,91 @@
 @import 'tailwindcss';
+/* Weights the boards use for citations and code (main.tsx loads 400). */
+@import '@fontsource/jetbrains-mono/600.css';
 
-/* UI_UX §2 tokens. One light theme; dark canvas only for the 3D property. */
-@theme {
-  --color-background: #f5f7f9;
+/* UI_UX §2 Daylight Energy tokens; must equal that table. `static` keeps every var emitted for inline SVG use. Tailwind classes: bg-bg, text-ink, border-line, bg-sun… */
+@theme static {
+  --color-bg: #fff8ec;
   --color-surface: #ffffff;
-  --color-foreground: #172338;
-  --color-muted-foreground: #526174;
-  --color-border: #dde4ec;
-  --color-primary: #2458e8;
-  --color-canvas: #111c2e;
-  --color-canvas-muted: #26364c;
-  --color-discovery: #0fba8e;
-  --color-supported: #15803d;
-  --color-warning: #92400e;
-  --color-danger: #b91c1c;
-  --color-unknown: #64748b;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 12px;
-  --radius-input: 8px;
-  --radius-canvas: 18px;
+  --color-sand: #fbf4e6;
+  --color-line: #f0e3cc;
+  --color-ink: #10241c;
+  --color-deep: #1a332b;
+  --color-ink-2: #24403a;
+  --color-muted: #5d6b63;
+  --color-sage: #9fb5aa;
+  --color-sun: #ffb020;
+  --color-sun-text: #8a5a00;
+  --color-sun-soft: #fff0d0;
+  --color-leaf: #1f8a5b;
+  --color-mint: #e3f3ea;
+  --color-coral: #e5533d;
+  --color-coral-text: #b2361f;
+  --color-coral-soft: #fde4df;
+  --color-sky: #2d6cdf;
+  --color-sky-soft: #dce8ff;
+  --color-external: #4b2fc2;
+  --color-external-soft: #e6deff;
+  --color-stone: #b9ae98;
+  /* On-ink shades from the design system's assistant panel (.chat text, .unk dashed border). */
+  --color-on-ink: #eaf2ee;
+  --color-ink-line: #3b5a50;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-tile: 22px;
+  --radius-panel: 26px;
+  --radius-card: 18px;
+  --radius-control: 14px;
+
+  --shadow-sticker: 0 5px 0 0 #10241c; /* design system: "0 4–6 px 0 ink", straight down */
 }
 
-/* Sticky footer: anything scrolled or focused into view stops above it. */
-html {
-  scroll-padding-bottom: 6rem;
-}
 html,
 body,
 #root {
   height: 100%;
 }
 body {
-  @apply bg-background text-foreground font-sans antialiased;
-  font-feature-settings: 'cv11', 'ss01';
+  @apply bg-bg text-ink font-sans antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Base layer so a weight utility (font-bold for the 700 headings) still wins over the 800 default. */
+@layer base {
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
 }
 .tabular {
   font-variant-numeric: tabular-nums;
 }
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+/* base layer, so a component can move its focus ring (e.g. the composer rings the whole box, not the bare input) */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+}
+
+/* M3 live composer: a conic sun/leaf/sky/coral ring that turns while files land (start board S1). */
+@property --composer-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes composer-spin {
+  to {
+    --composer-a: 360deg;
+  }
+}
+.composer-live {
+  background: conic-gradient(from var(--composer-a), var(--color-sun), var(--color-leaf), var(--color-sky), var(--color-coral), var(--color-sun));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .composer-live {
+    animation: composer-spin 3s linear infinite;
+  }
 }

@@ -145,7 +145,7 @@ export const clarifications: Clarification[] = [
   {
     id: HP_CLARIFICATION, findingId: HP_FINDING, question: 'Please take a photo of the place next to the house where the heat pump could stand.',
     example: 'Step back so the wall, the ground and the fence are all visible.',
-    control: { type: 'upload', accept: 'photo' }, respondent: 'homeowner', state: 'open',
+    control: { type: 'upload', accept: 'photo' }, respondent: 'homeowner', state: 'open', zone: 'outside',
   },
   {
     id: FUSE_CLARIFICATION, findingId: FUSE_FINDING, question: 'What is the verified per-phase main fuse rating for the house connection?',

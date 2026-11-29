@@ -76,7 +76,7 @@ export function mapEvidence(rows: Wire.Evidence[]): UI.Evidence[] {
     return {
       id: neutralId(row),
       kind,
-      label: row.filename ?? neutralId(row),
+      label: neutralId(row), // the neutral id matches citations ("Seen in photo-01"); file names are camera noise
       area: null,
       processing: row.processing === 'pending' ? 'uploaded' : row.processing,
       contributor: row.uploaded_by === 'homeowner' ? 'homeowner' : 'professional',
@@ -114,15 +114,28 @@ export function mapSite(site: Wire.Site): UI.SiteSummary {
 const ENTITY_AREAS: Record<UI.EntityType, UI.AreaId> = {
   roof: 'roof', meter_cabinet: 'electrical', house_connection: 'electrical', heating_system: 'heating',
   hot_water_tank: 'heating', heat_pump_location: 'outdoor', wall_opening: 'overview',
-  battery_location: 'electrical', inverter_location: 'electrical', other: 'overview',
+  battery_location: 'electrical', inverter_location: 'electrical', context: 'overview', other: 'overview',
+}
+
+// Backend ontology names (knowledge/ontology.py) that the UI draws as one of its own types.
+const ENTITY_ALIASES: Record<string, UI.EntityType> = {
+  roof_surface: 'roof', service_connection_box: 'house_connection', boiler: 'heating_system',
+  building: 'context', site: 'context', space: 'context', customer_requirement: 'context',
 }
 
 const CANDIDATE_TYPES = new Set<UI.EntityType>(['heat_pump_location', 'battery_location', 'inverter_location'])
 
 const humanize = (key: string) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
+const entityType = (raw: string): UI.EntityType =>
+  ENTITY_ALIASES[raw] ?? (Object.hasOwn(ENTITY_AREAS, raw) ? raw as UI.EntityType : 'other')
+
+export function mapHouse(rows: Wire.HouseEntity[]): UI.HouseEntity[] {
+  return rows.map((row) => ({ type: entityType(row.type), zone: row.zone, existing: row.existing }))
+}
+
 function mapEntity(row: Wire.SiteGraph['entities'][number], evidenceId: MapId): UI.Entity {
-  const type = Object.hasOwn(ENTITY_AREAS, row.type) ? row.type as UI.EntityType : 'other'
+  const type = entityType(row.type)
   return {
     id: row.id, type, label: row.label, area: ENTITY_AREAS[type], zone: row.zone ?? 'unplaced',
     // shortcut: the backend has no installed/candidate flag; location types are installation candidates,
@@ -162,6 +175,8 @@ export function mapClarification(row: Wire.Clarification, evidenceId: MapId): UI
   let control: UI.ClarificationControl = { type: 'text' }
   if (row.kind === 'request_photo') {
     control = { type: 'upload', accept: 'photo' }
+  } else if (row.kind === 'measurement') {
+    control = { type: 'number', unit: row.unit ?? '' }
   } else if (row.options.some((option) => !isUnknownOption(option))) {
     control = { type: 'choice', options: row.options.filter((option) => !isUnknownOption(option)).map((option) => option.text) }
   }
@@ -173,9 +188,50 @@ export function mapClarification(row: Wire.Clarification, evidenceId: MapId): UI
   return {
     id: row.id, findingId: row.finding_id, question: row.question, control, respondent: row.target_role,
     state: response?.unknown ? 'unknown' : row.state === 'dismissed' ? 'answered' : row.state,
-    answer,
+    answer, zone: row.zone ?? null,
   }
 }
+
+export const toDraft = (draft: UI.ClarificationDraft): Wire.ClarificationDraft => ({
+  kind: draft.kind, question: draft.question, options: draft.options, unit: draft.unit ?? null,
+  target_role: draft.respondent, item_ids: draft.itemIds,
+})
+
+const fromDraft = (draft: Wire.ClarificationDraft): UI.ClarificationDraft => ({
+  kind: draft.kind, question: draft.question, options: draft.options, unit: draft.unit ?? null,
+  respondent: draft.target_role, itemIds: draft.item_ids,
+})
+
+function mapAction(action: Wire.CopilotAction, evidenceId: MapId): UI.CopilotAction {
+  switch (action.type) {
+    case 'focus_item': return { type: action.type, itemId: action.item_id }
+    case 'open_evidence': return { type: action.type, evidence: evidenceRef(action.evidence, null, evidenceId) }
+    case 'highlight_entity': return { type: action.type, entityId: action.entity_id }
+    case 'propose_correction': return { type: action.type, itemId: action.item_id, value: fromAnswer(action.value, evidenceId) }
+    case 'propose_clarification': return { type: action.type, draft: fromDraft(action.draft) }
+    case 'lookup_references': return { type: action.type, entityId: action.entity_id }
+  }
+}
+
+export function mapCopilot(reply: Wire.CopilotReply, evidenceId: MapId): UI.CopilotReply {
+  return {
+    answer: reply.answer, unknowns: reply.unknowns,
+    citations: reply.citations.map((ref) => evidenceRef(ref, null, evidenceId)),
+    actions: reply.actions.map((action) => mapAction(action, evidenceId)),
+  }
+}
+
+export const mapFollowup = (row: Wire.Followup): UI.Followup => ({
+  id: row.id, siteId: row.site_id, clarificationIds: row.clarification_ids, draftText: row.draft_text,
+  sentText: row.sent_text, state: row.state, phoneSuffix: row.phone_suffix,
+  providerMessageId: row.provider_message_id, error: row.error, inviteUrl: row.invite_url,
+  createdAt: row.created_at, sentAt: row.sent_at,
+})
+
+export const mapReference = (row: Wire.ExternalReference): UI.ExternalReference => ({
+  id: row.id, query: row.query, title: row.title, url: row.url, snippet: row.snippet,
+  sourceKind: 'external', fetchedAt: row.fetched_at,
+})
 
 type SnapshotRows = {
   site: Wire.SiteDetail

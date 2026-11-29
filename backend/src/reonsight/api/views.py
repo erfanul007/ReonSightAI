@@ -112,8 +112,8 @@ def finding(row: models.Finding) -> Finding:
     return Finding.model_validate(row, from_attributes=True)
 
 
-def clarification(row: models.Clarification) -> Clarification:
-    return Clarification.model_validate(row, from_attributes=True)
+def clarification(row: models.Clarification, zone: str | None = None) -> Clarification:
+    return Clarification.model_validate(row, from_attributes=True).model_copy(update={"zone": zone})
 
 
 def handover(row: models.Handover) -> Handover:

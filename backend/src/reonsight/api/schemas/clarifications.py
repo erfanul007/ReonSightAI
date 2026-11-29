@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from reonsight.vocab import Actor, Role
+from reonsight.vocab import Actor, Role, Zone
 
 ClarificationKind = Literal[
     "request_photo",
@@ -44,6 +44,7 @@ class Clarification(BaseModel):
     state: Literal["open", "answered", "dismissed"]
     response: ClarificationResponse | None
     created_at: datetime
+    zone: Zone | None = None  # zone its linked entities agree on; None = no link or they disagree
 
 
 class ClarificationResponseIn(BaseModel):

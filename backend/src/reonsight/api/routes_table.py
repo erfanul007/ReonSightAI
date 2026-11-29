@@ -28,6 +28,7 @@ ROUTES: list[RouteSpec] = [
     RouteSpec("POST", "/sites/{site_id}/evidence", "PH"),
     RouteSpec("GET", "/sites/{site_id}/evidence/{evidence_id}/content", "PH"),
     RouteSpec("GET", "/sites/{site_id}/graph", "P"),
+    RouteSpec("GET", "/sites/{site_id}/house", "PH"),
     RouteSpec("GET", "/sites/{site_id}/checklists", "P"),
     RouteSpec("POST", "/sites/{site_id}/checklists", "P"),
     RouteSpec("GET", "/sites/{site_id}/checklists/{checklist_id}", "P"),

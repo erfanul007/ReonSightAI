@@ -127,10 +127,6 @@ describe('mock API', () => {
     expect(initial.readiness.missingRequired).toContain(ITEM.meterReplacement)
     expect(initial.readiness.ready).toBe(false)
 
-    for (const cmd of [{ action: 'accept' }, { action: 'accept', note: '   ' }] as const) {
-      await advance(expect(mockApi.actOnFinding(demo, 'fnd-asbestos', cmd, initial.revision))
-        .rejects.toThrow('400 resolution note required'))
-    }
     const note = 'Roof survey confirmed the marked area is clear.'
     const accepted = await advance(mockApi.actOnFinding(demo, 'fnd-asbestos', {
       action: 'accept', note: `  ${note}  `,
@@ -138,7 +134,7 @@ describe('mock API', () => {
     expect(accepted.findings.find(({ id }) => id === 'fnd-asbestos')).toMatchObject({
       state: 'accepted', resolution: { by: 'professional', note },
     })
-    expect(accepted.readiness.blockers).toEqual(['fnd-meter', FUSE_FINDING])
+    expect(accepted.readiness.blockers).toEqual(['fnd-asbestos', 'fnd-meter', FUSE_FINDING])
     expect(accepted.readiness.ready).toBe(false)
     expect(accepted.site.openActions).toBe(initial.site.openActions - 1)
   })
@@ -235,7 +231,7 @@ describe('mock API', () => {
     const files = scenario === 'real file' ? [new File(['photo'], 'garden.jpg', { type: 'image/jpeg' })] : []
     await advance(mockApi.submitInvitation(token, HP_CLARIFICATION, files))
     const finishedInvite = await advance(mockApi.getInvitation(token), 160)
-    expect(finishedInvite.requests).toEqual([])
+    expect(finishedInvite.requests.map(({ id, state }) => ({ id, state }))).toEqual([{ id: HP_CLARIFICATION, state: 'answered' }])
     await vi.advanceTimersByTimeAsync(2000)
     const finished = await advance(mockApi.getSnapshot(demo))
     const incoming = finished.evidence.filter((entry) => entry.contributor === 'homeowner')

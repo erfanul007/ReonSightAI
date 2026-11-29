@@ -1,12 +1,39 @@
-import type { Api, Evidence, SiteSnapshot } from './types'
+import type { Api, Evidence, RunEvent, RunStage, SiteSnapshot } from './types'
 import { getJson, HttpError, postJson, request, sitePath, evidencePath } from './http/client'
-import { mapClarification, mapEvidence, mapRun, mapSite, mapSnapshot, neutralId, toAnswer, transcriptSegments } from './http/mappers'
+import {
+  mapClarification, mapCopilot, mapEvidence, mapFollowup, mapHouse, mapReference, mapRun, mapSite, mapSnapshot, neutralId,
+  toAnswer, toDraft, transcriptSegments,
+} from './http/mappers'
 import { invitedSite } from './http/invitation'
 import type * as Wire from './http/schema'
 import { subscribeToEvents } from './http/sse'
 
 const activeChecklists = new Map<string, { id: string; revision: number }>()
 const evidenceIds = new Map<string, Map<string, string>>()
+// Backend evidence UUID → neutral ID, as of the last snapshot read.
+const cachedEvidenceId = (siteId: string, id: string) => evidenceIds.get(siteId)?.get(id) ?? id
+
+// The backend run has no stage or counts, so live progress is read from the events it streams (replayed on subscribe).
+type Progress = { runId: string; stage: RunStage; processed: Set<string> }
+const progress = new Map<string, Progress>()
+const STAGE_OF: Partial<Record<RunEvent['kind'], RunStage>> = {
+  'analysis.started': 'planning', 'evidence.processed': 'extracting', 'finding.proposed': 'analysing',
+  'clarification.required': 'verifying', 'answer.published': 'publishing',
+}
+export function trackProgress(e: RunEvent) {
+  const stage = e.payload.stage ?? STAGE_OF[e.kind]
+  if (!stage || !e.runId) return
+  const p = progress.get(e.siteId)?.runId === e.runId ? progress.get(e.siteId)! : { runId: e.runId, stage, processed: new Set<string>() }
+  p.stage = stage
+  if (e.kind === 'evidence.processed' && e.payload.evidenceId) p.processed.add(e.payload.evidenceId)
+  progress.set(e.siteId, p)
+}
+export function withProgress(s: SiteSnapshot): SiteSnapshot {
+  const p = progress.get(s.site.id)
+  if (s.run.status !== 'running' || p?.runId !== s.run.id) return s
+  const total = s.evidence.filter((e) => !e.derivedFrom).length
+  return { ...s, run: { ...s.run, stage: p.stage, processedSources: Math.min(p.processed.size, total), totalSources: total } }
+}
 
 function listEvidence(siteId: string) {
   return getJson<Wire.Evidence[]>(sitePath(siteId) + '/evidence')
@@ -58,7 +85,7 @@ async function readSnapshot(siteId: string, retry = true): Promise<SiteSnapshot>
     findings, clarifications: clarifications ?? [],
   })
   await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item)))
-  return snapshot
+  return withProgress(snapshot)
 }
 
 async function loadEvidenceContent(row: Wire.Evidence, item: Evidence) {
@@ -137,6 +164,12 @@ export const httpApi: Api = {
     return (await getJson<Wire.Site[]>('/sites')).map(mapSite)
   },
 
+  async createSite(input) {
+    const site = await postJson<Wire.Site>('/sites', { name: input.name, address: input.address })
+    await postJson(sitePath(site.id) + '/checklists', {}) // the Reonic example checklist (template null)
+    return mapSite(site)
+  },
+
   getSnapshot: readSnapshot,
 
   async uploadEvidence(siteId, input) {
@@ -205,6 +238,7 @@ export const httpApi: Api = {
       getJson<Wire.SiteDetail>(sitePath(siteId)), listClarifications(siteId),
     ])
     return {
+      siteId,
       siteName: site.name,
       askedBy: 'your installer',
       requests: clarifications.filter((row) => row.target_role === 'homeowner')
@@ -230,5 +264,48 @@ export const httpApi: Api = {
     return (await request(path + '/' + encodeURIComponent(handover.id) + '/export')).blob()
   },
 
-  subscribe: subscribeToEvents((siteId, id) => evidenceIds.get(siteId)?.get(id) ?? id),
+  async approveHandover(siteId, expectedRevision) {
+    const row = await postJson<Wire.Handover>(sitePath(siteId) + '/handovers', { expected_revision: expectedRevision })
+    return { id: row.id, revision: row.revision }
+  },
+
+  async askCopilot(siteId, question) {
+    const reply = await postJson<Wire.CopilotReply>(sitePath(siteId) + '/copilot', { question })
+    return mapCopilot(reply, (id) => cachedEvidenceId(siteId, id))
+  },
+
+  async createClarification(siteId, { findingId, ...draft }, expectedRevision) {
+    const body: Wire.ClarificationIn = { ...toDraft(draft), expected_revision: expectedRevision, finding_id: findingId ?? null }
+    const row = await postJson<Wire.Clarification>(sitePath(siteId) + '/clarifications', body)
+    return mapClarification(row, (id) => cachedEvidenceId(siteId, id))
+  },
+
+  async listFollowups(siteId) {
+    return (await getJson<Wire.Followup[]>(sitePath(siteId) + '/followups')).map(mapFollowup)
+  },
+
+  async draftFollowup(siteId, input) {
+    const body = { clarification_ids: input.clarificationIds ?? [] }
+    return mapFollowup(await postJson<Wire.Followup>(sitePath(siteId) + '/followups', body))
+  },
+
+  async sendFollowup(siteId, followupId, input) {
+    const path = sitePath(siteId) + '/followups/' + encodeURIComponent(followupId) + ':send'
+    return mapFollowup(await postJson<Wire.Followup>(path, { text: input.text, phone: input.phone }))
+  },
+
+  async lookupReferences(siteId, entityId) {
+    const path = sitePath(siteId) + '/entities/' + encodeURIComponent(entityId) + '/references'
+    return (await postJson<Wire.ExternalReference[]>(path)).map(mapReference)
+  },
+
+  async getHouse(siteId) {
+    return mapHouse(await getJson<Wire.HouseEntity[]>(sitePath(siteId) + '/house'))
+  },
+
+  subscribe: (siteId, after, onEvent) =>
+    subscribeToEvents(cachedEvidenceId)(siteId, after, (e) => {
+      trackProgress(e)
+      onEvent(e)
+    }),
 }

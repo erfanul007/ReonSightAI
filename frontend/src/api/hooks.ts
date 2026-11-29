@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '.'
-import type { FindingCommand, ReviewCommand, RunEvent, SiteSnapshot } from './types'
+import type { ClarificationInput, FindingCommand, ReviewCommand, RunEvent, SiteSnapshot } from './types'
 
 export const keys = {
   sites: ['sites'] as const,
   snapshot: (siteId: string) => ['snapshot', siteId] as const,
+  followups: (siteId: string) => ['followups', siteId] as const,
+  house: (siteId: string) => ['house', siteId] as const,
 }
 
 export const useSites = () => useQuery({ queryKey: keys.sites, queryFn: api.listSites })
@@ -92,3 +94,53 @@ export function useSubmitInvitation(token: string) {
 
 export const useExport = (siteId: string) =>
   useMutation({ mutationFn: () => api.exportHandover(siteId) })
+
+export const useAskCopilot = (siteId: string) =>
+  useMutation({ mutationFn: (question: string) => api.askCopilot(siteId, question) })
+
+export function useCreateClarification(siteId: string) {
+  const qc = useQueryClient()
+  const queryKey = keys.snapshot(siteId)
+  return useMutation({
+    mutationFn: (input: ClarificationInput) =>
+      api.createClarification(siteId, input, qc.getQueryData<SiteSnapshot>(queryKey)?.revision ?? 0),
+    onSettled: () => qc.invalidateQueries({ queryKey }),
+  })
+}
+
+export const useFollowups = (siteId: string) =>
+  useQuery({ queryKey: keys.followups(siteId), queryFn: () => api.listFollowups(siteId) })
+
+export function useDraftFollowup(siteId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: Parameters<typeof api.draftFollowup>[1]) => api.draftFollowup(siteId, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.followups(siteId) }),
+  })
+}
+
+export function useSendFollowup(siteId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { followupId: string } & Parameters<typeof api.sendFollowup>[2]) =>
+      api.sendFollowup(siteId, v.followupId, { text: v.text, phone: v.phone }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.followups(siteId) })
+      void qc.invalidateQueries({ queryKey: keys.snapshot(siteId) })
+    },
+  })
+}
+
+export const useLookupReferences = (siteId: string) =>
+  useMutation({ mutationFn: (entityId: string) => api.lookupReferences(siteId, entityId) })
+
+export const useHouse = (siteId: string) =>
+  useQuery({ queryKey: keys.house(siteId), queryFn: () => api.getHouse(siteId) })
+
+export function useCreateSite() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { name: string; address: string }) => api.createSite(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.sites }),
+  })
+}

@@ -95,3 +95,31 @@ async def load(session: AsyncSession, site_id: UUID) -> SiteKnowledge:
         )
     ]
     return SiteKnowledge(entities, rels, assertions)
+
+
+async def clarification_zones(
+    session: AsyncSession, site_id: UUID, questions: list[models.Clarification]
+) -> dict[UUID, str | None]:
+    """Zone of the entities each question links to, by the graph's rule (its finding's entities, or
+    entities informing its items); None when nothing links it or the linked zones disagree. Findings of
+    any state count, so an answered question keeps its place on the house."""
+    zones = {
+        str(e.id): e.zone
+        for e in await session.scalars(select(models.Entity).where(models.Entity.site_id == site_id))
+    }
+    items: dict[str, set[str]] = defaultdict(set)
+    for answer in await session.scalars(
+        select(models.ItemAnswer).where(models.ItemAnswer.site_id == site_id)
+    ):
+        for dep in answer.depends_on:
+            items[dep].add(answer.item_id)
+    findings = {
+        f.id: set(f.entity_ids)
+        for f in await session.scalars(select(models.Finding).where(models.Finding.site_id == site_id))
+    }
+    out: dict[UUID, str | None] = {}
+    for q in questions:
+        linked = findings.get(q.finding_id, set()) | {e for e in zones if items[e] & set(q.item_ids)}
+        found = {zones[e] for e in linked if e in zones}
+        out[q.id] = found.pop() if len(found) == 1 else None
+    return out

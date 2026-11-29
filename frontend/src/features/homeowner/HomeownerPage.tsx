@@ -1,465 +1,472 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Camera, CheckCircle2, HelpCircle, Info, RefreshCw, Trash2, Upload, Video } from 'lucide-react'
+// H3 (ui-ux/canvas/homeowner.html#H3): invite-scoped, phone first. Their house with only their task markers, one task
+// per screen (Q3 photo and number frames, ui-ux/canvas/questions.html#Q3), "Sent" never shown as "Confirmed".
+// No findings, labels or values: only the homeowner's own requests. Expired link: errors.html#X1 frame 4.
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router'
-import { api } from '@/api'
-import type { Clarification, ClarificationControl } from '@/api/types'
+import { Camera, Check, ChevronLeft, Lock } from 'lucide-react'
+import { useHouse, useInvitation, useSubmitInvitation } from '@/api/hooks'
+import type { Clarification } from '@/api/types'
+import { Button, IconButton, LogoMark, TextArea } from '@/components/ui'
+import { buildHouseModel, IsoHouse } from '@/features/house'
 import { cn } from '@/lib/utils'
-import { DEV_FALLBACK_INVITATION } from './devFallback'
+import { homeownerTasks, taskKind, taskMarkers, taskStatus, type TaskStatus } from './tasks'
 
-// Mock mode keeps its store in this browser profile; a private window cannot reach it (D17 applies to http mode).
-const IS_MOCK = import.meta.env.VITE_API_MODE !== 'http'
+type Answer = string | File[] | 'unknown'
 
-function isNotImplementedError(error: unknown): boolean {
-  return error instanceof Error && /not implemented/i.test(error.message)
-}
+// A 4xx on the invite means the link is expired, revoked or wrong; anything else is a connection problem.
+const isLinkError = (e: unknown) =>
+  (typeof e === 'object' && e !== null && 'status' in e && typeof e.status === 'number' && e.status >= 400 && e.status < 500) ||
+  (e instanceof Error && /^4\d\d\b/.test(e.message))
 
-function acceptAttr(accept: 'photo' | 'video' | 'both'): string {
-  if (accept === 'photo') return 'image/*'
-  if (accept === 'video') return 'video/*'
-  return 'image/*,video/*'
-}
+const isGeneric = (askedBy: string) => /installer/i.test(askedBy)
+const whoShort = (askedBy: string) => (isGeneric(askedBy) ? 'your installer' : askedBy)
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function uploadActionLabel(accept: 'photo' | 'video' | 'both'): string {
-  if (accept === 'photo') return 'Take or choose photo'
-  if (accept === 'video') return 'Record or choose video'
-  return 'Take photo or video'
-}
+// Board `.big-o`: 56 px, 18 px radius, 2.5 px ink outline, Inter 700 16. `.pri` is ink, `.sun` is sun.
+const BIG = 'min-h-14 w-full rounded-card border-[2.5px] px-[18px] py-[15px] text-base'
+// Board `.h`: Bricolage 800 30/1.04, -0.03em.
+const H = 'font-display text-[30px] leading-[1.04] font-extrabold tracking-[-0.03em]'
+const LEAD = 'text-[14.5px] leading-normal text-muted'
 
-function FilePreviewItem({ file, onRemove }: { file: File; onRemove: () => void }) {
-  const previewUrl = useMemo(() => URL.createObjectURL(file), [file])
-
-  // Revoke on a timer that a StrictMode re-mount cancels: revoking synchronously would leave the dev preview broken.
-  const pendingRevoke = useRef<{ url: string; timer: number } | null>(null)
-  useEffect(() => {
-    if (pendingRevoke.current?.url === previewUrl) window.clearTimeout(pendingRevoke.current.timer)
-    return () => {
-      pendingRevoke.current = { url: previewUrl, timer: window.setTimeout(() => URL.revokeObjectURL(previewUrl), 0) }
-    }
-  }, [previewUrl])
-
-  const isVideo = file.type.startsWith('video/')
-  const sizeLabel =
-    file.size >= 1024 * 1024
-      ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-      : `${Math.max(1, Math.round(file.size / 1024))} KB`
-
+/** Board `.ph-hd` + `.body`: logo, site, who; the body fills the phone and pins `bottom` to the bottom. */
+function Phone({ title, sub, aside, bottom, children }: { title: string; sub: string; aside?: ReactNode; bottom?: ReactNode; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-background">
-      <div className="relative aspect-video w-full bg-slate-900">
-        {isVideo ? (
-          <video src={previewUrl} controls preload="metadata" className="size-full object-contain" />
-        ) : (
-          <img src={previewUrl} alt={file.name} className="size-full object-cover" />
-        )}
-      </div>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-        <div className="min-w-0">
-          <p className="truncate font-medium text-foreground">{file.name}</p>
-          <p className="text-muted-foreground tabular">{sizeLabel}</p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg text-ink">
+      <header className="flex flex-none items-center gap-2.5 px-5 pt-4 pb-3">
+        <LogoMark className="size-[30px]" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[17px] leading-none font-extrabold">{title}</p>
+          <p className="mt-1 truncate text-xs text-muted">{sub}</p>
         </div>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Remove ${file.name}`}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface hover:text-danger"
-        >
-          <Trash2 className="size-4" aria-hidden />
-        </button>
+        {aside}
+      </header>
+      <div className="flex flex-1 flex-col gap-3.5 px-5 pt-1.5 pb-[22px]">
+        {children}
+        {bottom && <div className="mt-auto grid gap-2 pt-2">{bottom}</div>}
       </div>
-    </div>
-  )
-}
-
-function RequestControl({
-  control,
-  files,
-  textValue,
-  isUnknown,
-  onFilesChange,
-  onTextChange,
-}: {
-  control: ClarificationControl
-  files: File[]
-  textValue: string
-  isUnknown: boolean
-  onFilesChange: (next: File[]) => void
-  onTextChange: (next: string) => void
-}) {
-  const inputId = useId()
-
-  if (control.type === 'upload') {
-    const UploadIcon = control.accept === 'video' ? Video : Camera
-    return (
-      <div className="space-y-3">
-        <label
-          htmlFor={inputId}
-          className={cn(
-            'flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl border-2 border-dashed px-4 py-3 text-sm font-medium transition-colors',
-            isUnknown
-              ? 'border-border bg-background text-muted-foreground'
-              : 'border-primary/45 bg-primary/5 text-primary hover:bg-primary/10',
-          )}
-        >
-          <UploadIcon className="size-5 shrink-0" aria-hidden />
-          <span>{files.length > 0 ? 'Replace selection' : uploadActionLabel(control.accept)}</span>
-          <Upload className="size-4 shrink-0 opacity-70" aria-hidden />
-        </label>
-        <input
-          id={inputId}
-          type="file"
-          accept={acceptAttr(control.accept)}
-          capture="environment"
-          className="sr-only"
-          onChange={(e) => {
-            const list = e.target.files ? Array.from(e.target.files) : []
-            if (list.length > 0) onFilesChange(list)
-            e.target.value = ''
-          }}
-        />
-        {files.length > 0 && (
-          <div className="space-y-2">
-            {files.map((file, idx) => (
-              <FilePreviewItem
-                key={`${file.name}-${idx}`}
-                file={file}
-                onRemove={() => onFilesChange(files.filter((_, i) => i !== idx))}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    )
-  }
-
-  if (control.type === 'choice') {
-    return (
-      <div className="space-y-2" role="group" aria-label="Answer options">
-        {control.options.map((option) => {
-          const selected = !isUnknown && textValue === option
-          return (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onTextChange(option)}
-              className={cn(
-                'flex min-h-11 w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-medium transition-colors',
-                selected
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border bg-background text-foreground hover:border-slate-300',
-              )}
-            >
-              <span>{option}</span>
-              {selected && <CheckCircle2 className="size-4 shrink-0" aria-hidden />}
-            </button>
-          )
-        })}
-      </div>
-    )
-  }
-
-  if (control.type === 'number') {
-    return (
-      <div>
-        <label htmlFor={inputId} className="sr-only">
-          Numeric value in {control.unit}
-        </label>
-        <div className="flex items-stretch overflow-hidden rounded-xl border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-          <input
-            id={inputId}
-            type="number"
-            inputMode="decimal"
-            step="any"
-            placeholder="Enter a number"
-            value={isUnknown ? '' : textValue}
-            onChange={(e) => onTextChange(e.target.value)}
-            className="min-h-11 flex-1 bg-transparent px-3.5 py-2 text-base text-foreground outline-none tabular"
-          />
-          <span className="flex items-center border-l border-border bg-surface px-3.5 text-sm font-medium text-muted-foreground">
-            {control.unit}
-          </span>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div>
-      <label htmlFor={inputId} className="sr-only">
-        Your answer
-      </label>
-      <textarea
-        id={inputId}
-        rows={3}
-        placeholder="Write a short answer…"
-        value={isUnknown ? '' : textValue}
-        onChange={(e) => onTextChange(e.target.value)}
-        className="min-h-11 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-      />
-    </div>
+    </main>
   )
 }
 
 export function HomeownerPage() {
   const { token = '' } = useParams()
+  const invite = useInvitation(token)
 
-  const query = useQuery({
-    queryKey: ['invitation', token],
-    queryFn: () => api.getInvitation(token),
-    enabled: token.length > 0,
-    retry: false,
-  })
+  if (invite.isPending)
+    return (
+      <Phone title="ReonSight AI" sub="Loading your invitation">
+        <div aria-busy="true" aria-label="Loading" className="grid gap-3.5">
+          <div className="h-16 w-3/4 motion-safe:animate-pulse rounded-control bg-sand" />
+          <div className="aspect-[480/380] motion-safe:animate-pulse rounded-tile bg-sand" />
+          <div className="h-[70px] motion-safe:animate-pulse rounded-card bg-sand" />
+        </div>
+      </Phone>
+    )
 
-  const usingDevFallback = query.isError && isNotImplementedError(query.error)
-  const data = usingDevFallback ? DEV_FALLBACK_INVITATION : query.data
-
-  const [stepIndex, setStepIndex] = useState(0)
-  const [files, setFiles] = useState<File[]>([])
-  const [textValue, setTextValue] = useState('')
-  const [isUnknown, setIsUnknown] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const [completed, setCompleted] = useState(false)
-  const [simulated, setSimulated] = useState(false)
-  const [submittedIds, setSubmittedIds] = useState<Set<string>>(() => new Set())
-
-  const requests: Clarification[] = useMemo(() => data?.requests ?? [], [data])
-  const openRequests = useMemo(
-    () => requests.filter((r) => r.state === 'open' && !submittedIds.has(r.id)),
-    [requests, submittedIds],
-  )
-  const totalCount = requests.length
-  const currentRequest = openRequests[0] ?? null
-  const displayStep = Math.min(totalCount, Math.max(1, totalCount - openRequests.length + 1 + stepIndex * 0))
-
-  const hasAnswer =
-    isUnknown ||
-    (currentRequest?.control.type === 'upload' ? files.length > 0 : textValue.trim().length > 0)
-
-  const handleSubmit = async () => {
-    if (!currentRequest || !hasAnswer || submitting) return
-    setSubmitError(null)
-    setSubmitting(true)
-
-    const payload: string | File[] | 'unknown' = isUnknown
-      ? 'unknown'
-      : currentRequest.control.type === 'upload'
-        ? files
-        : textValue.trim()
-
-    try {
-      await api.submitInvitation(token, currentRequest.id, payload)
-    } catch (err) {
-      // Only the labelled dev fallback (invitation endpoint missing at load) may pretend the send worked.
-      // Any other rejection is an error: keep the input and offer Retry.
-      if (!(usingDevFallback && isNotImplementedError(err))) {
-        setSubmitError(err instanceof Error ? err.message : 'Could not send your response. Please try again.')
-        setSubmitting(false)
-        return
-      }
-      setSimulated(true)
-    }
-
-    const nextSubmitted = new Set(submittedIds)
-    nextSubmitted.add(currentRequest.id)
-    setSubmittedIds(nextSubmitted)
-    setFiles([])
-    setTextValue('')
-    setIsUnknown(false)
-    setStepIndex((i) => i + 1)
-    setSubmitting(false)
-
-    const remaining = requests.filter((r) => r.state === 'open' && !nextSubmitted.has(r.id))
-    if (remaining.length === 0) {
-      setCompleted(true)
-    }
+  if (invite.isError) {
+    if (isLinkError(invite.error)) return <LinkProblem />
+    return (
+      <LinkProblem
+        title="We couldn't open your invitation"
+        text="Check your connection and try again."
+        action={
+          <Button variant="ink" className={BIG} onClick={() => void invite.refetch()}>
+            Try again
+          </Button>
+        }
+      />
+    )
   }
 
+  return <Invite token={token} {...invite.data} />
+}
+
+/** X1 expired link: centred, nothing internal, the one way forward pinned to the bottom. */
+function LinkProblem({
+  title = 'This link has expired',
+  text = "For your privacy, invite links stop working after a while, and a link that was mistyped won't open. Your installer can send you a new one.",
+  action,
+}: {
+  title?: string
+  text?: string
+  action?: ReactNode
+}) {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface shadow-xs sm:my-0 sm:border-x sm:border-border">
-        <header className="border-b border-border px-4 py-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold tracking-tight text-foreground">ReonSight</span>
-            {data && totalCount > 0 && !completed && currentRequest && (
-              <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular">
-                {displayStep} of {totalCount}
-              </span>
-            )}
-          </div>
-          {data && (
-            <div className="mt-2">
-              <h1 className="text-lg font-semibold leading-snug text-foreground">{data.siteName}</h1>
-              <p className="mt-0.5 text-xs text-muted-foreground">Asked by {data.askedBy}</p>
-            </div>
-          )}
-        </header>
+    <main role={action ? 'alert' : undefined} className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 bg-bg px-[22px] pt-[68px] pb-8 text-center text-ink">
+      <h1 className={H}>{title}</h1>
+      <p className="text-[15.5px] leading-normal text-muted">{text}</p>
+      <div className="mt-auto grid gap-2">
+        {action}
+        <small className="text-xs text-muted">Nothing you sent before is lost.</small>
+      </div>
+    </main>
+  )
+}
 
-        <main className="flex-1 space-y-4 px-4 py-5">
-          {usingDevFallback && (
-            <div
-              role="note"
-              className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs text-warning"
-            >
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <div>
-                <p className="font-medium">Local preview fallback</p>
-                <p className="mt-0.5 opacity-90">
-                  The invitation endpoint returned &ldquo;not implemented&rdquo;, so sample homeowner questions are
-                  shown for local development.
-                </p>
-              </div>
-            </div>
-          )}
+function Invite({
+  token,
+  siteId,
+  siteName,
+  askedBy,
+  requests,
+}: {
+  token: string
+  siteId: string
+  siteName: string
+  askedBy: string
+  requests: Clarification[]
+}) {
+  const house = useHouse(siteId)
+  const tasks = useMemo(() => homeownerTasks(requests), [requests])
+  const [sentHere, setSentHere] = useState(() => new Set<string>())
+  const [openId, setOpenId] = useState<string>()
+  const markers = taskMarkers(tasks, sentHere)
+  // The house gives the shape only; its own component markers are not the homeowner's business.
+  const model = { ...buildHouseModel(house.data ?? []), zones: [], unplaced: [] }
+  const todo = tasks.filter((t) => taskStatus(t, sentHere) === 'todo')
+  const active = tasks.find((t) => t.id === openId)
+  const who = whoShort(askedBy)
+  const sub = `Invited by ${who}`
 
-          {query.isLoading && (
-            <div className="space-y-3 py-8 text-center">
-              <p className="text-sm text-muted-foreground">Loading your invitation…</p>
-            </div>
-          )}
+  if (!tasks.length)
+    return (
+      <Phone title={siteName} sub={sub}>
+        <h1 className={H}>Nothing needed right now</h1>
+        <p className={LEAD}>{cap(who)} has no questions for you at the moment.</p>
+      </Phone>
+    )
 
-          {query.isError && !usingDevFallback && (
-            <div className="rounded-2xl border border-border bg-background p-5 text-center">
-              <p className="text-sm font-medium text-foreground">We couldn&rsquo;t open this invitation link</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                The link may have expired or is temporarily unavailable.
-              </p>
-              <button
-                type="button"
-                onClick={() => void query.refetch()}
-                className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-medium text-white"
-              >
-                <RefreshCw className="size-4" aria-hidden />
-                Try again
-              </button>
-            </div>
-          )}
+  if (active)
+    return (
+      <TaskScreen
+        key={active.id}
+        token={token}
+        siteName={siteName}
+        task={active}
+        n={tasks.indexOf(active) + 1}
+        sent={tasks.map((t) => taskStatus(t, sentHere) === 'sent')}
+        status={taskStatus(active, sentHere)}
+        askedBy={askedBy}
+        // Back to the house: the marker turning "Sent" is the confirmation (board H3 phase 4).
+        onSent={(id) => {
+          setSentHere((s) => new Set(s).add(id))
+          setOpenId(undefined)
+        }}
+        onClose={() => setOpenId(undefined)}
+      />
+    )
 
-          {data && (completed || (totalCount > 0 && !currentRequest)) && (
-            <div className="rounded-2xl border border-supported/25 bg-supported/5 p-6 text-center">
-              <CheckCircle2 className="mx-auto size-10 text-supported" aria-hidden />
-              <h2 className="mt-3 text-lg font-semibold text-foreground">
-                Submitted, thank you. The installer will check it.
-              </h2>
-              {simulated ? (
-                <p className="mt-2 text-sm text-warning">
-                  Preview only: nothing was sent, because the invitation endpoint is not available yet.
-                </p>
-              ) : (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Your response has been sent to {data.askedBy}. Nothing is confirmed until the installer reviews it.
-                </p>
-              )}
-            </div>
-          )}
+  const houseCard = (
+    <div className="rounded-tile bg-[linear-gradient(180deg,#DCEBFF,#FFF3DA)] px-3 pt-4 pb-2">
+      <IsoHouse model={model} compact extraMarkers={markers} onMarkerClick={setOpenId} nameFor={(m) => m.label} />
+      {/* Compact hides the drawing's own text, so the markers' names sit under it as the board's labels. */}
+      <ul aria-hidden className="flex flex-wrap justify-center gap-1.5 pb-1">
+        {markers.map((m) => (
+          <li key={m.id} className={cn('inline-flex items-center gap-1.5 rounded-[10px] px-[9px] py-[5px] text-xs font-bold', m.tone === 'conflict' ? 'bg-ink text-white' : 'bg-sun-soft text-sun-text')}>
+            <span className={cn('grid size-4 place-items-center rounded-full border-2 border-ink text-[9px] text-ink', m.tone === 'conflict' ? 'bg-sun' : 'bg-surface')}>{m.n}</span>
+            {m.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 
-          {data && totalCount === 0 && (
-            <div className="rounded-2xl border border-border bg-background p-6 text-center">
-              <p className="text-sm font-medium text-foreground">No items requested right now</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                You don&rsquo;t need to add anything else at the moment.
-              </p>
-            </div>
-          )}
+  if (!todo.length)
+    return (
+      <Phone title={siteName} sub="Thank you" bottom={<Note who={who} siteName={siteName} />}>
+        <h1 className={H}>All sent to {who}</h1>
+        {houseCard}
+        <p className={LEAD}>{cap(who)} checks them next. Tap a marker to see what you sent.</p>
+        <ol className="grid rounded-card border border-line bg-surface p-3.5 text-sm">
+          <li className="relative grid grid-cols-[22px_1fr] gap-2.5 pb-3 before:absolute before:top-[22px] before:bottom-0 before:left-2.5 before:w-0.5 before:bg-line">
+            <span aria-hidden className="grid size-[22px] place-items-center rounded-full bg-leaf text-white">
+              <Check className="size-3" strokeWidth={4} />
+            </span>
+            You sent {tasks.length === 1 ? 'your answer' : `${tasks.length} answers`}
+          </li>
+          <li className="grid grid-cols-[22px_1fr] gap-2.5">
+            <span aria-hidden className="size-[22px] rounded-full bg-sun motion-safe:animate-pulse" />
+            {cap(who)} checks them
+          </li>
+        </ol>
+      </Phone>
+    )
 
-          {data && !completed && currentRequest && (
-            <div className="space-y-4">
-              {totalCount > 1 && (
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-background" aria-hidden>
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-200"
-                    style={{ width: `${Math.round((displayStep / totalCount) * 100)}%` }}
-                  />
-                </div>
-              )}
+  const first = todo[0]
+  return (
+    <Phone
+      title={siteName}
+      sub={sub}
+      bottom={
+        <>
+          <Button variant="sun" className={BIG} onClick={() => setOpenId(first.id)}>
+            Start with the {first.control.type === 'number' ? 'number' : taskKind(first).toLowerCase()}
+          </Button>
+          <Note who={who} siteName={siteName} />
+        </>
+      }
+    >
+      <h1 className={H}>
+        Your home, {todo.length} {todo.length === 1 ? 'thing' : 'things'} to add
+      </h1>
+      {houseCard}
+      <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3">
+        <span aria-hidden className="grid size-11 flex-none place-items-center rounded-full bg-sky-soft font-display text-base font-extrabold text-sky">
+          {initials(askedBy)}
+        </span>
+        <div className="min-w-0">
+          <b className="block text-[15px]">{isGeneric(askedBy) ? 'Your installer' : askedBy}</b>
+          <small className="text-[13px] text-muted">{isGeneric(askedBy) ? `for ${siteName}` : 'your installer'}</small>
+        </div>
+      </div>
+      <p className={LEAD}>Tap a marker, or start with the first one. No account needed.</p>
+    </Phone>
+  )
+}
 
-              <section aria-labelledby="homeowner-question" className="space-y-3">
-                <h2 id="homeowner-question" className="text-lg font-semibold leading-snug text-foreground">
-                  {currentRequest.question}
-                </h2>
+function Note({ who, siteName }: { who: string; siteName: string }) {
+  return (
+    <p className="flex items-start gap-2 text-[12.5px] text-muted">
+      <Lock aria-hidden className="mt-0.5 size-3.5 flex-none" />
+      What you send goes to {who} for {siteName}.
+    </p>
+  )
+}
 
-                {currentRequest.example && (
-                  <div className="rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground">Tip: </span>
-                    {currentRequest.example}
-                  </div>
-                )}
+const initials = (name: string) =>
+  isGeneric(name) ? '?' : name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 
-                <RequestControl
-                  control={currentRequest.control}
-                  files={files}
-                  textValue={textValue}
-                  isUnknown={isUnknown}
-                  onFilesChange={(next) => {
-                    setFiles(next)
-                    if (next.length > 0) setIsUnknown(false)
-                  }}
-                  onTextChange={(next) => {
-                    setTextValue(next)
-                    if (next.length > 0) setIsUnknown(false)
-                  }}
-                />
+const FRAMING: Record<'photo' | 'video' | 'both', string> = {
+  photo: 'Step back so the whole spot fits in one photo. Hold the phone level, use daylight and avoid the flash.',
+  video: 'Move slowly and keep it short, under 2 minutes. Use daylight and say out loud what you are showing.',
+  both: 'Step back so the whole spot fits in. Hold the phone level, use daylight and avoid the flash.',
+}
 
-                <button
-                  type="button"
-                  aria-pressed={isUnknown}
-                  onClick={() => {
-                    setIsUnknown((prev) => !prev)
-                    setFiles([])
-                    setTextValue('')
-                  }}
-                  className={cn(
-                    'flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors',
-                    isUnknown
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border bg-surface text-muted-foreground hover:border-slate-300 hover:text-foreground',
-                  )}
-                >
-                  <HelpCircle className="size-4 shrink-0" aria-hidden />
-                  I don&rsquo;t know
-                </button>
-              </section>
+function TaskScreen({
+  token,
+  siteName,
+  task,
+  n,
+  sent,
+  status,
+  askedBy,
+  onSent,
+  onClose,
+}: {
+  token: string
+  siteName: string
+  task: Clarification
+  n: number
+  sent: boolean[]
+  status: TaskStatus
+  askedBy: string
+  onSent: (id: string) => void
+  onClose: () => void
+}) {
+  const submit = useSubmitInvitation(token)
+  const who = whoShort(askedBy)
+  const send = (answer: Answer) =>
+    submit.mutate({ clarificationId: task.id, answer }, { onSuccess: () => onSent(task.id) })
+  const idk = (
+    <button
+      type="button"
+      disabled={submit.isPending}
+      onClick={() => send('unknown')}
+      className="min-h-11 p-2.5 text-[15px] text-muted underline underline-offset-[3px] disabled:opacity-50"
+    >
+      I don't know
+    </button>
+  )
+  const retry = submit.isError && (
+    <div role="alert" className="grid gap-2 rounded-card bg-coral-soft px-3.5 py-3 text-sm font-semibold text-coral-text">
+      That didn't send. Check your connection and try again.
+      <Button variant="secondary" onClick={() => submit.variables && send(submit.variables.answer)}>
+        Try again
+      </Button>
+    </div>
+  )
 
-              {submitError && (
-                <div
-                  role="alert"
-                  className="flex items-center justify-between gap-3 rounded-xl border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-xs text-danger"
-                >
-                  <span>Not sent: {submitError}</span>
-                  <button
-                    type="button"
-                    onClick={() => void handleSubmit()}
-                    disabled={submitting}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-danger/30 bg-surface px-3 font-medium text-danger disabled:opacity-60"
-                  >
-                    <RefreshCw className="size-3.5" aria-hidden />
-                    Retry
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          {IS_MOCK && (
-            <p className="pt-2 text-center text-[11px] text-muted-foreground">
-              Demo replay · open this link in a normal window of the same browser
+  return (
+    <main
+      role="region"
+      aria-labelledby={`task-${task.id}`}
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg text-ink"
+    >
+      <header className="flex flex-none items-center gap-2.5 py-3 pr-5 pl-1.5">
+        <IconButton label="Back to your home" icon={ChevronLeft} className="size-11" onClick={onClose} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[17px] leading-none font-extrabold">{siteName}</p>
+          <p className="mt-1 truncate text-xs text-muted">{isGeneric(askedBy) ? 'Your installer asks' : `${askedBy}, your installer, asks`}</p>
+        </div>
+        <span role="img" aria-label={`${n} of ${sent.length}`} className="flex flex-none gap-[5px]">
+          {sent.map((s, i) => (
+            <i key={i} className={cn('h-[5px] w-[22px] rounded-full', s || i === n - 1 ? 'bg-ink' : 'bg-line')} />
+          ))}
+        </span>
+      </header>
+      <div className="flex flex-1 flex-col gap-3.5 px-5 pt-1.5 pb-5">
+        <h1 id={`task-${task.id}`} className="font-display text-[28px] leading-[1.05] font-extrabold tracking-[-0.03em]">
+          {task.question}
+        </h1>
+        {status === 'sent' ? (
+          <>
+            <p className="inline-flex items-center gap-2 self-start rounded-full bg-sun-soft px-2.5 py-1 text-xs font-bold text-sun-text">Sent</p>
+            <p className={LEAD}>
+              {task.state === 'unknown' ? "You told us you don't know. That's fine." : 'You sent this.'} {cap(who)} checks it next.
             </p>
-          )}
-        </main>
-
-        {data && !completed && currentRequest && (
-          <footer className="sticky bottom-0 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur-xs">
-            <button
-              type="button"
-              disabled={!hasAnswer || submitting}
-              onClick={() => void handleSubmit()}
-              className="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {submitting ? 'Sending…' : displayStep < totalCount ? 'Send and continue' : 'Send response'}
-            </button>
-          </footer>
+            {task.control.type !== 'upload' && typeof task.answer === 'string' && (
+              <p className="rounded-card border-[2.5px] border-ink bg-surface px-4 py-3 font-display text-2xl font-extrabold">{task.answer}</p>
+            )}
+            <div className="mt-auto grid">
+              <Button className={BIG} onClick={onClose}>
+                Back to your home
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Control task={task} who={who} pending={submit.isPending} onSend={send} after={<>{retry}{idk}</>} />
         )}
       </div>
-    </div>
+    </main>
+  )
+}
+
+/** The task body down to the bottom buttons; `after` (retry + "I don't know") closes the pinned bottom block. */
+function Control({
+  task,
+  who,
+  pending,
+  onSend,
+  after,
+}: {
+  task: Clarification
+  who: string
+  pending: boolean
+  onSend: (a: Answer) => void
+  after: ReactNode
+}) {
+  const [value, setValue] = useState('')
+  const [file, setFile] = useState<File>()
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : undefined), [file])
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
+  const c = task.control
+  const sendLabel = pending ? 'Sending…' : `Send to ${who}`
+  const example = task.example && <p className={LEAD}>{task.example}</p>
+  const bottom = (children: ReactNode) => <div className="mt-auto grid gap-2 pt-2">{children}{after}</div>
+
+  if (c.type === 'choice')
+    return (
+      <>
+        {example}
+        <div className="grid gap-2" role="group" aria-label="Your answer">
+          {c.options.map((o) => (
+            <Button
+              key={o}
+              aria-pressed={value === o}
+              className={cn(BIG, 'font-semibold', value === o && 'border-sun bg-sun enabled:hover:bg-sun')}
+              onClick={() => setValue(o)}
+            >
+              {o}
+            </Button>
+          ))}
+        </div>
+        {bottom(
+          <Button variant="ink" className={BIG} disabled={!value || pending} onClick={() => onSend(value)}>
+            {sendLabel}
+          </Button>,
+        )}
+      </>
+    )
+
+  if (c.type === 'upload') {
+    const accept = c.accept === 'photo' ? 'image/*' : c.accept === 'video' ? 'video/*' : 'image/*,video/*'
+    const noun = c.accept === 'video' ? 'video' : c.accept === 'both' ? 'photo or video' : 'photo'
+    const picker = (label: string, primary: boolean) => (
+      <label
+        className={cn(
+          'inline-flex cursor-pointer items-center justify-center gap-2 border-ink font-bold focus-within:ring-2 focus-within:ring-sky',
+          BIG,
+          primary ? 'bg-ink text-white' : 'bg-surface',
+        )}
+      >
+        {label}
+        <input type="file" accept={accept} capture="environment" className="sr-only" onChange={(e) => setFile(e.target.files?.[0])} />
+      </label>
+    )
+    return (
+      <>
+        {/* Q3 `.shot`: the framing guide drawn as a dashed frame; the picked photo replaces it. */}
+        <figure className="relative m-0 h-[300px] overflow-hidden rounded-[20px] bg-sand">
+          {file && preview ? (
+            file.type.startsWith('video/') ? (
+              <video src={preview} controls className="size-full bg-ink object-contain" />
+            ) : (
+              <img src={preview} alt={`Your ${noun}`} className="size-full object-cover" />
+            )
+          ) : (
+            <div className="absolute inset-[18px] grid place-items-center content-center gap-3 rounded-2xl border-[3px] border-dashed border-stone px-6 text-center text-sm">
+              <Camera aria-hidden className="size-9 text-muted" strokeWidth={1.75} />
+              <p>
+                <span className="font-semibold">How to frame it: </span>
+                {FRAMING[c.accept]}
+              </p>
+            </div>
+          )}
+          {file && (
+            <figcaption className="absolute right-2.5 bottom-2.5 rounded-lg bg-ink/85 px-[9px] py-1 text-[11px] font-semibold text-white">
+              Your {noun}
+            </figcaption>
+          )}
+        </figure>
+        {example}
+        {bottom(
+          file ? (
+            <>
+              <Button variant="ink" className={BIG} disabled={pending} onClick={() => onSend([file])}>
+                {pending ? 'Sending…' : `Send ${noun}`}
+              </Button>
+              {picker(`Take another ${noun}`, false)}
+            </>
+          ) : (
+            picker('Open camera', true)
+          ),
+        )}
+      </>
+    )
+  }
+
+  const submitText = (e: FormEvent) => {
+    e.preventDefault()
+    if (value.trim()) onSend(c.type === 'number' ? `${value.trim()} ${c.unit}` : value.trim())
+  }
+  return (
+    <form className="flex flex-1 flex-col gap-3.5" onSubmit={submitText}>
+      {example}
+      {c.type === 'number' ? (
+        // Q3 `.num`: the number big in Bricolage, the unit beside it.
+        <label className="flex items-center overflow-hidden rounded-card border-[2.5px] border-ink bg-surface focus-within:ring-2 focus-within:ring-sky">
+          <span className="sr-only">Your answer in {c.unit}</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="0"
+            className="min-w-0 flex-1 bg-transparent px-4 py-3.5 font-display text-4xl leading-none font-extrabold tracking-[-0.02em] tabular placeholder:text-line focus:outline-none"
+          />
+          <span className="px-4 text-base font-bold text-muted">{c.unit}</span>
+        </label>
+      ) : (
+        <label className="grid gap-1.5">
+          <span className="text-xs font-semibold text-muted">Your answer</span>
+          <TextArea rows={4} value={value} onChange={(e) => setValue(e.target.value)} className="rounded-card border-[2.5px] text-base" />
+        </label>
+      )}
+      {bottom(
+        <Button type="submit" variant="ink" className={BIG} disabled={!value.trim() || pending}>
+          {sendLabel}
+        </Button>,
+      )}
+    </form>
   )
 }

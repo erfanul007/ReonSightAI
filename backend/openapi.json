@@ -295,6 +295,27 @@
               }
             ],
             "title": "Unit"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "roof",
+                  "attic",
+                  "living",
+                  "basement",
+                  "utility_room",
+                  "outside",
+                  "grid_connection",
+                  "unplaced"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
           }
         },
         "required": [
@@ -1638,6 +1659,40 @@
           "entity_id"
         ],
         "title": "HighlightEntity",
+        "type": "object"
+      },
+      "HouseEntity": {
+        "description": "Homeowner-safe shape of one entity: what and where, never labels, values or findings (spec D6b).",
+        "properties": {
+          "existing": {
+            "title": "Existing",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "zone": {
+            "enum": [
+              "roof",
+              "attic",
+              "living",
+              "basement",
+              "utility_room",
+              "outside",
+              "grid_connection",
+              "unplaced"
+            ],
+            "title": "Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "zone",
+          "existing"
+        ],
+        "title": "HouseEntity",
         "type": "object"
       },
       "ImageValue": {
@@ -6993,6 +7048,123 @@
         "summary": "Export Handover",
         "tags": [
           "handovers"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_id}/house": {
+      "get": {
+        "operationId": "get_house_api_v1_sites__site_id__house_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HouseEntity"
+                  },
+                  "title": "Response Get House Api V1 Sites  Site Id  House Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "summary": "Get House",
+        "tags": [
+          "knowledge"
         ]
       }
     },

@@ -53,3 +53,24 @@ Next after V1: backend phase 1 (ARCHITECTURE §14) behind the same `Api` interfa
 | D3 | Codex · GPT-6.2 Sol | `feat/fe-flow-checklist` | steps 4 Checklist + 5 Handover, Sites page | merged |
 | E2 | Claude Sonnet 5.5 | `feat/fe-flow-polish` | polish (one primary per screen, quiet 3D, fewer links), e2e, remove old dashboard | merged |
 | R2 | Codex · GPT-6.2 Sol | — | cross-provider review | running |
+
+## Redesign 2 — assistant-led Daylight Energy (spec: `docs/spec/2026-11-29-ui-redesign.md`)
+
+Design decided board by board in `ui-ux/` (D34, D35); spec approved 2026-11-29. Supersedes the guided flow above.
+
+| ID | Delivers | Status |
+| --- | --- | --- |
+| T0 | Foundation: tokens, fonts, routes, UI primitives, old features removed | done |
+| T1 | Api additions + backend zone/house/answered clarifications | done |
+| T2 | D35 house generator | done |
+| T3 | Assistant core and templates | done |
+| T4 | Home (S1) + site shell (J3) | done |
+| T5 | E2 evidence flow + Why trail | done |
+| T6 | Q3 question stage | done |
+| T7 | RF report + export | done |
+| T8 | C3 copilot brief | done |
+| T9 | F1+F2 SMS follow-up | done |
+| T10 | H3 homeowner page | done |
+| T11 | P2 phone pocket | done |
+| T12 | X1 failures + M3 motion | done |
+| T13 | e2e journey, live smoke, D36 | done |

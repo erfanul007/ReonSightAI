@@ -79,7 +79,10 @@ export function recompute(snapshot: SiteSnapshot) {
     }
   }
   const open = snapshot.findings.filter((finding) => finding.state === 'open')
-  const blockers = open.filter((finding) => finding.blocksReadiness).map((finding) => finding.id)
+  // D24/D26: accepted = confirmed and still unresolved, so it keeps blocking; only dismissed/resolved unblock.
+  const blockers = snapshot.findings
+    .filter((finding) => finding.blocksReadiness && (finding.state === 'open' || finding.state === 'accepted'))
+    .map((finding) => finding.id)
   snapshot.readiness = { ready: blockers.length === 0 && missingRequired.length === 0, blockers, missingRequired, answered, applicable }
   Object.assign(snapshot.site, { answered, applicable, openActions: open.length })
 }

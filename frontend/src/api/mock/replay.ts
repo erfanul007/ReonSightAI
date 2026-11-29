@@ -145,7 +145,7 @@ export async function replay(siteId: string, runId: string, previous: SiteSnapsh
         if (site.clarifications.some((published) => published.id === request.id)) return
         site.clarifications.push(structuredClone(request))
         const notifications = request.state === 'open'
-          ? [{ kind: 'clarification.required' as const, payload: { findingId: request.findingId ?? undefined, stage: 'verifying' as const } }]
+          ? [{ kind: 'clarification.required' as const, payload: { findingId: request.findingId ?? undefined, clarificationId: request.id, stage: 'verifying' as const } }]
           : []
         commit(site, ...notifications)
       })) return

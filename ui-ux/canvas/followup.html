@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReonSight SMS Follow-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Board 10: Clara reviews, edits and approves the homeowner SMS (D30, FR-26): template text from code, editable,
+   sent only on approval, only the last 3 digits of the number are kept, copy-link fallback without a Vonage key.
+   Tracking shows only states the backend knows: sent, link opened (invite accepted), answered. Not drift-checked. */
+:root { --bg: #FFF8EC; --surface: #fff; --ink: #10241C; --muted: #5D6B63; --sun: #FFB020; --leaf: #1F8A5B; --sky: #2D6CDF;
+  --coral: #E5533D; --line: #F0E3CC; --sand: #FBF4E6; --mint: #E3F3EA; --deep: #1A332B; --sage: #9FB5AA; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #EDE7DC; color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.board { max-width: 1440px; margin: 0 auto; padding: 40px 28px 96px; }
+.board > header h1 { font: 800 32px/1.1 'Bricolage Grotesque'; letter-spacing: -0.03em; }
+.board > header p { color: var(--muted); max-width: 920px; margin-top: 8px; }
+.toc { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; padding: 12px 0; background: #EDE7DC; }
+.toc a { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px; border: 1px solid var(--line); }
+section.opt { margin-top: 44px; scroll-margin-top: 60px; }
+.opt-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 16px; }
+.opt-head h2 { grid-column: 1 / -1; font: 800 24px/1.1 'Bricolage Grotesque'; letter-spacing: -0.02em; }
+.opt-head h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: var(--sun); margin-right: 10px; font-size: 16px; vertical-align: 3px; }
+.opt-head p { font-size: 13px; } .opt-head p b { display: block; font-size: 12px; color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.phase { min-width: 0; }
+.phase .lab { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
+.phase .lab i { font-style: normal; width: 22px; height: 22px; border-radius: 7px; background: var(--sun); display: grid; place-items: center; font: 800 12px 'Bricolage Grotesque'; }
+.phase .lab span { color: var(--muted); font-weight: 400; }
+.phase .lab button { margin-left: auto; font: 600 11px Inter; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 2px 9px; cursor: pointer; }
+.vp { border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px -22px rgb(40 30 0 / 40%), 0 0 0 1px rgb(0 0 0 / 6%); }
+.f { width: 1280px; height: 800px; position: relative; overflow: hidden; background: var(--bg); padding: 16px; display: grid; gap: 16px; grid-template-columns: 440px 1fr; }
+.disp { font-family: 'Bricolage Grotesque', sans-serif; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.5); } 70% { transform: scale(1.1); } 100% { opacity: 1; transform: none; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--pulse); } 70% { box-shadow: 0 0 0 16px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes send { 0% { transform: none; opacity: 1; } 60% { transform: translate(260px, -120px) scale(.4) rotate(-8deg); opacity: 1; } 100% { transform: translate(300px, -140px) scale(.2); opacity: 0; } }
+@keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+aside.as { background: var(--ink); color: #EAF2EE; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; min-height: 0; }
+.as .hd { display: flex; align-items: center; gap: 10px; font: 700 18px 'Bricolage Grotesque'; }
+.as .hd span { width: 30px; height: 30px; border-radius: 10px; background: var(--sun); display: grid; place-items: center; color: var(--ink); font-size: 15px; }
+.as .hd small { margin-left: auto; font: 500 12px Inter; color: var(--sage); }
+.thread { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding-top: 16px; font-size: 14px; }
+.msg { opacity: 0; } .go .msg { animation: rise .55s cubic-bezier(.16,1,.3,1) both; }
+.msg.me { align-self: flex-end; max-width: 85%; background: #24403A; padding: 9px 13px; border-radius: 16px 16px 4px 16px; }
+.composer { margin-top: 12px; background: var(--deep); border-radius: 16px; padding: 12px 14px; color: #8FA79B; display: flex; justify-content: space-between; font-size: 14px; }
+.composer b { width: 30px; height: 30px; margin: -5px -6px -5px 0; border-radius: 10px; background: var(--sun); color: var(--ink); display: grid; place-items: center; }
+.rcpt { align-self: flex-start; display: flex; gap: 8px; align-items: center; background: #24403A; border-radius: 14px; padding: 8px 12px; font-size: 13px; }
+.rcpt i { font-style: normal; width: 20px; height: 20px; border-radius: 6px; background: var(--leaf); color: #fff; display: grid; place-items: center; font-size: 11px; }
+.rcpt small { color: var(--sage); }
+.card { background: var(--bg); color: var(--ink); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.card .k { font: 700 11px Inter; color: var(--muted); } .card .q { font: 700 17px/1.2 'Bricolage Grotesque'; }
+.sms { background: #E9E9EB; color: #111; border-radius: 18px 18px 18px 4px; padding: 10px 13px; font-size: 13.5px; line-height: 1.45; }
+.sms u { color: #0A63D8; text-decoration: none; }
+.sms.edit { background: #fff; border: 2px solid var(--ink); border-radius: 14px; position: relative; }
+.sms.edit::after { content: '✎ editable'; position: absolute; right: 8px; top: -10px; background: var(--ink); color: var(--sun); font: 700 10px Inter; padding: 2px 7px; border-radius: 6px; }
+.field { border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; font: 600 14px Inter; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+.field small { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.checks { display: flex; gap: 6px; flex-wrap: wrap; } .checks span { font: 600 11.5px Inter; padding: 4px 9px; border-radius: 99px; background: var(--mint); color: var(--leaf); }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 14px; font: 700 13.5px Inter; border: 2px solid var(--ink); background: var(--ink); color: #fff; white-space: nowrap; }
+.btn.sun { background: var(--sun); border-color: var(--sun); color: var(--ink); } .btn.ghost { background: #fff; color: var(--ink); } .btn.link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 10px 4px; font-weight: 600; }
+.row { display: flex; gap: 8px; align-items: center; }
+.canvas { display: grid; gap: 14px; min-height: 0; grid-template-rows: 64px 1fr; }
+.tile { background: var(--surface); border-radius: 22px; padding: 18px 20px; border: 1px solid var(--line); position: relative; overflow: hidden; min-height: 0; }
+.tile h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+.top { display: flex; align-items: center; gap: 14px; }
+.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.logo::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgb(255 176 32 / 25%); }
+.top h1 { font: 800 28px/1 'Bricolage Grotesque'; letter-spacing: -0.03em; } .top small { color: var(--muted); font: 400 13px Inter; display: block; margin-top: 3px; }
+.pill { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; } .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--sky); }
+/* house with homeowner markers */
+.house { position: relative; aspect-ratio: 600 / 380; width: 100%; }
+.house svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.house path, .house rect, .house polygon, .house line { fill: #FFFDF7; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.house .roofF { fill: #F0A88E; } .house .cut { fill: #EDE4D3; stroke-dasharray: 4 3; } .house .pv { fill: #2D4E8A; }
+.house .cand { fill: rgb(31 138 91 / 12%); stroke: var(--leaf); stroke-dasharray: 5 3; }
+.tp { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+.tp span { background: var(--ink); color: #fff; font: 700 12px Inter; padding: 5px 9px; border-radius: 10px; white-space: nowrap; }
+.tp i { width: 16px; height: 16px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); margin-top: 3px; }
+.tp.sent span { background: var(--sky); } .tp.sent i { background: #DCE8FF; border-color: var(--sky); --pulse: rgb(45 108 223 / 55%); animation: pulse 1.6s 3; }
+.houseT { background: linear-gradient(180deg, #DCEBFF, #FFF3DA); border: 0; display: flex; flex-direction: column; justify-content: center; }
+.houseT .cap { position: absolute; left: 18px; bottom: 12px; font-size: 11.5px; color: var(--muted); }
+/* phone */
+.phone { width: 300px; border-radius: 40px; border: 9px solid #111; background: #fff; height: 600px; display: flex; flex-direction: column; margin: 0 auto; overflow: hidden; }
+.phone .ph { padding: 34px 14px 10px; text-align: center; border-bottom: 1px solid #eee; font-size: 12px; color: #666; } .phone .ph b { display: block; color: #111; font-size: 14px; }
+.phone .body { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.phone .tm { text-align: center; font-size: 11px; color: #888; }
+/* timeline */
+.tl { display: grid; gap: 0; }
+.tl div { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; padding-bottom: 16px; position: relative; font-size: 14px; }
+.tl div::before { content: ''; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+.tl div:last-child { padding-bottom: 0; } .tl div:last-child::before { display: none; }
+.tl i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); background: #fff; font-style: normal; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.tl .d i { background: var(--leaf); border-color: var(--leaf); color: #fff; } .go .tl .d i { animation: pop .5s cubic-bezier(.2,1.1,.3,1.5) both; }
+.tl .n i { background: var(--sun); border-color: var(--sun); --pulse: rgb(255 176 32 / 60%); animation: pulse 1.8s infinite; }
+.tl small { display: block; color: var(--muted); font-size: 12.5px; } .tl time { font: 500 12px 'JetBrains Mono'; color: var(--muted); }
+.tl .w { color: var(--muted); }
+.fly { position: absolute; z-index: 5; pointer-events: none; }
+.go .fly { animation: send 1.1s cubic-bezier(.5,0,.3,1) .3s both; }
+.req { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; font-size: 13.5px; padding: 8px 10px; border-radius: 12px; background: var(--sand); }
+.req input { width: 18px; height: 18px; accent-color: var(--ink); }
+.req small { display: block; color: var(--muted); font-size: 12px; }
+.fallback { border: 1.5px dashed #D9C9A9; border-radius: 14px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+.fallback b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <h1>Board 10: texting the homeowner</h1>
+    <p>After Clara asks the homeowner for something (Q3 / C3 "Ask homeowner"), the assistant drafts the SMS <b>from a
+      code template</b>: greeting, the open homeowner questions, the invite link. Clara can edit it, and nothing is sent
+      until she approves (D30, FR-26). The number is typed once; only its last 3 digits are kept. Without a Vonage
+      key, the same screen offers <b>Copy text and link</b>. Afterwards it tracks only what the backend knows: sent, link
+      opened, answered.</p>
+  </header>
+  <nav class="toc"><a href="#F1">F1 · In the chat</a><a href="#F2">F2 · Phone preview</a><a href="#F3">F3 · Outbox on the house</a></nav>
+  <div id="mount"></div>
+</div>
+<script>
+const SVG = `<svg viewBox="0 0 600 380" aria-hidden="true"><line x1="0" y1="320" x2="600" y2="320"/>
+  <polygon class="roofF" points="130,176 280,64 430,176"/><polygon class="pv" points="184,146 249,98 294,131 230,179"/>
+  <rect x="150" y="176" width="260" height="144"/><rect x="185" y="206" width="44" height="40"/><rect x="330" y="206" width="44" height="40"/>
+  <rect x="258" y="252" width="44" height="68"/><path d="M410 232 L530 208 L530 320 L410 320 Z"/>
+  <rect class="cut" x="150" y="320" width="260" height="50"/><rect class="cand" x="50" y="282" width="56" height="38" rx="4"/></svg>`
+const house = (st) => `<div class="house">${SVG}<div class="tp ${st}" style="left:13%;top:74%"><span>📷 Photo here${st ? ' · asked' : ''}</span><i></i></div><div class="tp ${st}" style="left:46%;top:58%"><span>⚡ Electricity use${st ? ' · asked' : ''}</span><i></i></div></div>`
+const topbar = (pill) => `<div class="top"><div class="logo"></div><div><h1>Lindenweg 7</h1><small>Potsdam · homeowner requests</small></div><div class="pill"><i></i>${pill}</div></div>`
+const TEXT = 'Hello, this is Clara, your installer. For your solar and heat pump plan at Lindenweg 7 we need 2 more things: 1) a photo of where a heat pump could stand, 2) your yearly electricity use. About 2 minutes: <u>reonsight.app/i/7kQ2</u>'
+const d = (s) => `style="animation-delay:${s}s"`
+const shell = (thread, canvas, status) => `<div class="f go"><aside class="as"><div class="hd"><span>☀</span>Assistant<small>${status}</small></div><div class="thread">${thread}</div><div class="composer"><span>Ask about Lindenweg 7…</span><b>↑</b></div></aside><div class="canvas">${canvas}</div></div>`
+const checks = `<div class="checks"><span>✓ From the template</span><span>✓ No unsafe request</span><span>✓ Link only works for Lindenweg 7</span></div>`
+const timeline = (sent) => `<div class="tl"><div class="d"><i>✓</i><span>Drafted from the template<small>2 homeowner questions + invite link</small></span><time>11:22</time></div>
+  <div class="${sent ? 'd' : 'n'}"><i>${sent ? '✓' : ''}</i><span>Approved by Clara<small>${sent ? 'edited: no' : 'waiting for you'}</small></span><time>${sent ? '11:24' : ''}</time></div>
+  <div class="${sent ? 'd' : 'w'}"><i>${sent ? '✓' : ''}</i><span>Sent by SMS to ••• 123<small>${sent ? 'Vonage accepted it · message id 5451…' : 'after approval'}</small></span><time>${sent ? '11:24' : ''}</time></div>
+  <div class="${sent ? 'n' : 'w'}"><i></i><span>Link opened<small>when the homeowner accepts the invite</small></span><time></time></div>
+  <div class="w"><i></i><span>Answered<small>each answer lands on the house and gets checked</small></span><time></time></div></div>`
+
+// ---------- F1 · In the chat ----------
+const f1a = shell(`<div class="msg me" ${d(.05)}>Ask the homeowner for the heat pump spot photo.</div>
+  <div class="msg" ${d(.35)}>Added. They also still owe the yearly electricity use. Here's the text for both. Nothing goes out until you approve.</div>
+  <div class="msg card" ${d(.7)}><div class="k">SMS TO THE HOMEOWNER · DRAFT</div><div class="sms edit">${TEXT}</div>
+    <div class="field">+49 151 ••• ••123<small>only the last 3 digits are kept</small></div>${checks}
+    <div class="row"><span class="btn sun" style="flex:1">Approve and send</span><span class="btn link">Copy text and link</span></div></div>`,
+  `${topbar('2 requests · not sent')}<div class="tile houseT">${house('')}<div class="cap">The two homeowner requests, where they belong</div></div>`, 'drafting')
+const f1b = shell(`<div class="msg me" ${d(.05)}>Ask the homeowner for the heat pump spot photo.</div>
+  <div class="msg rcpt" ${d(.3)}><i>✓</i>SMS sent to ••• 123 <small>· 11:24 · Vonage accepted</small></div>
+  <div class="msg" ${d(.6)}>Sent. When they open the link, the markers on the house turn blue, and each answer lands there and gets checked by the Skeptic.</div>
+  <div class="msg" ${d(.9)} style="opacity:.75;font-size:13px">Without a Vonage key, this card would say "Not sent: SMS isn't set up" and show <b>Copy text and link</b>.</div>`,
+  `${topbar('2 requests · sent 11:24')}<div class="tile houseT">${house('sent')}<div class="cap">Markers turn blue: asked, waiting for the homeowner</div></div>`, 'sent')
+
+// ---------- F2 · Phone preview ----------
+const phone = (sent) => `<div class="phone"><div class="ph"><b>ReonSight</b>Text message</div><div class="body"><div class="tm">${sent ? 'Today 11:24' : 'Preview'}</div><div class="sms">${TEXT}</div>${sent ? '<div class="tm" style="text-align:right">Delivered to the network</div>' : ''}</div></div>`
+const f2a = shell(`<div class="msg me" ${d(.05)}>Ask the homeowner for the heat pump spot photo.</div><div class="msg" ${d(.35)}>I've prepared the text on the right, exactly as the homeowner will see it. Pick what to include, edit if you like, then approve.</div>`,
+  `${topbar('Review the SMS')}<div class="tile" style="display:grid;grid-template-columns:330px 1fr;gap:24px">${phone(false)}
+    <div style="display:grid;gap:12px;align-content:start"><div class="disp" style="font:800 26px/1.05 'Bricolage Grotesque';letter-spacing:-.02em">What the homeowner gets</div>
+      <div class="req"><input type="checkbox" checked><div>Photo of where a heat pump could stand<small>H3 marker by the garden · Q3 framing guide</small></div></div>
+      <div class="req"><input type="checkbox" checked><div>Yearly electricity use<small>H3 marker by the front door · bill hint</small></div></div>
+      <div class="field">+49 151 ••• ••123<small>only the last 3 digits are kept</small></div>${checks}
+      <div class="row"><span class="btn sun">Approve and send</span><span class="btn ghost">Edit text</span><span class="btn link">Copy text and link</span></div>
+      <div class="fallback"><b>If SMS isn't set up</b>, this button becomes "Copy text and link", and nothing is sent.</div></div></div>`, 'waiting for approval')
+const f2b = shell(`<div class="msg rcpt" ${d(.2)}><i>✓</i>SMS sent to ••• 123 <small>· 11:24</small></div><div class="msg" ${d(.5)}>Sent. I'll tell you here when they open the link and when each answer arrives.</div>`,
+  `${topbar('Sent 11:24')}<div class="tile" style="display:grid;grid-template-columns:330px 1fr;gap:24px">${phone(true)}<div style="display:grid;gap:14px;align-content:start"><div class="disp" style="font:800 26px/1.05 'Bricolage Grotesque'">Where it stands</div>${timeline(true)}</div></div>`, 'sent')
+
+// ---------- F3 · Outbox on the house ----------
+const f3a = shell(`<div class="msg me" ${d(.05)}>Ask the homeowner for the heat pump spot photo.</div><div class="msg" ${d(.35)}>Added to the homeowner's list. The text is ready in the outbox on the right.</div>`,
+  `${topbar('Outbox · 1 draft')}<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:14px;min-height:0"><div class="tile houseT">${house('')}<div class="cap">2 requests for the homeowner</div></div>
+    <div class="tile" style="display:grid;gap:12px;align-content:start;position:relative"><h3><span>Outbox · SMS draft</span><span>from the template</span></h3><div class="sms edit fly-src">${TEXT}</div><div class="field">+49 151 ••• ••123<small>last 3 digits kept</small></div>${checks}
+      <div class="row"><span class="btn sun">Approve and send</span><span class="btn link">Copy text and link</span></div>${timeline(false)}</div></div>`, 'drafting')
+const f3b = shell(`<div class="msg rcpt" ${d(.2)}><i>✓</i>SMS sent to ••• 123 <small>· 11:24</small></div><div class="msg" ${d(.5)}>Sent. The outbox tracks it; the markers on the house turned blue.</div>`,
+  `${topbar('Outbox · sent 11:24')}<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:14px;min-height:0"><div class="tile houseT">${house('sent')}<div class="cap">Asked · waiting for the homeowner</div></div>
+    <div class="tile" style="position:relative"><h3><span>Outbox · SMS</span><span>sent</span></h3><div class="sms fly" style="width:330px">${TEXT}</div><div style="margin-top:10px">${timeline(true)}</div></div></div>`, 'sent')
+
+const OPTS = [
+  ['F1', 'In the chat', ['Idea', 'The draft arrives as an A2UI card in the chat: an editable SMS bubble, the number field with "last 3 digits kept", safety checks, and "Approve and send". Afterwards a one-line receipt, and the H3 markers on the house turn blue.'],
+    ['Best at', 'The most J3: the assistant carries it end to end in one place. The smallest build (one card plus the follow-up routes).'],
+    ['Risk', 'The SMS is shown as a bubble, not as it lands on a phone. The tracking lives on the house and in later chat lines rather than one timeline.'],
+    [['Review', 'draft card in chat', f1a], ['After sending', 'receipt + blue markers', f1b]]],
+  ['F2', 'Phone preview', ['Idea', 'The canvas shows a real phone with the exact SMS. Next to it: checkboxes for which requests to include, the number, the checks, then Approve / Edit / Copy. After sending, the phone shows it delivered, beside a timeline: drafted, approved, sent, link opened, answered.'],
+    ['Best at', 'The most trustworthy before an outward action: Clara sees exactly what the homeowner gets. The timeline makes the follow-up explainable.'],
+    ['Risk', 'It takes over the canvas, so the house isn\'t visible while reviewing. Checkboxes add a choice most drafts don\'t need.'],
+    [['Review', 'exact phone preview', f2a], ['After sending', 'delivered + timeline', f2b]]],
+  ['F3', 'Outbox on the house', ['Idea', 'The canvas splits: the house with the H3 markers on the left, an outbox card on the right with the editable SMS, safety checks and the tracking timeline. On approve, the message flies into "sent" and the markers turn blue.'],
+    ['Best at', 'Ties the SMS to the Living Property: you see what is asked and where. The M3 send moment, and the timeline stays visible until the homeowner answers.'],
+    ['Risk', 'The most layout to build, and a second place (the outbox) to look besides the chat.'],
+    [['Review', 'house + outbox', f3a], ['After sending', 'flies out, markers turn blue', f3b]]],
+]
+document.getElementById('mount').innerHTML = OPTS.map(([id, name, a, b, c, frames]) => `<section class="opt" id="${id}"><div class="opt-head"><h2><span>${id}</span>${name}</h2>${[a, b, c].map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</div>
+  <div class="strip">${frames.map(([t, s, html], i) => `<div class="phase"><div class="lab"><i>${i + 1}</i>${t} <span>· ${s}</span><button data-r>Replay</button></div><div class="vp">${html}</div></div>`).join('')}</div></section>`).join('')
+const fit = () => document.querySelectorAll('.vp').forEach((v) => { v.firstElementChild.style.zoom = v.clientWidth / 1280 })
+addEventListener('resize', fit); fit()
+document.addEventListener('click', (e) => { if (!e.target.matches('[data-r]')) return; const f = e.target.closest('.phase').querySelector('.f'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go') })
+</script>
+</body>
+</html>

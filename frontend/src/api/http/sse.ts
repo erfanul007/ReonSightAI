@@ -9,7 +9,7 @@ const KINDS: RunEventKind[] = [
 const STAGES: readonly string[] = ['planning', 'extracting', 'linking', 'analysing', 'verifying', 'publishing']
 
 export function mapRunEvent(row: Wire.RunEvent, resolveEvidence: (id: string) => string): RunEvent {
-  const { evidence_id, source_id, finding_id, item_ids, stage, message, error } = row.payload
+  const { evidence_id, source_id, finding_id, clarification_id, item_id, item_ids, stage, message, error } = row.payload
   return {
     cursor: row.cursor, siteId: row.site_id, runId: row.run_id ?? '', revision: row.revision,
     kind: row.kind, at: row.created_at,
@@ -17,7 +17,10 @@ export function mapRunEvent(row: Wire.RunEvent, resolveEvidence: (id: string) =>
       evidenceId: typeof source_id === 'string' && source_id ? source_id
         : typeof evidence_id === 'string' ? resolveEvidence(evidence_id) : undefined,
       findingId: typeof finding_id === 'string' ? finding_id : undefined,
-      itemIds: Array.isArray(item_ids) ? item_ids.filter((id): id is string => typeof id === 'string') : undefined,
+      clarificationId: typeof clarification_id === 'string' ? clarification_id : undefined,
+      // the backend sends one `item_id` per answer.published; `item_ids` kept for batched events
+      itemIds: Array.isArray(item_ids) ? item_ids.filter((id): id is string => typeof id === 'string')
+        : typeof item_id === 'string' ? [item_id] : undefined,
       stage: typeof stage === 'string' && STAGES.includes(stage) ? stage as RunStage : undefined,
       message: typeof message === 'string' ? message : typeof error === 'string' ? error : undefined,
     },

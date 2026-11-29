@@ -316,3 +316,138 @@ describe('HTTP Api', () => {
     expect(fetch.mock.calls.every(([, init]) => (init.method ?? 'GET') === 'GET')).toBe(true)
   })
 })
+
+describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () => {
+  const entityId = fixture.graph.entities[0].id
+  const findingId = fixture.findings[0].id
+  const at = fixture.site.created_at
+  const ref: Wire.EvidenceRef = { evidence_id: photo.id, source_id: 'photo-07', locator: { type: 'whole_image' } }
+  const followup: Wire.Followup = {
+    id: 'fu-1', site_id: siteId, clarification_ids: [requestId], draft_text: 'Hello', sent_text: null, state: 'draft',
+    phone_suffix: null, provider_message_id: null, error: null, invite_url: null, created_at: at, sent_at: null,
+  }
+
+  function expectPost(path: string, body: unknown, response: unknown, status = 200) {
+    return mockFetch((url, init) => {
+      if (url !== path) return
+      expect(init.method).toBe('POST')
+      expect(init.body === undefined ? undefined : JSON.parse(String(init.body))).toEqual(body)
+      return json(response, status)
+    })
+  }
+
+  it('approves the handover at the expected revision', async () => {
+    const revision = fixture.site.revision
+    expectPost(sitePath + '/handovers', { expected_revision: revision }, { id: 'hand-1', revision, site_id: siteId }, 201)
+    expect(await httpApi.approveHandover(siteId, revision)).toEqual({ id: 'hand-1', revision })
+  })
+
+  it('asks the copilot and maps citations and every typed action', async () => {
+    const draft: Wire.ClarificationDraft = {
+      kind: 'measurement', question: 'What is the main fuse rating?', options: [], unit: 'A', target_role: 'professional', item_ids: ['radio'],
+    }
+    expectPost(sitePath + '/copilot', { question: 'Is the meter ready?' }, {
+      answer: 'Not yet.', citations: [ref], unknowns: ['Main fuse rating'],
+      actions: [
+        { type: 'focus_item', item_id: 'radio' },
+        { type: 'open_evidence', evidence: ref },
+        { type: 'highlight_entity', entity_id: entityId },
+        { type: 'propose_correction', item_id: 'radio', value: { type: 'Radio', part_id: 'yes' } },
+        { type: 'propose_clarification', draft },
+        { type: 'lookup_references', entity_id: entityId },
+      ],
+    } satisfies Wire.CopilotReply)
+    const photoRef = { evidenceId: 'photo-07', sourceKind: 'seen' }
+    await expect(httpApi.askCopilot(siteId, 'Is the meter ready?')).resolves.toEqual({
+      answer: 'Not yet.', citations: [photoRef], unknowns: ['Main fuse rating'],
+      actions: [
+        { type: 'focus_item', itemId: 'radio' },
+        { type: 'open_evidence', evidence: photoRef },
+        { type: 'highlight_entity', entityId },
+        { type: 'propose_correction', itemId: 'radio', value: { type: 'radio', partId: 'yes' } },
+        { type: 'propose_clarification', draft: {
+          kind: 'measurement', question: 'What is the main fuse rating?', options: [], unit: 'A', respondent: 'professional', itemIds: ['radio'],
+        } },
+        { type: 'lookup_references', entityId },
+      ],
+    })
+  })
+
+  it('creates a revision-checked clarification for a finding and maps its zone', async () => {
+    const row = fixture.clarifications[0]
+    expectPost(sitePath + '/clarifications', {
+      kind: 'request_photo', question: 'Please photograph the closed cabinet.', options: [], unit: null,
+      target_role: 'homeowner', item_ids: ['radio'], expected_revision: 4, finding_id: findingId,
+    }, { ...row, kind: 'request_photo', options: [], zone: 'utility_room' }, 201)
+    await expect(httpApi.createClarification(siteId, {
+      kind: 'request_photo', question: 'Please photograph the closed cabinet.', options: [], respondent: 'homeowner',
+      itemIds: ['radio'], findingId,
+    }, 4)).resolves.toMatchObject({
+      id: row.id, findingId, control: { type: 'upload', accept: 'photo' }, respondent: 'homeowner', state: 'open', zone: 'utility_room',
+    })
+  })
+
+  it('maps a measurement to a number control with its unit', () => {
+    expect(mapClarification({ ...fixture.clarifications[0], kind: 'measurement', options: [], unit: 'A' }, id).control)
+      .toEqual({ type: 'number', unit: 'A' })
+  })
+
+  it('maps a missing or null clarification zone to null', () => {
+    expect(mapClarification({ ...fixture.clarifications[0], zone: null }, id).zone).toBeNull()
+    expect(mapClarification(fixture.clarifications[0], id).zone).toBeNull()
+  })
+
+  it('lists and drafts follow-ups', async () => {
+    const fetch = mockFetch((url, init) => {
+      if (url !== sitePath + '/followups') return
+      if (init.method !== 'POST') return json([followup])
+      expect(JSON.parse(String(init.body))).toEqual({ clarification_ids: [] })
+      return json(followup, 201)
+    })
+    const mapped = {
+      id: 'fu-1', siteId, clarificationIds: [requestId], draftText: 'Hello', sentText: null, state: 'draft',
+      phoneSuffix: null, providerMessageId: null, error: null, inviteUrl: null, createdAt: at, sentAt: null,
+    }
+    await expect(httpApi.listFollowups(siteId)).resolves.toEqual([mapped])
+    await expect(httpApi.draftFollowup(siteId, {})).resolves.toEqual(mapped)
+    expect(fetch.mock.calls.map(([, init]) => init.method ?? 'GET')).toEqual(['GET', 'POST'])
+  })
+
+  it('sends a follow-up and resolves an unconfigured SMS as a failed follow-up with the invite link', async () => {
+    const failed: Wire.Followup = {
+      ...followup, state: 'failed', sent_text: 'Hello\nhttps://app/invite/t', phone_suffix: '***678',
+      error: 'vonage_unconfigured', invite_url: 'https://app/invite/t', sent_at: at,
+    }
+    expectPost(sitePath + '/followups/fu-1:send', { text: 'Hello', phone: '+4915112345678' }, failed)
+    await expect(httpApi.sendFollowup(siteId, 'fu-1', { text: 'Hello', phone: '+4915112345678' })).resolves.toMatchObject({
+      state: 'failed', error: 'vonage_unconfigured', phoneSuffix: '***678', inviteUrl: 'https://app/invite/t', sentAt: at,
+    })
+  })
+
+  it('looks up references for an entity without a request body', async () => {
+    expectPost(sitePath + '/entities/' + entityId + '/references', undefined, [{
+      id: 'ref-1', query: 'Meter cabinet', title: 'Data sheet', url: 'https://example.org/ds', snippet: 'Specs',
+      source_kind: 'external', fetched_at: at,
+    }] satisfies Wire.ExternalReference[])
+    await expect(httpApi.lookupReferences(siteId, entityId)).resolves.toEqual([{
+      id: 'ref-1', query: 'Meter cabinet', title: 'Data sheet', url: 'https://example.org/ds', snippet: 'Specs',
+      sourceKind: 'external', fetchedAt: at,
+    }])
+  })
+
+  it('reads the homeowner-safe house and maps backend types to UI types', async () => {
+    const fetch = mockFetch((url, init) => url === sitePath + '/house' && (init.method ?? 'GET') === 'GET' ? json([
+      { type: 'meter_cabinet', zone: 'utility_room', existing: true },
+      { type: 'service_connection_box', zone: 'grid_connection', existing: true },
+      { type: 'heat_pump_location', zone: 'outside', existing: false },
+      { type: 'wallbox', zone: 'outside', existing: true },
+    ] satisfies Wire.HouseEntity[]) : undefined)
+    await expect(httpApi.getHouse(siteId)).resolves.toEqual([
+      { type: 'meter_cabinet', zone: 'utility_room', existing: true },
+      { type: 'house_connection', zone: 'grid_connection', existing: true },
+      { type: 'heat_pump_location', zone: 'outside', existing: false },
+      { type: 'other', zone: 'outside', existing: true },
+    ])
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})

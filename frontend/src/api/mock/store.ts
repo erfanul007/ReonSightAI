@@ -1,4 +1,4 @@
-import type { Clarification, Invitation, RunEvent, SiteSnapshot } from '../types'
+import type { Clarification, Followup, Invitation, RunEvent, SiteSnapshot } from '../types'
 import { recompute } from './checklist'
 import { demoSnapshot, emptySnapshot } from './fixture'
 
@@ -21,6 +21,7 @@ type State = {
   events: RunEvent[]
   homeownerJobs: Record<string, HomeownerJob>
   invitation?: Invitation
+  followups?: Record<string, Followup[]> // by site ID
 }
 type Subscription = { siteId: string; cursor: number; onEvent: (event: RunEvent) => void }
 type Notification = Pick<RunEvent, 'kind' | 'payload'>
@@ -131,6 +132,12 @@ export function commit(site: SiteSnapshot, ...notifications: Notification[]) {
 
 export function saveInvitation(invitation: Invitation) {
   currentState().invitation = invitation
+  save()
+}
+
+export function saveFollowups(siteId: string, followups: Followup[]) {
+  const current = currentState()
+  current.followups = { ...current.followups, [siteId]: followups }
   save()
 }
 

@@ -8,7 +8,7 @@ export type AreaId = 'overview' | 'roof' | 'electrical' | 'heating' | 'outdoor' 
 
 // ---------- evidence
 
-export type EvidenceKind = 'photo' | 'video' | 'transcript' | 'note' | 'human'
+export type EvidenceKind = 'photo' | 'video' | 'transcript' | 'note' | 'voice_note' | 'human'
 export type EvidenceProcessing = 'uploaded' | 'processing' | 'processed' | 'failed'
 
 export type TranscriptSegment = {
@@ -91,6 +91,7 @@ export type EntityType =
   | 'wall_opening'
   | 'battery_location'
   | 'inverter_location'
+  | 'context' // the building, site, a space or a customer wish: shapes the drawing or the plan, never a marker
   | 'other'
 
 /** Coarse zone on the schematic 3D house (backend spec: `zone`). 'unplaced' = listed beside the canvas, never guessed. */
@@ -158,7 +159,72 @@ export type Clarification = {
   respondent: 'professional' | 'homeowner'
   state: 'open' | 'answered' | 'unknown'
   answer?: string | string[] // evidence IDs for upload
+  zone?: Zone | null // where it sits on the house; null = no linked entity or they disagree ("front door")
 }
+
+export type ClarificationKind =
+  | 'request_photo' | 'single_choice' | 'multiple_choice' | 'free_text' | 'confirm_observation' | 'professional_review'
+  | 'measurement'
+
+/** A question to ask (backend ClarificationDraft); the copilot proposes these too. "I don't know" is always added. */
+export type ClarificationDraft = {
+  kind: ClarificationKind
+  question: string
+  options: string[]
+  unit?: string | null // measurement only, e.g. "A"
+  respondent: 'professional' | 'homeowner'
+  itemIds: string[]
+}
+
+/** `findingId` set = "request evidence" on that finding. */
+export type ClarificationInput = ClarificationDraft & { findingId?: string }
+
+// ---------- copilot, follow-ups, references, house
+
+export type CopilotAction =
+  | { type: 'focus_item'; itemId: string }
+  | { type: 'open_evidence'; evidence: EvidenceRef }
+  | { type: 'highlight_entity'; entityId: string }
+  | { type: 'propose_correction'; itemId: string; value: AnswerValue } // accept → reviewAnswer 'correct'
+  | { type: 'propose_clarification'; draft: ClarificationDraft } // create → createClarification
+  | { type: 'lookup_references'; entityId: string } // look up → lookupReferences
+
+export type CopilotReply = {
+  answer: string
+  citations: EvidenceRef[]
+  unknowns: string[] // what the evidence does not show
+  actions: CopilotAction[]
+}
+
+/** Homeowner SMS follow-up. A failed send still resolves: `error: 'vonage_unconfigured'` = no SMS, copy `inviteUrl`. */
+export type Followup = {
+  id: string
+  siteId: string
+  clarificationIds: string[]
+  draftText: string
+  sentText: string | null // approved text plus the invite link
+  state: 'draft' | 'sent' | 'failed'
+  phoneSuffix: string | null // already masked by the backend, e.g. "***123"
+  providerMessageId: string | null
+  error: 'vonage_unconfigured' | (string & {}) | null
+  inviteUrl: string | null // only in the send response, never in listFollowups
+  createdAt: string
+  sentAt: string | null
+}
+
+/** Web reference for identified equipment; never evidence of the site's condition. */
+export type ExternalReference = {
+  id: string
+  query: string
+  title: string
+  url: string
+  snippet: string
+  sourceKind: 'external'
+  fetchedAt: string
+}
+
+/** Homeowner-safe entity: what and where only (no labels, values or findings). */
+export type HouseEntity = { type: EntityType; zone: Zone; existing: boolean }
 
 // ---------- site, runs, snapshot
 
@@ -229,7 +295,7 @@ export type RunEvent = {
   runId: string
   revision: number
   kind: RunEventKind
-  payload: { evidenceId?: string; findingId?: string; itemIds?: string[]; stage?: RunStage; message?: string }
+  payload: { evidenceId?: string; findingId?: string; clarificationId?: string; itemIds?: string[]; stage?: RunStage; message?: string }
   at: string
 }
 
@@ -250,6 +316,8 @@ export type Invitation = { token: string; siteId: string; url: string; expiresAt
 /** The one API surface the UI uses. `mockApi` implements it now; `httpApi` later, same shape. */
 export interface Api {
   listSites(): Promise<SiteSummary[]>
+  /** A new visit: the site with the default checklist attached, ready for evidence. */
+  createSite(input: { name: string; address: string }): Promise<SiteSummary>
   getSnapshot(siteId: string): Promise<SiteSnapshot>
   uploadEvidence(siteId: string, files: File[] | { kind: 'note' | 'transcript'; text: string }): Promise<Evidence[]>
   startRun(siteId: string): Promise<Run>
@@ -258,9 +326,21 @@ export interface Api {
   answerClarification(siteId: string, clarificationId: string, answer: string | string[] | 'unknown'): Promise<SiteSnapshot>
   createInvitation(siteId: string): Promise<Invitation>
   /** Homeowner side, token-scoped */
-  getInvitation(token: string): Promise<{ siteName: string; askedBy: string; requests: Clarification[] }>
+  getInvitation(token: string): Promise<{ siteId: string; siteName: string; askedBy: string; requests: Clarification[] }>
   submitInvitation(token: string, clarificationId: string, answer: string | File[] | 'unknown'): Promise<void>
   exportHandover(siteId: string): Promise<Blob>
+  /** Approves the handover at this revision; the backend refuses while anything blocks readiness (D24, D26). */
+  approveHandover(siteId: string, expectedRevision: number): Promise<{ id: string; revision: number }>
+  askCopilot(siteId: string, question: string): Promise<CopilotReply>
+  createClarification(siteId: string, input: ClarificationInput, expectedRevision: number): Promise<Clarification>
+  listFollowups(siteId: string): Promise<Followup[]>
+  /** No `clarificationIds`: every open homeowner request. */
+  draftFollowup(siteId: string, input: { clarificationIds?: string[] }): Promise<Followup>
+  /** `phone` in E.164; the backend keeps only the last 3 digits. */
+  sendFollowup(siteId: string, followupId: string, input: { text: string; phone: string }): Promise<Followup>
+  lookupReferences(siteId: string, entityId: string): Promise<ExternalReference[]>
+  /** Professional or this site's homeowner. */
+  getHouse(siteId: string): Promise<HouseEntity[]>
   /** SSE in production; returns unsubscribe. */
   subscribe(siteId: string, afterCursor: number, onEvent: (e: RunEvent) => void): () => void
 }

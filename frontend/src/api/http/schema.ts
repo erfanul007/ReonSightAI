@@ -1,5 +1,5 @@
 import type {
-  AnswerStatus, Applicability, Checklist, ReviewState, RunEventKind, Severity, Zone,
+  AnswerStatus, Applicability, Checklist, ClarificationKind, ReviewState, RunEventKind, Severity, Zone,
 } from '../types'
 
 // Wire types from backend/openapi.json. Checklist templates arrive in their original form.
@@ -92,7 +92,7 @@ export type Evidence = {
   site_id: string
   visit_id: string | null
   source_id: string
-  kind: 'photo' | 'video' | 'transcript' | 'note' | 'keyframe'
+  kind: 'photo' | 'video' | 'transcript' | 'note' | 'keyframe' | 'voice_note'
   filename: string | null
   content_type: string
   size_bytes: number
@@ -150,9 +150,10 @@ export type Clarification = {
   id: string
   site_id: string
   finding_id: string | null
-  kind: 'request_photo' | 'single_choice' | 'multiple_choice' | 'free_text' | 'confirm_observation' | 'professional_review'
+  kind: ClarificationKind
   question: string
   options: { id: string; text: string }[]
+  unit?: string | null
   target_role: Role
   item_ids: string[]
   state: 'open' | 'answered' | 'dismissed'
@@ -165,7 +166,49 @@ export type Clarification = {
     responded_at: string
   } | null
   created_at: string
+  zone?: Zone | null
 }
+export type ClarificationDraft = {
+  kind: ClarificationKind
+  question: string
+  options: string[]
+  unit?: string | null
+  target_role: Role
+  item_ids: string[]
+}
+export type ClarificationIn = ClarificationDraft & { expected_revision: number; finding_id?: string | null }
+export type CopilotAction =
+  | { type: 'focus_item'; item_id: string }
+  | { type: 'open_evidence'; evidence: EvidenceRef }
+  | { type: 'highlight_entity'; entity_id: string }
+  | { type: 'propose_correction'; item_id: string; value: AnswerValue }
+  | { type: 'propose_clarification'; draft: ClarificationDraft }
+  | { type: 'lookup_references'; entity_id: string }
+export type CopilotReply = { answer: string; citations: EvidenceRef[]; unknowns: string[]; actions: CopilotAction[] }
+export type Followup = {
+  id: string
+  site_id: string
+  clarification_ids: string[]
+  draft_text: string
+  sent_text: string | null
+  state: 'draft' | 'sent' | 'failed'
+  phone_suffix: string | null
+  provider_message_id: string | null
+  error: string | null
+  invite_url: string | null
+  created_at: string
+  sent_at: string | null
+}
+export type ExternalReference = {
+  id: string
+  query: string
+  title: string
+  url: string
+  snippet: string
+  source_kind: 'external'
+  fetched_at: string
+}
+export type HouseEntity = { type: string; zone: Zone; existing: boolean }
 export type ClarificationResponse = {
   choice_ids?: string[]
   text?: string

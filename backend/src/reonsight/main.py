@@ -21,6 +21,7 @@ from reonsight.api.routes import (
     graph,
     handovers,
     health,
+    house,
     invites,
     references,
     runs,
@@ -35,6 +36,7 @@ API_PREFIX = "/api/v1"
 SPA_DIST = REPO_ROOT / "frontend/dist"
 ROUTERS = [
     health,
+    house,
     auth,
     demo,
     copilot,

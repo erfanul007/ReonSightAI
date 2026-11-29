@@ -1,11 +1,14 @@
-import type { Api, Clarification, Evidence, EvidenceRef, Invitation, SiteSnapshot } from '../types'
+import type {
+  Api, Clarification, ClarificationControl, ClarificationDraft, CopilotAction, Evidence, EvidenceRef, Followup, Invitation,
+  SiteSnapshot, Zone,
+} from '../types'
 import { answerableItems, validValue } from './checklist'
 import { missing } from './demoAnswers'
 import { datasetPhoto, homeownerPhotoId } from './demoEvidence'
-import { demoSnapshot, FUSE_CLARIFICATION, HP_CLARIFICATION, HP_FINDING } from './fixture'
+import { demoSnapshot, emptySnapshot, FUSE_CLARIFICATION, HP_CLARIFICATION, HP_FINDING } from './fixture'
 import { PHOTO_FILES } from './photos'
 import { pause, replay, replayHomeowner, runFor, startNotification } from './replay'
-import { commit, currentState, locked, observeHomeownerJobs, saveInvitation, snapshot, subscribe } from './store'
+import { commit, currentState, locked, observeHomeownerJobs, saveFollowups, saveInvitation, snapshot, subscribe } from './store'
 import { prepareUpload, restoreUpload } from './uploads'
 
 export { resetDemo } from './store'
@@ -174,6 +177,25 @@ function queueHomeownerRun(site: SiteSnapshot, request: Clarification, sources: 
   commit(site, startNotification(site.run))
 }
 
+function controlFor(draft: ClarificationDraft): ClarificationControl {
+  switch (draft.kind) {
+    case 'request_photo': return { type: 'upload', accept: 'photo' }
+    case 'single_choice':
+    case 'multiple_choice': return { type: 'choice', options: [...draft.options] }
+    case 'measurement': return { type: 'number', unit: draft.unit ?? '' }
+    default: return { type: 'text' }
+  }
+}
+
+// Same rule as the backend: the zone the finding's entities agree on, else null.
+function zoneFor(site: SiteSnapshot, findingId: string | null): Zone | null {
+  const ids = site.findings.find((entry) => entry.id === findingId)?.entityIds ?? []
+  const zones = new Set(site.entities.filter((entity) => ids.includes(entity.id)).map((entity) => entity.zone))
+  return zones.size === 1 ? [...zones][0] : null
+}
+
+const followupsOf = (siteId: string) => currentState().followups?.[siteId] ?? []
+
 // Any open workspace can continue the short run if the invite window closes after submitting.
 const activeJobs = new Set<string>()
 observeHomeownerJobs((job) => {
@@ -186,6 +208,19 @@ observeHomeownerJobs((job) => {
 })
 
 export const mockApi: Api = {
+  async createSite(input) {
+    await latency()
+    return locked(() => {
+      const state = currentState()
+      const id = `site-${Object.keys(state.sites).length + 1}-${Date.now().toString(36)}`
+      const site = structuredClone(emptySnapshot)
+      site.site = { ...site.site, id, name: input.name, address: input.address, lastUpdated: new Date().toISOString() }
+      state.sites[id] = site
+      commit(site)
+      return structuredClone(site.site)
+    })
+  },
+
   async listSites() {
     await latency()
     return structuredClone(Object.values(currentState().sites).map((site) => site.site))
@@ -199,11 +234,15 @@ export const mockApi: Api = {
   async uploadEvidence(siteId, input) {
     await latency(220)
     snapshot(siteId)
-    const files = Array.isArray(input) ? await filesForUpload(input) : undefined
+    // a transcript (.json) or note (.txt/.md) file is text evidence, as on the backend
+    const isText = (f: File) => /\.(json|txt|md)$/i.test(f.name)
+    const texts = Array.isArray(input)
+      ? await Promise.all(input.filter(isText).map(async (f) => ({ kind: /\.json$/i.test(f.name) ? 'transcript' as const : 'note' as const, text: await f.text() })))
+      : [input]
+    const files = Array.isArray(input) ? await filesForUpload(input.filter((f) => !isText(f))) : []
     return locked(() => {
       const site = snapshot(siteId)
-      const entries = Array.isArray(input)
-        ? addFiles(site, files ?? [], 'professional', null) : [addText(site, input)]
+      const entries = [...addFiles(site, files, 'professional', null), ...texts.map((t) => addText(site, t))]
       if (entries.length) commit(site)
       return structuredClone(entries)
     })
@@ -273,7 +312,6 @@ export const mockApi: Api = {
       } else {
         const note = cmd.note?.trim()
         if (cmd.action === 'dismiss' && !note) throw new Error('400 A dismissal note is required.')
-        if (cmd.action === 'accept' && finding.blocksReadiness && !note) throw new Error('400 resolution note required')
         finding.state = cmd.action === 'accept' ? 'accepted' : 'dismissed'
         finding.resolution = { by: 'professional', at: now(), note: note || 'Reviewed and accepted.' }
         commit(site, { kind: 'finding.reviewed', payload: { findingId } })
@@ -314,9 +352,11 @@ export const mockApi: Api = {
     await latency(110)
     const site = siteForToken(token)
     return {
+      siteId: site.site.id,
       siteName: site.site.name,
       askedBy: site.site.isDemo ? 'Tom Berger' : 'Your installer',
-      requests: structuredClone(site.clarifications.filter((request) => request.respondent === 'homeowner' && request.state === 'open')),
+      // open and answered ones, like the backend (spec D6c: "Sent" vs "Confirmed")
+      requests: structuredClone(site.clarifications.filter((request) => request.respondent === 'homeowner')),
     }
   },
 
@@ -367,6 +407,116 @@ export const mockApi: Api = {
       checklist: site.checklist, answers: site.answers, evidence, findings: site.findings, readiness: site.readiness,
       revision: site.revision, exportedAt: now(),
     }, null, 2)], { type: 'application/json' })
+  },
+
+  async approveHandover(siteId, expectedRevision) {
+    await latency(150)
+    const site = snapshot(siteId)
+    expectRevision(site, expectedRevision)
+    if (!site.readiness.ready) throw new Error('409 Resolve the blocking findings first.')
+    return { id: `handover-${site.revision}`, revision: site.revision }
+  },
+
+  async askCopilot(siteId, question) {
+    await latency(400)
+    const site = snapshot(siteId)
+    const open = site.findings.filter((entry) => entry.state === 'open')
+    const finding = open.find((entry) => entry.blocksReadiness) ?? open[0]
+    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [question], actions: [] }
+    const actions: CopilotAction[] = [
+      ...finding.itemIds.slice(0, 1).map((itemId) => ({ type: 'focus_item' as const, itemId })),
+      ...finding.entityIds.slice(0, 1).map((entityId) => ({ type: 'highlight_entity' as const, entityId })),
+    ]
+    return {
+      answer: `${finding.title}. ${finding.whyItMatters}`,
+      citations: structuredClone(finding.evidence.slice(0, 3)),
+      unknowns: [finding.nextStep],
+      actions,
+    }
+  },
+
+  async createClarification(siteId, { findingId, ...draft }, expectedRevision) {
+    await latency(150)
+    return locked(() => {
+      const site = snapshot(siteId)
+      expectRevision(site, expectedRevision)
+      if (findingId && !site.findings.some((entry) => entry.id === findingId)) throw new Error('404 Finding not found.')
+      const request: Clarification = {
+        id: `clr-${site.revision + 1}`, findingId: findingId ?? null, question: draft.question, control: controlFor(draft),
+        respondent: draft.respondent, state: 'open', zone: zoneFor(site, findingId ?? null),
+      }
+      site.clarifications.push(request)
+      commit(site, { kind: 'clarification.required', payload: findingId ? { findingId } : {} })
+      return structuredClone(request)
+    })
+  },
+
+  async listFollowups(siteId) {
+    await latency()
+    snapshot(siteId)
+    return followupsOf(siteId).map((entry) => ({ ...structuredClone(entry), inviteUrl: null }))
+  },
+
+  async draftFollowup(siteId, input) {
+    await latency(180)
+    return locked(() => {
+      const site = snapshot(siteId)
+      const open = site.clarifications.filter((entry) => entry.respondent === 'homeowner' && entry.state === 'open')
+      const ids = input.clarificationIds ?? []
+      if (ids.some((id) => !open.some((entry) => entry.id === id))) throw new Error('422 Not an open homeowner request.')
+      const chosen = ids.length ? open.filter((entry) => ids.includes(entry.id)) : open
+      if (!chosen.length) throw new Error('422 There is no open homeowner request to follow up.')
+      const installer = site.site.isDemo ? 'Tom Berger' : 'your installer'
+      const lines = chosen.map((entry, index) => `${index + 1}. ${entry.question}`).join('\n')
+      const followups = followupsOf(siteId)
+      const followup: Followup = {
+        id: `fu-${followups.length + 1}`, siteId, clarificationIds: chosen.map((entry) => entry.id),
+        draftText: `Hello, this is ${installer} from your home visit. To finish the planning we still need:\n${lines}\nAnswer here:`,
+        sentText: null, state: 'draft', phoneSuffix: null, providerMessageId: null, error: null, inviteUrl: null,
+        createdAt: now(), sentAt: null,
+      }
+      saveFollowups(siteId, [...followups, followup])
+      return structuredClone(followup)
+    })
+  },
+
+  async sendFollowup(siteId, followupId, { text, phone }) {
+    await latency(300)
+    return locked(() => {
+      snapshot(siteId)
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error('422 Enter the number in international format, e.g. +4915112345678.')
+      if (!text.trim()) throw new Error('422 The message is empty.')
+      const followups = structuredClone(followupsOf(siteId))
+      const followup = followups.find((entry) => entry.id === followupId)
+      if (!followup) throw new Error('404 Not found.')
+      if (followup.state !== 'draft') throw new Error('409 This follow-up was already sent.')
+      const invitation = invitationFor(siteId)
+      saveInvitation(invitation)
+      Object.assign(followup, {
+        state: 'sent', sentText: `${text.trim()}\n${invitation.url}`, phoneSuffix: `***${phone.slice(-3)}`,
+        providerMessageId: `mock-${followup.id}`, inviteUrl: invitation.url, sentAt: now(),
+      })
+      saveFollowups(siteId, followups)
+      return structuredClone(followup)
+    })
+  },
+
+  async lookupReferences(siteId, entityId) {
+    await latency(300)
+    const site = snapshot(siteId)
+    const entity = site.entities.find((entry) => entry.id === entityId)
+    if (!entity) throw new Error('404 Not found.')
+    return [{
+      id: `ref-${entity.id}`, query: entity.label, title: `${entity.label}: manufacturer data sheet`,
+      url: `https://duckduckgo.com/?q=${encodeURIComponent(entity.label + ' data sheet')}`,
+      snippet: `Technical data and installation notes for ${entity.label.toLowerCase()}.`,
+      sourceKind: 'external', fetchedAt: site.site.lastUpdated,
+    }]
+  },
+
+  async getHouse(siteId) {
+    await latency()
+    return snapshot(siteId).entities.map(({ type, zone, existing }) => ({ type, zone, existing }))
   },
 
   subscribe,

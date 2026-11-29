@@ -47,7 +47,7 @@ AI → build speed. Prefer existing libraries; abstractions only at real boundar
 | Images | Pillow (decode, limits, previews) |
 | Video | ffmpeg / ffprobe via subprocess (probe, keyframes at timestamps); Gemini Files API for upload ([D12](decisions.md)) |
 | Frontend | React, TypeScript, Vite, Tailwind, shadcn/ui, Lucide, TanStack Query, React Router |
-| Property view | React Three Fiber + Drei schematic house (P0, [D15](decisions.md)); `react-force-graph` 2D Connections (P1) |
+| Property view | Isometric SVG schematic house generated per site (`buildHouseModel`, [D35](decisions.md)); `react-force-graph` 2D Connections (P1) |
 | Tooling | Node 26 LTS, uv, pnpm, Ruff, ESLint, pytest, Vitest, Playwright, Aikido scan |
 
 Install optional packages only when their feature is built. Commit lockfiles. Versions follow [D20](decisions.md): newest stable that
@@ -252,7 +252,7 @@ One React app for both roles; route guards are UX, the backend decides. Visual a
 | Site workspace | Evidence upload, live progress, open findings, readiness. |
 | Checklist | Renders any `checklist.types.ts` template; status chip + text; evidence popover; correct/accept/reject. |
 | Evidence inspector | Original photo; video player at the cited second; transcript span with speaker and time. |
-| Property explorer | Component list (always) plus schematic 3D house (R3F); selecting an entity shows its evidence and findings. 2D graph P1. |
+| Property explorer | Component list (always) plus the per-site isometric schematic house (D35); selecting an entity shows its evidence and findings. 2D graph P1. |
 | Clarifications | Typed forms with an explicit "unknown" option (A2UI is P1). |
 | Homeowner page | Mobile-first, invitation-scoped upload and answers. |
 | Handover | Readiness, open issues, export. |

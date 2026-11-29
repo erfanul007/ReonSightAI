@@ -134,8 +134,8 @@ adds `reopened` (new evidence contradicts a reviewed answer). `finding_state = o
 no open blocking finding and no shown required item `missing` or `conflict`.
 
 ### D25 — Test clips are pan-and-zoom clips from the dataset photos with synthetic narration
-2026-11-28. Supersedes D23's Veo plan (and D14's video model). Neither the Gemini key (28 models) nor the Nebius key
-(24 models) offers video generation or text-to-speech. Each test clip is 20–60 s built by ffmpeg from the visit's own
+2026-11-28. Supersedes D23's Veo plan (and D14's video model). The Gemini key (28 models) offers no video generation
+or text-to-speech. Each test clip is 20–60 s built by ffmpeg from the visit's own
 photos with slow pan/zoom, narrated with macOS `say`; ground truth is written from the clip; provenance disclosed in
 the README. Limitation: real handheld motion, blur and ambient sound are not tested. Rejected: owner-recorded clips
 (owner time); waiting for a Veo-enabled key.
@@ -208,3 +208,46 @@ issues; `docs/evaluation.md`). Readiness stays correct, but the review list is n
 fingerprint for findings that carry a domain trigger. (2) The A2UI v0.9 `TextField` variants `number`/`longText` and the
 `ChoicePicker` variant `multipleSelection` were not checked against the basic catalog, which was unreachable. They are
 marked `shortcut:` in `collaboration/a2ui.py`.
+
+### D34 — UI redesign: assistant-led Daylight Energy
+
+2026-11-29. Supersedes the guided five-step flow (`docs/spec/2026-11-28-frontend-flow.md`) and UI_UX v1.1 §2–§9
+(visual system, workspace layout, signature interactions, motion). Owner-picked one board at a time in `ui-ux/`:
+D Daylight Energy look; J3 conversation first (the chat starts as the stage, the canvas slides in, questions take the
+stage, the report goes full width); E2 evidence flow explains the agents; Q3 evidence-first A2UI questions; RF report
+(house as the hero with verdict, attention by who acts, checklist bars, provenance; PDF export as a document); H3
+homeowner tasks as markers on their house; M3 showtime motion, still event-driven; S1 ask-first home; C3 answer brief
+for copilot replies; F1 SMS draft in chat with a phone preview; P2 assistant pocket on the phone; X1 the assistant
+explains failures. Trust, readiness and safety rules are unchanged. Rejected: keeping the guided flow (owner: not
+alive, assistant not leading); the dark digital-twin look (closest to the "AI look").
+
+### D35 — The house is a 2.5D zone map generated per site
+
+2026-11-29. Supersedes D15's R3F 3D house. The data has zones, not geometry (`knowledge/ontology.py`), so the house is
+an isometric SVG built per site from its entities: one block per building, a roof per roof surface (shape only when
+stated), storeys and basement only when stated, components as markers in their zone ("+n" over 3), everything else in
+an unplaced tray, always "Schematic · not to scale". One generator serves desktop, report, homeowner and mobile; no
+WebGL failure path. PRD FR-22 now reads "schematic house" for this reason. Rejected: one fixed drawing (wrong for most
+sites); keeping R3F 3D (two house implementations, WebGL fallback).
+
+### D36 — The assistant speaks first through templates
+
+2026-11-29. The assistant opens the conversation whenever it needs the professional (run started, progress
+milestones, a blocker, a question, completion, failure, homeowner input), with messages built in code from the event
+plus the snapshot, each carrying a typed card (question, blocker, SMS draft, retry, summary). The copilot writes one
+summary per revision, only when `analysis.completed` arrives live, cached under `['copilot-summary', siteId, revision]`
+so a reload never makes a new paid call; free-typed questions go to the copilot. Rejected: the copilot phrasing every
+event (about 30 s latency each and a risk of wrong phrasing on safety items).
+
+### D37 — A home drop goes to the site the evidence names; otherwise ask once
+
+2026-11-29. Home has no site picker. A drop or question on home goes to the site its evidence names (a street address
+in the message or in a transcript/note file; text match, no model call), after a one-line "Adding to … · Not right?
+Change". When nothing names a site, the assistant asks once with the sites and "New visit", and a new visit asks only
+the address (`POST /sites` with the default checklist). A drop on a site's page always adds to that site (D22).
+Rejected: a "For" site picker on home (not on board S1, one more choice before every drop).
+
+### D38 — Open: wording for an accepted blocker
+
+2026-11-29. Open. Accepting a blocking finding keeps readiness blocked (D26); the question stage says "still blocks
+until resolved" and the report says "Booked, still blocks". Confirm the wording at the demo rehearsal.
