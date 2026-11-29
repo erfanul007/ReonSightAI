@@ -359,3 +359,11 @@ Because a full answer takes 30–40 s, `POST /sites/{id}/copilot/stream` returns
 headline of each Gemini thought summary (`include_thoughts`), then one `reply` or `error` line. Only the headline is
 shown; the summary body quotes raw IDs. The thread shows it as its last line with a running clock. `/copilot` stays
 for callers that do not stream. The default thinking level is kept (owner's call): quality over speed.
+
+### D48 — One evidence store, and a lost file costs one source
+
+2026-11-29. A relative `EVIDENCE_STORAGE_PATH` resolves against the repo root, not the working directory: `make dev`
+(from `backend/`) and the evaluation runner (from the root) had been writing two stores, and a site lost its files.
+A row whose file is gone returns 404; the frontend loads the site without that source's text, and a home card that
+cannot load says so. The snapshot refetch on run events is debounced (150 ms): subscribing replays the event history,
+which reloaded the whole site once per event (about 430 requests on opening a large site, now 22).

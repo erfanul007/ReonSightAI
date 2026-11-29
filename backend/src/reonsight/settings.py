@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     vonage_from: str = "ReonSight"
     # Origins allowed to send mutating requests with the session cookie (Vite dev server included).
     allowed_origins: list[str] = ["http://localhost:8000", "http://localhost:5173"]
+
+    @field_validator("evidence_storage_path")
+    @classmethod
+    def _anchor_to_repo(cls, path: Path) -> Path:
+        # A relative path must not depend on the working directory: `make dev` runs from backend/, the
+        # evaluation runner from the repo root, and each would otherwise read and write a different store.
+        return REPO_ROOT / path
 
 
 @lru_cache

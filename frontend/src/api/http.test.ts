@@ -153,6 +153,13 @@ describe('OpenAPI mappers', () => {
 })
 
 describe('HTTP Api', () => {
+  it('still loads the site when one evidence file is gone', async () => {
+    const lost = sitePath + '/evidence/' + fixture.evidence[2].id + '/content'
+    mockFetch((path) => (path === lost ? json({ error: { code: 'not_found', message: 'Not found.' } }, 404) : undefined))
+    const snapshot = await httpApi.getSnapshot(siteId)
+    expect(snapshot.evidence).toHaveLength(fixture.evidence.length)
+  })
+
   it('joins the active checklist, note and transcript content, evidence, graph and open actions', async () => {
     const fetch = mockFetch()
     expect(await httpApi.listSites()).toEqual([expect.objectContaining({ id: siteId, address: '' })])

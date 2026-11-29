@@ -86,7 +86,8 @@ async function readSnapshot(siteId: string, retry = true): Promise<SiteSnapshot>
     site: detail, checklist, evidence, graph: graph ?? { entities: [], relationships: [] },
     findings, clarifications: clarifications ?? [],
   })
-  await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item)))
+  // A lost file costs that one source its text, never the whole site.
+  await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item).catch(() => undefined)))
   return withProgress(snapshot)
 }
 

@@ -73,4 +73,6 @@ async def evidence_content(
         path = storage.path_for(row.storage_key)
     except EvidenceRejected:
         raise ApiError(404, "not_found", "Not found.") from None
+    if not path.is_file():  # the row outlived its file (store moved or cleaned)
+        raise ApiError(404, "not_found", "Not found.")
     return FileResponse(path, media_type=row.content_type, headers={"Cache-Control": "private, max-age=3600"})

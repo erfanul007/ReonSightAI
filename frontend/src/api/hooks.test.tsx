@@ -3,8 +3,8 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { seedSnapshot } from '@/test/seedSnapshot'
 import { api } from '.'
-import { keys, useReviewAnswer } from './hooks'
-import type { SiteSnapshot } from './types'
+import { keys, useReviewAnswer, useRunEvents } from './hooks'
+import type { RunEvent, SiteSnapshot } from './types'
 
 afterEach(() => {
   cleanup()
@@ -35,4 +35,22 @@ it('keeps the newer snapshot when concurrent mutation responses arrive out of or
   })
   expect(client.getQueryData<SiteSnapshot>(key)?.revision).toBe(newer.revision)
   expect(invalidate.mock.calls.filter(([filter]) => filter?.queryKey?.join() === key.join())).toHaveLength(2)
+})
+
+it('refetches the snapshot once for a burst of replayed events', () => {
+  vi.useFakeTimers()
+  const siteId = seedSnapshot.site.id
+  const client = new QueryClient()
+  let emit!: (e: RunEvent) => void
+  vi.spyOn(api, 'subscribe').mockImplementation((_site, _after, onEvent) => { emit = onEvent; return () => {} })
+  const invalidate = vi.spyOn(client, 'invalidateQueries')
+  const seen = vi.fn()
+  renderHook(() => useRunEvents(siteId, seen), {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  })
+  for (let i = 0; i < 50; i++) emit({ kind: 'answer.published' } as RunEvent)
+  expect(seen).toHaveBeenCalledTimes(50)
+  vi.runAllTimers()
+  expect(invalidate).toHaveBeenCalledTimes(1)
+  vi.useRealTimers()
 })

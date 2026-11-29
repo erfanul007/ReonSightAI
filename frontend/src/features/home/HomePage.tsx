@@ -33,7 +33,7 @@ function verdict(s: SiteSnapshot): { tone: PillTone | 'empty'; label: string } {
 
 /** Mini house from the site's own snapshot (one request per site; few sites). Inert: the whole chip is the link. */
 function SiteChip({ site }: { site: SiteSummary }) {
-  const snap = useSnapshot(site.id).data
+  const { data: snap, isError } = useSnapshot(site.id)
   const model = useMemo(() => snap && buildHouseModel(snap.entities, { findings: snap.findings }), [snap])
   const empty = !snap?.evidence.length
   const v = snap && verdict(snap)
@@ -56,6 +56,8 @@ function SiteChip({ site }: { site: SiteSummary }) {
           </span>
           {v ? (
             <span className={cn('max-w-full truncate rounded-full px-2.5 py-[3px] text-[11.5px] leading-[1.4] font-bold', ST[v.tone])}>{v.label}</span>
+          ) : isError ? (
+            <span className="text-[11.5px] font-bold text-coral-text">Can't load</span>
           ) : (
             <span className="h-5 w-20 rounded-full bg-sand motion-safe:animate-pulse" />
           )}
