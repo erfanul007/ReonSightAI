@@ -230,3 +230,4 @@ class CopilotProposal(BaseModel):
     citations: list[str] = []  # source strings exactly as listed in the context
     unknowns: list[str] = []
     actions: list[ProposedAction] = []
+    suggestions: list[str] = []  # follow-up questions; code trims, dedupes and caps them

@@ -24,6 +24,7 @@ def answer_from_context(parts):
             {"type": "focus_item", "item_id": cited["item_id"]},
             {"type": "focus_item", "item_id": "invented"},
         ],
+        "suggestions": ["What should I check next?"],
     }
 
 
@@ -41,6 +42,7 @@ async def test_copilot_cites_published_evidence_and_caches(db, tmp_path, clips, 
     body = r.json()
     assert len(body["citations"]) == 1 and body["citations"][0]["evidence_id"]
     assert [a["type"] for a in body["actions"]] == ["focus_item"]
+    assert body["suggestions"] == ["What should I check next?"]
 
     n = fake_model.count("copilot")
     assert (await client.post(url, json={"question": "is the meter cabinet ok? "})).json() == body

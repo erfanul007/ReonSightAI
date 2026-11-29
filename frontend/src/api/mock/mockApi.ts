@@ -431,7 +431,7 @@ export const mockApi: Api = {
     const best = [...open].sort((a, b) => score(b) - score(a))[0]
     const general = /block|open|missing|need|planning|ready|homeowner/i.test(question)
     const finding = general ? (open.find((entry) => entry.blocksReadiness) ?? open[0]) : best && score(best) > 0 ? best : undefined
-    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [], actions: [] }
+    if (!finding) return { answer: "I can't find evidence for that in this visit.", citations: [], unknowns: [], actions: [], suggestions: [] }
     const actions: CopilotAction[] = [
       ...finding.itemIds.slice(0, 1).map((itemId) => ({ type: 'focus_item' as const, itemId })),
       ...finding.entityIds.slice(0, 1).map((entityId) => ({ type: 'highlight_entity' as const, entityId })),
@@ -441,7 +441,13 @@ export const mockApi: Api = {
       citations: structuredClone(finding.evidence.slice(0, 3)),
       unknowns: [finding.nextStep],
       actions,
+      suggestions: ['What should I ask the homeowner?', 'What else is still open?'],
     }
+  },
+
+  async transcribeQuestion() {
+    await latency(400)
+    return 'What blocks planning?'
   },
 
   async createClarification(siteId, { findingId, ...draft }, expectedRevision) {

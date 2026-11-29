@@ -221,7 +221,17 @@ def validate_reply(p: CopilotProposal, ctx: Context) -> tuple[CopilotReply, list
     answer = p.answer.strip()
     if not citations and not p.unknowns:
         answer = NO_EVIDENCE
-    return CopilotReply(answer=answer, citations=citations, unknowns=p.unknowns, actions=actions), dropped
+    suggestions: dict[str, str] = {}  # first spelling wins
+    for text in map(str.strip, p.suggestions):
+        if 0 < len(text) <= 80:
+            suggestions.setdefault(text.lower(), text)
+    return CopilotReply(
+        answer=answer,
+        citations=citations,
+        unknowns=p.unknowns,
+        actions=actions,
+        suggestions=list(suggestions.values())[:3],
+    ), dropped
 
 
 async def ask(

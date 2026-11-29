@@ -98,6 +98,9 @@ export const useExport = (siteId: string) =>
 export const useAskCopilot = (siteId: string) =>
   useMutation({ mutationFn: (question: string) => api.askCopilot(siteId, question) })
 
+export const useTranscribeQuestion = (siteId: string) =>
+  useMutation({ mutationFn: (audio: File) => api.transcribeQuestion(siteId, audio) })
+
 export function useCreateClarification(siteId: string) {
   const qc = useQueryClient()
   const queryKey = keys.snapshot(siteId)

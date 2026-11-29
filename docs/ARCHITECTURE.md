@@ -205,6 +205,7 @@ Versioned REST under `/api/v1`, Pydantic response models, one error format, Open
 | Runs | `POST /sites/{id}/runs` (202), `GET /sites/{id}/runs/{rid}` |
 | Events | `GET /sites/{id}/events` (SSE) |
 | Handover | `/sites/{id}/handovers`, export |
+| Copilot | `POST /sites/{id}/copilot`, `POST /sites/{id}/copilot/transcribe` (spoken question → text, nothing stored, [D46](decisions.md)) |
 | Homeowner | `POST /invites/{token}/accept`, scoped contribution commands |
 | Health | `/health` |
 

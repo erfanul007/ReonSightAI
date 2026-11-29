@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useAskCopilot, useFollowups, useRunEvents, useSnapshot, useUploadEvidence } from '@/api/hooks'
+import { useAskCopilot, useFollowups, useRunEvents, useSnapshot, useTranscribeQuestion, useUploadEvidence } from '@/api/hooks'
 import type { RunEvent } from '@/api/types'
 import type { AssistantMessage, ThreadMessage } from './messages'
-import { evidenceCounts, messageForEvent, messagesFromSnapshot, smsMessage, X1_COPY } from './templates'
+import { evidenceCounts, messageForEvent, messagesFromSnapshot, smsMessage, suggestionsFor, X1_COPY } from './templates'
 
 const now = () => new Date().toISOString()
 const uid = () => crypto.randomUUID()
@@ -17,6 +17,7 @@ export function useAssistantThread(siteId: string) {
   const { data: followups } = useFollowups(siteId)
   const ask = useAskCopilot(siteId)
   const upload = useUploadEvidence(siteId)
+  const transcribe = useTranscribeQuestion(siteId)
   const [events, setEvents] = useState<RunEvent[]>([])
   const [log, setLog] = useState<AssistantMessage[]>([])
   const [restored, setRestored] = useState<Set<string> | null>(null)
@@ -69,6 +70,17 @@ export function useAssistantThread(siteId: string) {
     }
   }
 
+  /** A spoken question (D46): shown as the user's message once heard, then asked like typed text. */
+  async function sendVoice(audio: File) {
+    let heard: string
+    try {
+      heard = await transcribe.mutateAsync(audio)
+    } catch {
+      return add({ id: `voice-error:${uid()}`, from: 'assistant', text: X1_COPY.voiceNotHeard, at: now(), trigger: 'voice' })
+    }
+    await send(heard)
+  }
+
   async function sendFiles(files: File[]) {
     if (!files.length) return
     add({ id: `user:${uid()}`, from: 'user', at: now(), trigger: 'user',
@@ -83,5 +95,10 @@ export function useAssistantThread(siteId: string) {
     }
   }
 
-  return { messages, send, sendFiles, pending: ask.isPending || upload.isPending, snapshot }
+  const pending = ask.isPending || upload.isPending || transcribe.isPending
+  const last = messages.at(-1)
+  const followUps = last?.card?.kind === 'copilot' ? last.card.reply.suggestions : []
+  const suggestions = pending || !snapshot ? [] : followUps.length ? followUps : suggestionsFor(snapshot)
+
+  return { messages, send, sendVoice, sendFiles, pending, snapshot, suggestions }
 }

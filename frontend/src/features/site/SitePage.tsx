@@ -6,7 +6,7 @@ import { X } from 'lucide-react'
 import { useSnapshot, useStartRun } from '@/api/hooks'
 import type { Evidence, RunStage, SiteSnapshot } from '@/api/types'
 import { Button, Tile } from '@/components/ui'
-import { Composer, evidenceCounts, plural, ThreadPanel, TopPill, useAssistantThread, X1_COPY } from '@/features/assistant'
+import { Composer, evidenceCounts, plural, Suggestions, ThreadPanel, TopPill, useAssistantThread, X1_COPY } from '@/features/assistant'
 import { bots, type Spot } from '@/features/bots'
 import { flowCounts } from '@/features/evidence-flow'
 import { reportModel } from '@/features/report'
@@ -102,7 +102,9 @@ function DesktopSite({ siteId }: { siteId: string }) {
         footer={
           <div className="grid gap-2.5">
             {canStart(s) && <StartOffer snapshot={s} pending={start.isPending} failed={start.isError} onStart={() => start.mutate()} />}
-            <Composer onSend={(t) => void send(t)} onFiles={(f) => addFiles(f)} pending={thread.pending}
+            <Suggestions items={thread.suggestions} onPick={(t) => void send(t)} />
+            <Composer onSend={(t) => void send(t)} onFiles={(f) => addFiles(f)} onVoice={(f) => void thread.sendVoice(f)}
+              pending={thread.pending}
               placeholder={layout === 'report' ? 'Ask about this report…' : 'Drop files or ask…'} />
           </div>
         }

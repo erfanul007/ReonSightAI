@@ -280,6 +280,12 @@ export const httpApi: Api = {
     return mapCopilot(reply, (id) => cachedEvidenceId(siteId, id))
   },
 
+  async transcribeQuestion(siteId, audio) {
+    const body = new FormData()
+    body.set('file', audio)
+    return (await getJson<{ text: string }>(sitePath(siteId) + '/copilot/transcribe', { method: 'POST', body })).text
+  },
+
   async createClarification(siteId, { findingId, ...draft }, expectedRevision) {
     const body: Wire.ClarificationIn = { ...toDraft(draft), expected_revision: expectedRevision, finding_id: findingId ?? null }
     const row = await postJson<Wire.Clarification>(sitePath(siteId) + '/clarifications', body)

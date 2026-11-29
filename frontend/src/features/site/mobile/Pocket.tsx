@@ -4,7 +4,7 @@ import { useSnapshot, useStartRun } from '@/api/hooks'
 import type { SiteSnapshot } from '@/api/types'
 import { CircleDashed, CircleHelp, OctagonAlert } from 'lucide-react'
 import { Button, Eyebrow, LogoMark } from '@/components/ui'
-import { Composer, evidenceCounts, ThreadPanel, TopPill, useAssistantThread, X1_COPY } from '@/features/assistant'
+import { Composer, evidenceCounts, Suggestions, ThreadPanel, TopPill, useAssistantThread, X1_COPY } from '@/features/assistant'
 import { renderCard } from '../cards'
 import { canStart } from '../phase'
 import { LastResult } from '../slots'
@@ -115,7 +115,7 @@ export function Pocket({ siteId }: { siteId: string }) {
             onRetry={() => start.mutate()}
             className={cn('flex-1', LIGHT_THREAD)}
             footer={
-              <div className="sticky bottom-0 -mx-4 mt-auto grid gap-2.5 bg-[linear-gradient(transparent,var(--color-bg)_30%)] px-3 pt-2.5 pb-[max(22px,env(safe-area-inset-bottom))]">
+              <div className="sticky bottom-0 -mx-4 mt-auto grid grid-cols-[minmax(0,1fr)] gap-2.5 bg-[linear-gradient(transparent,var(--color-bg)_30%)] px-3 pt-2.5 pb-[max(22px,env(safe-area-inset-bottom))]">
                 {canStart(s) && (
                   <div className="grid gap-2 rounded-card border border-line bg-surface p-3 text-[13.5px]">
                     <p>{s.run.status === 'stale' ? 'There is new evidence I have not looked at yet.' : `I have ${evidenceCounts(s.evidence)}.`}</p>
@@ -123,10 +123,14 @@ export function Pocket({ siteId }: { siteId: string }) {
                     <Button variant="sun" className="min-h-14 justify-self-start" disabled={start.isPending} onClick={() => start.mutate()}>Start</Button>
                   </div>
                 )}
+                <Suggestions light items={thread.suggestions} onPick={(t) => void thread.send(t)} />
                 <VoiceNote onRecorded={(f) => sendFiles([f])} disabled={thread.pending}>
                   {/* UI_UX §1: 56 px targets on phones; the shared Composer is 44 px, so size it up here. */}
-                  <Composer onSend={(t) => void thread.send(t)} onFiles={sendFiles} pending={thread.pending}
-                    placeholder="Message, or record a note…" className="bg-transparent p-0 text-[14.5px] [&_button]:size-14 [&_input]:min-h-14" />
+                  {(recording) => (
+                    <Composer onSend={(t) => void thread.send(t)} onFiles={sendFiles} onVoice={(f) => void thread.sendVoice(f)}
+                      pending={thread.pending || recording}
+                      placeholder="Message…" className="bg-transparent p-0 text-[14.5px] [&_button]:size-14 [&_input]:min-h-14" />
+                  )}
                 </VoiceNote>
               </div>
             }

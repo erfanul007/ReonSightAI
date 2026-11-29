@@ -161,6 +161,10 @@ never shows that bar.
 **Home (S1).** Greeting, the drop-or-ask composer (photos, clips ≤ 2 min, transcript, notes), site chips with their mini
 house and verdict. The seeded demo site is labelled "Demo".
 
+**Ask by voice, suggested questions (D46).** The panel composer has a mic (tap to start, tap to stop): the heard
+question appears as the user's message, then the answer. Above it sit up to three prompt chips: from the site's state
+(blockers, open questions, missing answers) until the copilot answers, then its own follow-ups.
+
 **Evidence intake.** Real transfer state per file, size or duration errors with retry ([D11](decisions.md)); video
 cards show duration and later their keyframes.
 

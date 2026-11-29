@@ -43,6 +43,21 @@
         "title": "Attribute",
         "type": "object"
       },
+      "Body_transcribe_question_api_v1_sites__site_id__copilot_transcribe_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Recorded audio",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_transcribe_question_api_v1_sites__site_id__copilot_transcribe_post",
+        "type": "object"
+      },
       "Body_upload_evidence_api_v1_sites__site_id__evidence_post": {
         "properties": {
           "clarification_id": {
@@ -659,6 +674,15 @@
               "$ref": "#/components/schemas/EvidenceRef"
             },
             "title": "Citations",
+            "type": "array"
+          },
+          "suggestions": {
+            "default": [],
+            "description": "Up to 3 follow-up questions to offer next",
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
             "type": "array"
           },
           "unknowns": {
@@ -2681,6 +2705,19 @@
           "pending"
         ],
         "title": "StatusCounts",
+        "type": "object"
+      },
+      "Transcript": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Transcript",
         "type": "object"
       },
       "TranscriptSpan": {
@@ -4976,6 +5013,130 @@
           }
         },
         "summary": "Ask Copilot",
+        "tags": [
+          "copilot"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_id}/copilot/transcribe": {
+      "post": {
+        "description": "A spoken question \u2192 text (D46). The audio is input, not evidence: nothing is stored.",
+        "operationId": "transcribe_question_api_v1_sites__site_id__copilot_transcribe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transcribe_question_api_v1_sites__site_id__copilot_transcribe_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "summary": "Transcribe Question",
         "tags": [
           "copilot"
         ]

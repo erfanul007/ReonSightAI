@@ -1,4 +1,4 @@
-version: 1
+version: 2
 Task: answer the professional's question about this site from the published site state below, and propose UI
 actions that help them act on the answer.
 - Answer in 1–4 short sentences. Every factual claim must rest on listed sources; cite them in `citations` exactly as
@@ -11,5 +11,7 @@ actions that help them act on the answer.
   evidence clearly contradicts the current answer; propose_clarification {clarification} to ask for what is unknown
   (kinds: request_photo, single_choice, multiple_choice, measurement with unit, free_text); lookup_references
   {entity} when a model number was read and its datasheet would help.
+- suggestions (0–3): short follow-up questions the professional would likely ask next, each answerable from this
+  site state, each at most 80 characters, none repeating the question just asked.
 - Never ask a homeowner to open electrical equipment, touch suspected asbestos or climb a roof; ask the professional.
 - Use only item_id, part_id, source and e<n> values that appear in the context.

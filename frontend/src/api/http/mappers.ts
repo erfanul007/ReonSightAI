@@ -220,7 +220,7 @@ function mapAction(action: Wire.CopilotAction, evidenceId: MapId): UI.CopilotAct
 
 export function mapCopilot(reply: Wire.CopilotReply, evidenceId: MapId): UI.CopilotReply {
   return {
-    answer: reply.answer, unknowns: reply.unknowns,
+    answer: reply.answer, unknowns: reply.unknowns, suggestions: reply.suggestions ?? [],
     citations: reply.citations.map((ref) => evidenceRef(ref, null, evidenceId)),
     actions: reply.actions.map((action) => mapAction(action, evidenceId)),
   }

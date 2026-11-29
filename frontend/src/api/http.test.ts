@@ -364,7 +364,7 @@ describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () 
     } satisfies Wire.CopilotReply)
     const photoRef = { evidenceId: 'photo-07', sourceKind: 'seen' }
     await expect(httpApi.askCopilot(siteId, 'Is the meter ready?')).resolves.toEqual({
-      answer: 'Not yet.', citations: [photoRef], unknowns: ['Main fuse rating'],
+      answer: 'Not yet.', citations: [photoRef], unknowns: ['Main fuse rating'], suggestions: [], // an older backend sends none
       actions: [
         { type: 'focus_item', itemId: 'radio' },
         { type: 'open_evidence', evidence: photoRef },
@@ -376,6 +376,16 @@ describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () 
         { type: 'lookup_references', entityId },
       ],
     })
+  })
+
+  it('sends a spoken question as a multipart file and returns what was heard', async () => {
+    const audio = new File(['opus'], 'q.webm', { type: 'audio/webm' })
+    mockFetch((path, init) => {
+      if (path !== sitePath + '/copilot/transcribe') return undefined
+      expect((init.body as FormData).get('file')).toBe(audio)
+      return json({ text: 'Why is the fuse a problem?' })
+    })
+    await expect(httpApi.transcribeQuestion(siteId, audio)).resolves.toBe('Why is the fuse a problem?')
   })
 
   it('creates a revision-checked clarification for a finding and maps its zone', async () => {

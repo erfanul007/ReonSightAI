@@ -341,3 +341,11 @@ checklist filling and the skeptic's check were invisible and the working screen 
 show. New event kind `stage.started` with payload `{stage}`, emitted when the extract, resolve_entities, analyze,
 verify and publish nodes begin. The frontend already preferred `payload.stage`; once a run has announced a stage, a
 stage guessed from another event's kind no longer overrides it. Additive: old clients ignore the unknown kind.
+
+### D46 — Voice ask and prompt suggestions
+
+2026-11-29. A spoken copilot question is transcribed by Gradium through `POST /sites/{id}/copilot/transcribe` and
+discarded: it is input, not evidence, and never moves the revision. The client then asks the unchanged copilot route,
+so the heard text shows before the answer. Prompt suggestions come from code over the snapshot until the copilot has
+answered; then from `CopilotReply.suggestions`, produced in the same model call (prompt `copilot@2`) and trimmed,
+deduplicated and capped at three by code. Extends D28 (copilot) and D30 (Gradium); supersedes nothing.

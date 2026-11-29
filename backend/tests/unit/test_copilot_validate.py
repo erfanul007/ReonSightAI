@@ -102,3 +102,11 @@ def test_unsafe_homeowner_question_is_dropped_safe_one_kept():
     assert len(r.actions) == 1 and "unsafe" in dropped[0]
     draft = r.actions[0].draft
     assert draft.kind == "measurement" and draft.unit == "A" and draft.item_ids == [RADIO.id]
+
+
+def test_suggestions_are_trimmed_deduped_and_capped_at_three():
+    r, _ = reply(
+        citations=["photo-04"],
+        suggestions=[" What blocks planning? ", "what blocks planning?", "", "x" * 81, "B?", "C?", "D?"],
+    )
+    assert r.suggestions == ["What blocks planning?", "B?", "C?"]

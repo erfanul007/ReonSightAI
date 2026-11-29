@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Followup, RunEvent, SiteSnapshot } from '@/api/types'
 import { seedSnapshot } from '@/test/seedSnapshot'
-import { messageForEvent, messagesFromSnapshot, smsMessage, X1_COPY } from './templates'
+import { messageForEvent, messagesFromSnapshot, smsMessage, suggestionsFor, X1_COPY } from './templates'
 import { pillState } from './TopPill'
 
 const at = '2026-11-28T15:01:00Z'
@@ -129,5 +129,30 @@ describe('pillState', () => {
     expect(pillState(withQuestion).label).toBe('3 things need you')
     expect(pillState(snap({}, { status: 'failed' })).label).toBe('Analysis failed')
     expect(pillState(snap({ evidence: [] }, { status: 'idle' })).label).toBe('Waiting for evidence')
+  })
+})
+
+describe('suggestionsFor', () => {
+  const clarification = (respondent: 'professional' | 'homeowner') =>
+    ({ ...seedSnapshot.clarifications[0], state: 'open' as const, respondent })
+  const readiness = (patch: Partial<SiteSnapshot['readiness']>) => ({ ...seedSnapshot.readiness, blockers: [], missingRequired: [], ready: false, ...patch })
+
+  it('offers nothing before there is evidence', () => {
+    expect(suggestionsFor(snap({ evidence: [] }))).toEqual([])
+  })
+
+  it('takes the first three that apply, most urgent first', () => {
+    const all = snap({
+      readiness: readiness({ blockers: ['f1'], missingRequired: ['i1'] }),
+      clarifications: [clarification('homeowner'), clarification('professional')],
+    })
+    expect(suggestionsFor(all)).toEqual(['What blocks planning?', 'What do you still need from me?', 'Which required answers are missing?'])
+    expect(suggestionsFor(snap({ readiness: readiness({ missingRequired: ['i1'] }), clarifications: [clarification('homeowner')] })))
+      .toEqual(['Which required answers are missing?', 'What should I ask the homeowner?', 'What did you find on this visit?'])
+  })
+
+  it('a ready site asks about what is left uncertain', () => {
+    expect(suggestionsFor(snap({ readiness: readiness({ ready: true }), clarifications: [] })))
+      .toEqual(['Is anything still uncertain before handover?', 'What did you find on this visit?'])
   })
 })

@@ -194,6 +194,7 @@ export type CopilotReply = {
   citations: EvidenceRef[]
   unknowns: string[] // what the evidence does not show
   actions: CopilotAction[]
+  suggestions: string[] // up to 3 follow-up questions to offer next
 }
 
 /** Homeowner SMS follow-up. A failed send still resolves: `error: 'vonage_unconfigured'` = no SMS, copy `inviteUrl`. */
@@ -335,6 +336,8 @@ export interface Api {
   /** Approves the handover at this revision; the backend refuses while anything blocks readiness (D24, D26). */
   approveHandover(siteId: string, expectedRevision: number): Promise<{ id: string; revision: number }>
   askCopilot(siteId: string, question: string): Promise<CopilotReply>
+  /** A recorded question → the text that was heard. Nothing is stored. */
+  transcribeQuestion(siteId: string, audio: File): Promise<string>
   createClarification(siteId: string, input: ClarificationInput, expectedRevision: number): Promise<Clarification>
   listFollowups(siteId: string): Promise<Followup[]>
   /** No `clarificationIds`: every open homeowner request. */
