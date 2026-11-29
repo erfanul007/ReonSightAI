@@ -89,13 +89,13 @@ export function VerdictTile({
 
 // ---------- needs attention
 
-export function AttentionList({ rows, onOpen }: { rows: AttentionRow[]; onOpen: (findingId: string) => void }) {
+export function AttentionList({ rows, onOpen, hadFindings = true }: { rows: AttentionRow[]; onOpen: (findingId: string) => void; hadFindings?: boolean }) {
   const firstOther = rows.findIndex((r) => !r.finding.blocksReadiness)
   return (
     <section aria-labelledby="attention-h" className="rounded-tile border border-line bg-surface p-5 pb-3">
       <TileHead id="attention-h" title="Needs attention · by who acts" meta={rows.length} />
       {rows.length === 0 ? (
-        <p className="pb-3 text-[14px] text-muted">Nothing open. Every finding has been decided.</p>
+        <p className="pb-3 text-[14px] text-muted">{hadFindings ? 'Nothing open. Every finding has been decided.' : 'No findings from this visit.'}</p>
       ) : (
         <ol className="-mx-2 m-0 list-none p-0">
           {rows.map((row, i) => (

@@ -4,7 +4,7 @@ import { ArrowRight, RotateCcw, MessageSquareText, FileText, Play, Sparkles, X }
 import type { SiteSnapshot } from '@/api/types'
 import { Button, Cite } from '@/components/ui'
 import { cn } from '@/lib/utils'
-import { citeLabel, firstImageRef, needsYou, refImage } from '@/lib/domain'
+import { citeLabel, firstImageRef, needsYou, refImage, shortName } from '@/lib/domain'
 import type { Card, Message, Rich } from './templates'
 import { Composer } from './Composer'
 
@@ -174,7 +174,7 @@ export function ChatPanel({
         {thinking && <Thinking />}
         <div ref={end} />
       </div>
-      {onAsk && <Composer onAsk={onAsk} onFiles={onFiles} placeholder={`Ask about ${snapshot.site.name.split('·').pop()?.trim()}…`} dark />}
+      {onAsk && <Composer onAsk={onAsk} onFiles={onFiles} placeholder={`Ask about ${shortName(snapshot.site.name)}…`} dark />}
     </aside>
   )
 }

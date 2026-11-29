@@ -1,4 +1,4 @@
-import type { Api, CopilotAction, Evidence, Followup, SiteSnapshot } from './types'
+import type { Api, CopilotAction, Evidence, Followup, RunEvent, RunStage, SiteSnapshot } from './types'
 import { getJson, HttpError, postJson, request, sitePath, evidencePath } from './http/client'
 import { evidenceRef, mapClarification, mapEvidence, mapRun, mapSite, mapSnapshot, neutralId, toAnswer, transcriptSegments } from './http/mappers'
 import { invitedSite } from './http/invitation'
@@ -57,6 +57,13 @@ async function readSnapshot(siteId: string, retry = true): Promise<SiteSnapshot>
     site: detail, checklist, evidence, graph: graph ?? { entities: [], relationships: [] },
     findings, clarifications: clarifications ?? [],
   })
+  const live = liveRuns.get(siteId)
+  if (snapshot.run.status === 'running' && live?.runId === snapshot.run.id) {
+    // Every source read and nothing later seen yet: the analyst is filling the checklist.
+    snapshot.run.stage = live.stage === 'extracting' && live.processed.size >= snapshot.evidence.length ? 'analysing' : live.stage
+    snapshot.run.processedSources = live.processed.size
+    snapshot.run.totalSources = snapshot.evidence.length
+  }
   await Promise.all(snapshot.evidence.map((item, index) => loadEvidenceContent(evidence[index], item)))
   return snapshot
 }
@@ -273,7 +280,43 @@ export const httpApi: Api = {
     ))
   },
 
-  subscribe: subscribeToEvents((siteId, id) => evidenceIds.get(siteId)?.get(id) ?? id),
+  subscribe(siteId, afterCursor, onEvent) {
+    return subscribeEvents(siteId, afterCursor, (event) => {
+      trackLiveRun(event)
+      onEvent(event)
+    })
+  },
+}
+
+const subscribeEvents = subscribeToEvents((siteId, id) => evidenceIds.get(siteId)?.get(id) ?? id)
+
+/**
+ * The run row carries no stage or progress; the event stream does. The latest stage and the processed sources of the
+ * current run are kept here and laid over the snapshot, so the team tiles and the progress line move in http mode too.
+ */
+const liveRuns = new Map<string, { runId: string; stage: RunStage | null; processed: Set<string> }>()
+
+function trackLiveRun(event: RunEvent) {
+  if (!event.runId) return
+  let live = liveRuns.get(event.siteId)
+  if (!live || live.runId !== event.runId) {
+    live = { runId: event.runId, stage: null, processed: new Set() }
+    liveRuns.set(event.siteId, live)
+  }
+  if (event.kind === 'evidence.processed' && event.payload.evidenceId) live.processed.add(event.payload.evidenceId)
+  // The API names a stage on some events only; otherwise the kind says how far the run got. Never step back.
+  const stage = event.payload.stage ?? STAGE_OF_KIND[event.kind]
+  if (stage && (!live.stage || STAGE_ORDER.indexOf(stage) > STAGE_ORDER.indexOf(live.stage))) live.stage = stage
+}
+
+const STAGE_ORDER: RunStage[] = ['planning', 'extracting', 'linking', 'analysing', 'verifying', 'publishing']
+const STAGE_OF_KIND: Partial<Record<RunEvent['kind'], RunStage>> = {
+  'analysis.started': 'planning',
+  'evidence.processed': 'extracting',
+  'finding.proposed': 'verifying',
+  'finding.reviewed': 'verifying',
+  'answer.published': 'publishing',
+  'clarification.required': 'publishing',
 }
 
 function mapFollowup(row: Wire.Followup): Followup {

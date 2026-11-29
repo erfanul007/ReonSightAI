@@ -103,7 +103,7 @@ export function HomePage() {
                 onCancel={() => setPending(null)}
               />
             ) : (
-              <DropZone onFiles={setPending} onAsk={ask} placeholder={`Or ask: "What's open at ${demo ? shortName(demo.name) : 'Lindenweg 7'}?"`} />
+              <DropZone onFiles={setPending} onAsk={ask} placeholder={(demo ?? list[0]) ? `Or ask: "What's open at ${shortName((demo ?? list[0]).name)}?"` : 'Or ask about a site'} />
             )}
             {error && <p className="mt-3 text-center text-[13px] font-semibold text-coral-text" role="alert">{error}</p>}
           </motion.div>
