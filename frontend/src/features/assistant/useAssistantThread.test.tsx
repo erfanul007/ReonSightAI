@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { api } from '@/api'
 import { keys } from '@/api/hooks'
-import type { RunEvent } from '@/api/types'
+import type { CopilotReply, RunEvent } from '@/api/types'
 import { seedSnapshot } from '@/test/seedSnapshot'
 import { X1_COPY } from './templates'
 import { useAssistantThread } from './useAssistantThread'
@@ -62,7 +62,7 @@ it('asks what it heard; when nothing is heard it says so and asks nothing', asyn
 
   await act(() => result.current.sendVoice(audio))
   await waitFor(() => expect(tail()).toEqual([['user', 'Why is the fuse a problem?'], ['assistant', 'It is 35 A.']]))
-  expect(ask).toHaveBeenCalledWith(siteId, 'Why is the fuse a problem?')
+  expect(ask).toHaveBeenCalledWith(siteId, 'Why is the fuse a problem?', expect.any(Function))
   expect(result.current.suggestions[0]).toBe('What blocks planning?') // no follow-ups → back to the snapshot
 
   heard.mockRejectedValue(new Error('422'))
@@ -88,4 +88,34 @@ it('keeps the summary card on the revision it arrived with, so later edits never
   await act(() => client.invalidateQueries({ queryKey: keys.snapshot(siteId) }))
   await waitFor(() => expect(result.current.snapshot?.revision).toBe(edited.revision))
   expect(summaryRevision()).toEqual({ kind: 'summary', revision: seedSnapshot.revision })
+})
+
+it('says what it is doing while you wait: hearing, reading, then the topic it is thinking about', async () => {
+  const siteId = seedSnapshot.site.id
+  vi.spyOn(api, 'subscribe').mockImplementation(() => () => {})
+  vi.spyOn(api, 'getSnapshot').mockResolvedValue(seedSnapshot)
+  vi.spyOn(api, 'listFollowups').mockResolvedValue([])
+  let heard!: (text: string) => void
+  vi.spyOn(api, 'transcribeQuestion').mockReturnValue(new Promise((resolve) => { heard = resolve }))
+  let think!: (topic: string) => void
+  let answer!: (reply: CopilotReply) => void
+  vi.spyOn(api, 'askCopilot').mockImplementation((_site, _question, onThinking) => {
+    think = onThinking!
+    return new Promise((resolve) => { answer = resolve })
+  })
+  const client = new QueryClient()
+  client.setQueryData(keys.snapshot(siteId), seedSnapshot)
+  const { result } = renderHook(() => useAssistantThread(siteId), {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  })
+  expect(result.current.working).toBeNull()
+
+  act(() => void result.current.sendVoice(new File(['opus'], 'q.webm')))
+  await waitFor(() => expect(result.current.working).toBe(X1_COPY.hearing))
+  act(() => heard('Is the roof ready?'))
+  await waitFor(() => expect(result.current.working).toBe(X1_COPY.reading))
+  act(() => think('Checking the roof evidence'))
+  expect(result.current.working).toBe('Checking the roof evidence…')
+  await act(async () => answer({ answer: 'Not yet.', citations: [], unknowns: [], actions: [], suggestions: [] }))
+  await waitFor(() => expect(result.current.working).toBeNull())
 })

@@ -3,6 +3,8 @@
 import asyncio
 import logging
 import random
+import re
+from collections.abc import Callable
 
 from google import genai
 from google.genai import errors, types
@@ -38,6 +40,17 @@ def is_auth(exc: BaseException) -> bool:
     return isinstance(exc, errors.APIError) and exc.code in (401, 403)
 
 
+_HEADLINE = re.compile(r"\*\*(.+?)\*\*")
+
+
+def topic(thought: str) -> str | None:
+    """A thought summary's `**Headline**`, else its first line; None unless it is one short line. The body is
+    never shown: it quotes raw IDs."""
+    match = _HEADLINE.search(thought)
+    line = (match.group(1) if match else thought.strip().split("\n", 1)[0]).strip()
+    return line if 0 < len(line) <= 80 else None
+
+
 def _to_part(part: Part) -> list[types.Part]:
     match part:
         case Text(text=text):
@@ -63,24 +76,55 @@ class GeminiClient:
         self._routing = routing
         self._semaphore = asyncio.Semaphore(routing.execution.max_concurrent_requests)
 
-    async def generate(self, *, task: str, key: str, system: str, parts: list[Part], schema: type[T]) -> T:
+    async def generate(
+        self,
+        *,
+        task: str,
+        key: str,
+        system: str,
+        parts: list[Part],
+        schema: type[T],
+        on_thought: Callable[[str], None] | None = None,
+    ) -> T:
         cfg = self._routing.for_task(task)
         config = types.GenerateContentConfig(
             system_instruction=system,
             response_mime_type="application/json",
             response_schema=schema,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            thinking_config=types.ThinkingConfig(include_thoughts=True) if on_thought else None,
         )
         contents = [p for part in parts for p in _to_part(part)]
+
+        async def call() -> tuple[str, object]:
+            """(answer text, finish reason). With `on_thought` it streams: topics arrive as it thinks."""
+            if on_thought is None:
+                response = await self._client.aio.models.generate_content(
+                    model=cfg.model, contents=contents, config=config
+                )
+                return response.text or "", response.candidates[
+                    0
+                ].finish_reason if response.candidates else None
+            answer, reason = "", None
+            stream = await self._client.aio.models.generate_content_stream(
+                model=cfg.model, contents=contents, config=config
+            )
+            async for chunk in stream:
+                candidate = chunk.candidates[0] if chunk.candidates else None
+                reason = (candidate and candidate.finish_reason) or reason
+                for part in (candidate and candidate.content and candidate.content.parts) or []:
+                    if not part.thought:
+                        if not answer and part.text:
+                            on_thought("Writing the answer")  # thinking is over; the wait is not
+                        answer += part.text or ""
+                    elif line := topic(part.text or ""):
+                        on_thought(line)
+            return answer, reason
+
         for attempt in range(cfg.max_retries + 1):
             try:
                 async with self._semaphore:
-                    response = await asyncio.wait_for(
-                        self._client.aio.models.generate_content(
-                            model=cfg.model, contents=contents, config=config
-                        ),
-                        timeout=cfg.timeout_seconds,
-                    )
+                    text, reason = await asyncio.wait_for(call(), timeout=cfg.timeout_seconds)
                 break
             except Exception as exc:
                 if is_auth(exc):
@@ -90,10 +134,8 @@ class GeminiClient:
                 delay = 2**attempt + random.random()  # noqa: S311 — jitter, not crypto
                 log.warning("model %s/%s transient error, retry in %.1fs: %s", task, key, delay, exc)
                 await asyncio.sleep(delay)
-        text = response.text
         if not text:
-            reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
-            raise ModelRefusal(f"{task}/{key}: empty response ({reason})")
+            raise ModelRefusal(f"{task}/{key}: empty response ({reason or 'no candidates'})")
         try:
             return schema.model_validate_json(text)
         except ValidationError as exc:

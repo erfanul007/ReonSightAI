@@ -1,5 +1,6 @@
 """Provider-neutral model interface. Stages depend on this; only gemini.py knows the SDK."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
@@ -55,8 +56,18 @@ class ModelUnavailable(ModelError):
 
 
 class ModelClient(Protocol):
-    async def generate(self, *, task: str, key: str, system: str, parts: list[Part], schema: type[T]) -> T:
-        """One structured call. `key` names the unit of work (source or segment ID) for logs and fakes."""
+    async def generate(
+        self,
+        *,
+        task: str,
+        key: str,
+        system: str,
+        parts: list[Part],
+        schema: type[T],
+        on_thought: Callable[[str], None] | None = None,
+    ) -> T:
+        """One structured call. `key` names the unit of work (source or segment ID) for logs and fakes.
+        `on_thought` receives a short topic line each time the model moves on while thinking (D47)."""
         ...
 
     async def upload_video(self, *, key: str, path: str, mime_type: str) -> VideoFile: ...

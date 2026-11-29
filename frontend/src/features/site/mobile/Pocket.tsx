@@ -111,6 +111,7 @@ export function Pocket({ siteId }: { siteId: string }) {
           </LastResult>
           <ThreadPanel
             messages={thread.messages}
+            working={thread.working}
             renderCard={renderCard}
             onRetry={() => start.mutate()}
             className={cn('flex-1', LIGHT_THREAD)}

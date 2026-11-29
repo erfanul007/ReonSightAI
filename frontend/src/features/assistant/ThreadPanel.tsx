@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui'
 import { Enter, messageIn } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -16,6 +16,7 @@ export function ThreadPanel({
   onOpenReport,
   footer,
   status,
+  working,
   className,
 }: {
   messages: ThreadMessage[]
@@ -24,12 +25,13 @@ export function ThreadPanel({
   onOpenReport?: () => void
   footer?: ReactNode // the Composer
   status?: ReactNode // short phase text right of the title, e.g. "sorting files"
+  working?: string | null // what the assistant is doing right now; shown as the last line with a running clock
   className?: string
 }) {
   const end = useRef<HTMLLIElement>(null)
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' }) // braces: Chromium returns a Promise, which React would call as cleanup
-  }, [messages.length])
+  }, [messages.length, working])
 
   function defaultCard(card: MessageCard) {
     if (card.kind === 'retry')
@@ -76,9 +78,29 @@ export function ThreadPanel({
             {m.card && (renderCard?.(m.card, m) ?? defaultCard(m.card))}
           </Enter>
         ))}
+        {working && <Working key="working" text={working} />}
         <li ref={end} aria-hidden />
       </ol>
       {footer}
     </section>
+  )
+}
+
+/** The waiting line (D47): three dots, what is happening, and how long it has been. Mounted only while waiting. */
+function Working({ text }: { text: string }) {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    const began = Date.now()
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - began) / 1000)), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <li role="status" className="grid min-w-0 grid-cols-[minmax(0,1fr)] self-stretch leading-normal">
+      <p className="flex items-center gap-2.5">
+        <span aria-hidden className="thinking-dots"><i /><i /><i /></span>
+        <span className="min-w-0 opacity-85">{text}</span>
+        {seconds >= 3 && <span className="tabular ml-auto shrink-0 text-xs opacity-60">{seconds} s</span>}
+      </p>
+    </li>
   )
 }

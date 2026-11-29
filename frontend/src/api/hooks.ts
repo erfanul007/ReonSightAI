@@ -96,7 +96,10 @@ export const useExport = (siteId: string) =>
   useMutation({ mutationFn: () => api.exportHandover(siteId) })
 
 export const useAskCopilot = (siteId: string) =>
-  useMutation({ mutationFn: (question: string) => api.askCopilot(siteId, question) })
+  useMutation({
+    mutationFn: (input: { question: string; onThinking?: (topic: string) => void }) =>
+      api.askCopilot(siteId, input.question, input.onThinking),
+  })
 
 export const useTranscribeQuestion = (siteId: string) =>
   useMutation({ mutationFn: (audio: File) => api.transcribeQuestion(siteId, audio) })

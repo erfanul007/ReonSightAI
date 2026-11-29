@@ -351,7 +351,7 @@ describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () 
     const draft: Wire.ClarificationDraft = {
       kind: 'measurement', question: 'What is the main fuse rating?', options: [], unit: 'A', target_role: 'professional', item_ids: ['radio'],
     }
-    expectPost(sitePath + '/copilot', { question: 'Is the meter ready?' }, {
+    expectPost(sitePath + '/copilot/stream', { question: 'Is the meter ready?' }, { type: 'reply', reply: {
       answer: 'Not yet.', citations: [ref], unknowns: ['Main fuse rating'],
       actions: [
         { type: 'focus_item', item_id: 'radio' },
@@ -361,7 +361,7 @@ describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () 
         { type: 'propose_clarification', draft },
         { type: 'lookup_references', entity_id: entityId },
       ],
-    } satisfies Wire.CopilotReply)
+    } satisfies Wire.CopilotReply })
     const photoRef = { evidenceId: 'photo-07', sourceKind: 'seen' }
     await expect(httpApi.askCopilot(siteId, 'Is the meter ready?')).resolves.toEqual({
       answer: 'Not yet.', citations: [photoRef], unknowns: ['Main fuse rating'], suggestions: [], // an older backend sends none
@@ -376,6 +376,24 @@ describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () 
         { type: 'lookup_references', entityId },
       ],
     })
+  })
+
+  it('reports what the copilot is thinking about while it streams, and throws its error line', async () => {
+    const reply = { answer: 'Not yet.', citations: [], unknowns: [], actions: [] } satisfies Wire.CopilotReply
+    const lines = (...rows: unknown[]) => new Response(rows.map((row) => JSON.stringify(row) + '\n').join(''))
+    mockFetch((path) => path === sitePath + '/copilot/stream'
+      ? lines({ type: 'thinking', topic: 'Reading the roof' }, { type: 'thinking', topic: 'Checking sources' }, { type: 'reply', reply })
+      : undefined)
+    const topics: string[] = []
+    await expect(httpApi.askCopilot(siteId, 'Is the roof ready?', (topic) => topics.push(topic))).resolves.toMatchObject({ answer: 'Not yet.' })
+    expect(topics).toEqual(['Reading the roof', 'Checking sources'])
+
+    mockFetch((path) => path === sitePath + '/copilot/stream'
+      ? lines({ type: 'thinking', topic: 'Reading the roof' }, { type: 'error', code: 'model_unavailable', message: 'Busy.' })
+      : undefined)
+    await expect(httpApi.askCopilot(siteId, 'Is the roof ready?')).rejects.toMatchObject({ code: 'model_unavailable', message: 'Busy.' })
+    mockFetch((path) => path === sitePath + '/copilot/stream' ? lines({ type: 'thinking', topic: 'Reading the roof' }) : undefined)
+    await expect(httpApi.askCopilot(siteId, 'Is the roof ready?')).rejects.toMatchObject({ code: 'stream_ended' })
   })
 
   it('sends a spoken question as a multipart file and returns what was heard', async () => {

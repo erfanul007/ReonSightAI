@@ -96,6 +96,7 @@ function DesktopSite({ siteId }: { siteId: string }) {
         className="h-full"
         status={status}
         messages={thread.messages}
+        working={thread.working}
         renderCard={renderCard}
         onRetry={() => start.mutate()}
         onOpenReport={layout === 'report' ? undefined : () => setView('report')}

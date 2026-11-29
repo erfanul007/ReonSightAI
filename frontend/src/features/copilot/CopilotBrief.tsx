@@ -255,13 +255,13 @@ export function CopilotBrief({
 }
 
 /** Loading state while the copilot reads the evidence. */
-export function CopilotBriefSkeleton() {
+export function CopilotBriefSkeleton({ topic }: { topic?: string | null }) {
   return (
     <div role="status" className="grid gap-2.5 rounded-card bg-bg p-3.5 text-ink">
       <div className="flex gap-1.5">
         {[0, 1, 2].map((i) => <div key={i} className="h-[42px] w-[58px] motion-safe:animate-pulse rounded-[9px] bg-sand" />)}
       </div>
-      <p className="text-[13px] text-muted">Looking at the evidence…</p>
+      <p className="text-[13px] text-muted">{topic ? `${topic}…` : 'Looking at the evidence…'}</p>
       <div className="h-[46px] motion-safe:animate-pulse rounded-xl bg-surface" />
     </div>
   )

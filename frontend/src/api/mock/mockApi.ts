@@ -419,8 +419,11 @@ export const mockApi: Api = {
     return { id: `handover-${site.revision}`, revision: site.revision }
   },
 
-  async askCopilot(siteId, question) {
-    await latency(400)
+  async askCopilot(siteId, question, onThinking) {
+    for (const topic of ['Reading the site', 'Checking the evidence', 'Writing the answer']) {
+      onThinking?.(topic)
+      await latency(250)
+    }
     const site = snapshot(siteId)
     const open = site.findings.filter((entry) => entry.state === 'open')
     const words = question.toLowerCase().match(/[a-zäöüß]{5,}/g) ?? []

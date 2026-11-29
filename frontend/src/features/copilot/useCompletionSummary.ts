@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api'
 
@@ -8,14 +9,17 @@ export const SUMMARY_QUESTION =
 /**
  * One copilot-written summary per revision, cached for the whole session (decision 3).
  * Pass `enabled` true only when `analysis.completed` arrived live this session; restored messages pass false, so a
- * reload shows the template summary and never makes a new paid call.
+ * reload shows the template summary and never makes a new paid call. `topic` is what it is thinking about meanwhile.
  */
-export const useCompletionSummary = (siteId: string, revision: number, enabled: boolean) =>
-  useQuery({
+export function useCompletionSummary(siteId: string, revision: number, enabled: boolean) {
+  const [topic, setTopic] = useState<string | null>(null)
+  const query = useQuery({
     queryKey: ['copilot-summary', siteId, revision],
-    queryFn: () => api.askCopilot(siteId, SUMMARY_QUESTION),
+    queryFn: () => api.askCopilot(siteId, SUMMARY_QUESTION, setTopic),
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false, // each attempt is a paid call
     enabled,
   })
+  return { ...query, topic }
+}

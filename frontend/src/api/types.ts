@@ -335,7 +335,8 @@ export interface Api {
   exportHandover(siteId: string): Promise<Blob>
   /** Approves the handover at this revision; the backend refuses while anything blocks readiness (D24, D26). */
   approveHandover(siteId: string, expectedRevision: number): Promise<{ id: string; revision: number }>
-  askCopilot(siteId: string, question: string): Promise<CopilotReply>
+  /** `onThinking` gets a short topic line each time the copilot moves on while it thinks (D47). */
+  askCopilot(siteId: string, question: string, onThinking?: (topic: string) => void): Promise<CopilotReply>
   /** A recorded question → the text that was heard. Nothing is stored. */
   transcribeQuestion(siteId: string, audio: File): Promise<string>
   createClarification(siteId: string, input: ClarificationInput, expectedRevision: number): Promise<Clarification>

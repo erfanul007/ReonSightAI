@@ -349,3 +349,13 @@ discarded: it is input, not evidence, and never moves the revision. The client t
 so the heard text shows before the answer. Prompt suggestions come from code over the snapshot until the copilot has
 answered; then from `CopilotReply.suggestions`, produced in the same model call (prompt `copilot@2`) and trimmed,
 deduplicated and capped at three by code. Extends D28 (copilot) and D30 (Gradium); supersedes nothing.
+
+### D47 — The copilot reads the whole site state and says what it is thinking about
+
+2026-11-29. Supersedes the 60 000-character context cut of D28's implementation: on a large site ("Birkenallee 3",
+181 k characters) the cut removed all 54 open findings and all 65 components, so the copilot answered from a third of
+the state. The whole state now goes in (about 58 k tokens there); the copilot timeout rises from 60 s to 150 s.
+Because a full answer takes 30–40 s, `POST /sites/{id}/copilot/stream` returns NDJSON: `thinking` lines carrying the
+headline of each Gemini thought summary (`include_thoughts`), then one `reply` or `error` line. Only the headline is
+shown; the summary body quotes raw IDs. The thread shows it as its last line with a running clock. `/copilot` stays
+for callers that do not stream. The default thinking level is kept (owner's call): quality over speed.

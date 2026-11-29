@@ -21,6 +21,7 @@ export function useAssistantThread(siteId: string) {
   const [events, setEvents] = useState<RunEvent[]>([])
   const [log, setLog] = useState<AssistantMessage[]>([])
   const [restored, setRestored] = useState<Set<string> | null>(null)
+  const [topic, setTopic] = useState<string | null>(null) // what the copilot is thinking about right now (D47)
 
   const onEvent = useCallback((e: RunEvent) => setEvents((prev) => [...prev, e]), [])
   useRunEvents(siteId, onEvent)
@@ -62,7 +63,8 @@ export function useAssistantThread(siteId: string) {
     if (!question) return
     add({ id: `user:${uid()}`, from: 'user', text: question, at: now(), trigger: 'user' })
     try {
-      const reply = await ask.mutateAsync(question)
+      setTopic(null)
+      const reply = await ask.mutateAsync({ question, onThinking: setTopic })
       add({ id: `copilot:${uid()}`, from: 'assistant', text: reply.answer || X1_COPY.noEvidence, at: now(),
         trigger: 'copilot', card: { kind: 'copilot', reply } })
     } catch {
@@ -96,9 +98,14 @@ export function useAssistantThread(siteId: string) {
   }
 
   const pending = ask.isPending || upload.isPending || transcribe.isPending
+  // One honest line while the user waits; never a silent spinner.
+  const working = transcribe.isPending ? X1_COPY.hearing
+    : ask.isPending ? (topic ? `${topic}…` : X1_COPY.reading)
+    : upload.isPending ? X1_COPY.adding
+    : null
   const last = messages.at(-1)
   const followUps = last?.card?.kind === 'copilot' ? last.card.reply.suggestions : []
   const suggestions = pending || !snapshot ? [] : followUps.length ? followUps : suggestionsFor(snapshot)
 
-  return { messages, send, sendVoice, sendFiles, pending, snapshot, suggestions }
+  return { messages, send, sendVoice, sendFiles, pending, working, snapshot, suggestions }
 }

@@ -165,6 +165,9 @@ house and verdict. The seeded demo site is labelled "Demo".
 question appears as the user's message, then the answer. Above it sit up to three prompt chips: from the site's state
 (blockers, open questions, missing answers) until the copilot answers, then its own follow-ups.
 
+**Waiting (D47).** The thread never waits in silence: its last line shows three dots, what the assistant is doing
+("Listening to what you said…", "Reading the site…", then the topic the copilot is thinking about) and a running clock.
+
 **Evidence intake.** Real transfer state per file, size or duration errors with retry ([D11](decisions.md)); video
 cards show duration and later their keyframes.
 

@@ -33,6 +33,9 @@ export const X1_COPY = {
   voiceDenied: "I can't use the microphone. Allow it in the browser settings, or type instead.",
   voiceUnsupported: "This browser can't record voice notes. Type instead.",
   voiceFailed: "The microphone didn't start. Nothing was recorded. Try again, or type instead.",
+  hearing: 'Listening to what you said…',
+  reading: 'Reading the site…',
+  adding: 'Adding your files…',
   voiceNotHeard: "I didn't catch that. Nothing was sent. Try again, or type instead.",
 } as const
 

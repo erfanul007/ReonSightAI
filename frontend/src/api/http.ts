@@ -107,6 +107,31 @@ function upload(siteId: string, value: File | string, clarificationId?: string) 
   return getJson<Wire.Evidence>(sitePath(siteId) + '/evidence', { method: 'POST', body })
 }
 
+type CopilotLine =
+  | { type: 'thinking'; topic: string }
+  | { type: 'reply'; reply: Wire.CopilotReply }
+  | { type: 'error'; code: string; message: string }
+
+/** Reads the NDJSON answer stream (D47): thinking topics as they arrive, then the reply or the error. */
+async function copilotReply(response: Response, onThinking?: (topic: string) => void): Promise<Wire.CopilotReply> {
+  const reader = response.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const rows = buffer.split('\n')
+    buffer = done ? '' : rows.pop()! // the last piece may be half a line
+    for (const row of rows.filter(Boolean)) {
+      const line = JSON.parse(row) as CopilotLine
+      if (line.type === 'reply') return line.reply
+      if (line.type === 'error') throw new HttpError(503, line.code, line.message)
+      onThinking?.(line.topic)
+    }
+    if (done) throw new HttpError(502, 'stream_ended', 'The answer stopped before it finished.')
+  }
+}
+
 function transcriptFile(text: string) {
   // Reonic JSON is passed through. Pasted plain text has no speaker or timestamp metadata.
   let content = text
@@ -275,8 +300,11 @@ export const httpApi: Api = {
     return { id: row.id, revision: row.revision }
   },
 
-  async askCopilot(siteId, question) {
-    const reply = await postJson<Wire.CopilotReply>(sitePath(siteId) + '/copilot', { question })
+  async askCopilot(siteId, question, onThinking) {
+    const response = await request(sitePath(siteId) + '/copilot/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }),
+    })
+    const reply = await copilotReply(response, onThinking)
     return mapCopilot(reply, (id) => cachedEvidenceId(siteId, id))
   },
 
