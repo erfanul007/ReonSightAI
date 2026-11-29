@@ -10,6 +10,12 @@ catch and a junior would miss: a suspected asbestos roof, a meter cabinet that l
 nobody checked. A professional stays in charge: they accept, correct or reject answers, ask the homeowner for a
 missing photo, and approve a handover that cannot hide unresolved critical issues.
 
+**The promise ledger.** On site the consultant says every shot out loud: "I'll take a picture of that too." ReonSight
+turns each spoken promise into an expected photo, checks it against the checklist's photo slots, and flags a missing
+one in the consultant's own words, to the second. One click asks the homeowner with safe wording. Meter numbers read
+aloud are compared with the checklist. It is plain code, no model call, and it found 39 of 39 hand-labelled promises
+on the three test visits (D51). In the app it is the "Said on site" chip.
+
 Product and design: [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Agent workflows](docs/AGENT_WORKFLOWS.md) · [Testing](docs/TESTING.md) · [UI/UX](docs/UI_UX.md) ·
 [Decisions](docs/decisions.md) · [Evaluation](docs/evaluation.md)
@@ -103,6 +109,8 @@ proxies `/api`. For the demo, FastAPI serves the built app (`frontend/dist`) fro
 | Voice notes, transcribed into a normal transcript | `POST /sites/{id}/evidence` (audio file) | `GRADIUM_API_KEY` |
 | Equipment references from read model numbers, marked `external` | `POST /sites/{id}/entities/{eid}/references` | `TAVILY_API_KEY` |
 | Homeowner follow-up SMS, sent only after approval | `POST /sites/{id}/followups`, `…/{fid}:send` | `VONAGE_API_KEY`, `VONAGE_API_SECRET` |
+| Promise ledger: spoken photo promises and meter readings checked against the visit; ask the homeowner for a missing photo | `GET /sites/{id}/promises`, `POST …/promises/{pid}:request` | — |
+| Recorded-run replay: record one live run, replay it with no key or network (D52, [runbook](docs/DEMO_RUNBOOK.md)) | `MODEL_RECORD_PATH`, `MODEL_REPLAY_PATH` | Gemini to record |
 | Persona switch for the navbar | `POST /demo/persona` | — |
 
 A checklist segment that times out is retried by the next run (D32).
