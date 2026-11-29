@@ -16,6 +16,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
     viewport: { width: 1440, height: 900 },
+    // A machine with a preinstalled Chromium of another build can point at it instead of downloading one.
+    launchOptions: process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {},
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {

@@ -8,8 +8,13 @@ export function mockCopilot(site: SiteSnapshot, question: string): CopilotReply 
   const firstRef = (refs: EvidenceRef[]) => refs.slice(0, 2)
 
   if (/block|plan|ready|open|missing|what.*left|status/.test(q)) {
-    if (blockers.length === 0)
-      return { answer: 'Nothing blocks planning. Everything required is answered or has an owner.', citations: [], unknowns: [], actions: [] }
+    if (blockers.length === 0) {
+      const missing = site.readiness.missingRequired.length
+      const answer = missing
+        ? `No finding blocks planning, but ${missing} required ${missing === 1 ? 'answer is' : 'answers are'} still open. The report lists each one and who acts on it.`
+        : 'Nothing blocks planning, and every required answer is in. A person still approves the handover.'
+      return { answer, citations: [], unknowns: [], actions: [] }
+    }
     return {
       answer: `${blockers.length === 1 ? 'One thing blocks' : `${blockers.length} things block`} planning: ${blockers.map((f) => f.title.toLowerCase()).join('; ')}.`,
       citations: blockers.flatMap((f) => firstRef(f.evidence)),
