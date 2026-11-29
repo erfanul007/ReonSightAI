@@ -177,6 +177,21 @@ export function itemTitle(s: SiteSnapshot, itemId: string): string {
   return itemId
 }
 
+/** The segment name ("PV system") when another item shares this item's title (Reonic repeats some questions per product), else null. */
+export function itemPlace(s: SiteSnapshot, itemId: string): string | null {
+  const title = itemTitle(s, itemId)
+  let twins = 0
+  let place: string | null = null
+  for (const block of s.checklist.blocks)
+    for (const segment of block.segments)
+      for (const item of segment.items) {
+        if (!('title' in item) || item.title !== title) continue
+        twins++
+        if (item.id === itemId) place = segment.name
+      }
+  return twins > 1 ? place : null
+}
+
 /** Count of distinct evidence citations across published answers. */
 export function citationCount(s: SiteSnapshot): number {
   return Object.values(s.answers).reduce((n, a) => n + a.evidence.length, 0)
