@@ -178,7 +178,7 @@ export function Eyebrow({
   caps = true,
   className,
   ...props
-}: HTMLAttributes<HTMLElement> & { as?: 'span' | 'p' | 'h2' | 'h3' | 'div'; tone?: keyof typeof EYEBROW_TONE; caps?: boolean }) {
+}: HTMLAttributes<HTMLElement> & { as?: 'span' | 'p' | 'h2' | 'h3' | 'h4' | 'div'; tone?: keyof typeof EYEBROW_TONE; caps?: boolean }) {
   return (
     <Tag
       className={cn(

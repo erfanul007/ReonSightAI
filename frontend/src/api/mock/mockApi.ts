@@ -1,6 +1,6 @@
 import type {
-  Api, Clarification, ClarificationControl, ClarificationDraft, CopilotAction, Evidence, EvidenceRef, Followup, Invitation,
-  SiteSnapshot, Zone,
+  A2uiComponent, A2uiMessage, Api, Clarification, ClarificationControl, ClarificationDraft, CopilotAction, Evidence, EvidenceRef,
+  ExternalReference, Followup, Invitation, SiteSnapshot, Visit, Zone,
 } from '../types'
 import { answerableItems, validValue } from './checklist'
 import { missing } from './demoAnswers'
@@ -206,6 +206,53 @@ observeHomeownerJobs((job) => {
     return request && resolveAnsweredGap(site, request) ? request.findingId : undefined
   }).finally(() => { activeJobs.delete(job.runId) })
 })
+
+const mockVisits = new Map<string, Visit[]>()
+
+/** Mirrors `backend/src/reonsight/collaboration/a2ui.py` for mock mode. */
+function buildMockA2ui(q: Clarification): A2uiMessage[] {
+  const surface = `clarification-${q.id}`
+  const components: A2uiComponent[] = [{ id: 'question', component: 'Text', text: q.question }]
+  const children = ['question']
+  const submitCtx = { clarification_id: q.id, choice_ids: { path: '/choice_ids' }, text: { path: '/text' }, unknown: false }
+  if (q.control.type === 'choice') {
+    components.push({
+      id: 'input', component: 'ChoicePicker', variant: 'mutuallyExclusive',
+      options: q.control.options.map((o) => ({ label: o, value: o })), value: { path: '/choice_ids' },
+    })
+  } else if (q.control.type === 'number') {
+    components.push({
+      id: 'input', component: 'TextField', label: q.control.unit ? `Value (${q.control.unit})` : 'Value',
+      value: { path: '/text' }, variant: 'number',
+    })
+  } else if (q.control.type === 'upload') {
+    components.push(
+      { id: 'input_label', component: 'Text', text: 'Add photo' },
+      { id: 'input', component: 'Button', child: 'input_label', variant: 'primary', action: { event: { name: 'upload_photo', context: { clarification_id: q.id } } } },
+    )
+  } else {
+    components.push({ id: 'input', component: 'TextField', label: 'Answer', value: { path: '/text' }, variant: 'longText' })
+  }
+  children.push('input')
+  if (q.control.type !== 'upload') {
+    components.push(
+      { id: 'submit_label', component: 'Text', text: 'Send' },
+      { id: 'submit', component: 'Button', child: 'submit_label', variant: 'primary', action: { event: { name: 'submit_response', context: submitCtx } } },
+    )
+    children.push('submit')
+  }
+  components.push(
+    { id: 'unknown_label', component: 'Text', text: "I don't know" },
+    { id: 'unknown', component: 'Button', child: 'unknown_label', variant: 'borderless', action: { event: { name: 'submit_response', context: { clarification_id: q.id, choice_ids: [], text: null, unknown: true } } } },
+  )
+  children.push('unknown')
+  components.unshift({ id: 'root', component: 'Column', children })
+  return [
+    { version: 'v0.9', createSurface: { surfaceId: surface, catalogId: 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json' } },
+    { version: 'v0.9', updateComponents: { surfaceId: surface, components } },
+    { version: 'v0.9', updateDataModel: { surfaceId: surface, path: '/', value: { choice_ids: [], text: '' } } },
+  ]
+}
 
 export const mockApi: Api = {
   async createSite(input) {
@@ -519,17 +566,61 @@ export const mockApi: Api = {
     })
   },
 
+  async listReferences(siteId, entityId) {
+    await latency(80)
+    const entity = snapshot(siteId).entities.find((entry) => entry.id === entityId)
+    if (!entity) throw new Error('404 Not found.')
+    return structuredClone(entity.references ?? [])
+  },
+
   async lookupReferences(siteId, entityId) {
     await latency(300)
+    return locked(() => {
+      const site = snapshot(siteId)
+      const entity = site.entities.find((entry) => entry.id === entityId)
+      if (!entity) throw new Error('404 Not found.')
+      const refs: ExternalReference[] = [{
+        id: `ref-${entity.id}`, query: entity.label, title: `${entity.label}: manufacturer data sheet`,
+        url: `https://duckduckgo.com/?q=${encodeURIComponent(entity.label + ' data sheet')}`,
+        snippet: `Technical data and installation notes for ${entity.label.toLowerCase()}.`,
+        sourceKind: 'external', fetchedAt: site.site.lastUpdated,
+      }]
+      entity.references = refs
+      commit(site)
+      return structuredClone(refs)
+    })
+  },
+
+  async getClarificationA2ui(siteId, clarificationId) {
+    await latency(60)
     const site = snapshot(siteId)
-    const entity = site.entities.find((entry) => entry.id === entityId)
-    if (!entity) throw new Error('404 Not found.')
-    return [{
-      id: `ref-${entity.id}`, query: entity.label, title: `${entity.label}: manufacturer data sheet`,
-      url: `https://duckduckgo.com/?q=${encodeURIComponent(entity.label + ' data sheet')}`,
-      snippet: `Technical data and installation notes for ${entity.label.toLowerCase()}.`,
-      sourceKind: 'external', fetchedAt: site.site.lastUpdated,
+    const q = site.clarifications.find((entry) => entry.id === clarificationId)
+    if (!q) throw new Error('404 Not found.')
+    return buildMockA2ui(q)
+  },
+
+  async listVisits(siteId) {
+    await latency(60)
+    const site = snapshot(siteId)
+    return mockVisits.get(siteId) ?? [{
+      id: `visit-${siteId}-1`, siteId, label: site.site.visitLabel || 'Visit 01',
+      visitedAt: site.site.lastUpdated, createdAt: site.site.lastUpdated,
     }]
+  },
+
+  async createVisit(siteId, input) {
+    await latency(120)
+    snapshot(siteId)
+    const list = mockVisits.get(siteId) ?? [{
+      id: `visit-${siteId}-1`, siteId, label: snapshot(siteId).site.visitLabel || 'Visit 01',
+      visitedAt: snapshot(siteId).site.lastUpdated, createdAt: snapshot(siteId).site.lastUpdated,
+    }]
+    const created: Visit = {
+      id: `visit-${siteId}-${list.length + 1}`, siteId, label: input.label.trim() || `Visit 0${list.length + 1}`,
+      visitedAt: input.visitedAt ?? now(), createdAt: now(),
+    }
+    mockVisits.set(siteId, [...list, created])
+    return created
   },
 
   async getHouse(siteId) {

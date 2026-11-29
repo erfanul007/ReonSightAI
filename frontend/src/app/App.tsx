@@ -13,9 +13,28 @@ import { ReportPrintPage } from '@/features/report/ReportPrintPage'
 import { DEMO_PERSONA_KEY, HomeownerPage } from '@/features/homeowner/HomeownerPage'
 import { PitchPage } from '@/features/pitch/PitchPage'
 import { phaseIn } from '@/lib/motion'
+import { isNotFound } from '@/lib/utils'
 import { PromiseLedgerPage } from '@/features/promises'
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, retry: 1 } } })
+// A missing site or route will not appear on a retry; everything else gets one more try.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 5_000, retry: (count, error) => !isNotFound(error) && count < 1 } },
+})
+
+function NotFoundPage() {
+  return (
+    <main className="grid min-h-full place-items-center p-6">
+      <div className="grid w-full max-w-[440px] gap-3 rounded-tile bg-ink p-6 text-white">
+        <p className="text-[11.5px] font-bold text-coral">Not found</p>
+        <h1 className="font-display text-[26px] leading-tight font-extrabold">There's nothing at this address.</h1>
+        <p className="text-sm text-sage">The link may be old, or the site was removed. Your other sites are where you left them.</p>
+        <Link to="/" className="mt-2 inline-flex min-h-11 justify-self-start items-center rounded-control bg-sun px-4 text-sm font-bold text-ink">
+          All sites
+        </Link>
+      </div>
+    </main>
+  )
+}
 
 // The two demo users (D31, D56). There is no login: the installer is the default, the homeowner is one invite away.
 const INSTALLER = { initials: 'CC', name: 'Clara Consultant', role: 'Installer' }
@@ -132,6 +151,7 @@ export function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/sites/:siteId" element={<SitePage />} />
               <Route path="/sites/:siteId/promises" element={<PromiseLedgerPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
             <Route path="/sites/:siteId/report/print" element={<ReportPrintPage />} />
             <Route path="/pitch" element={<PitchPage />} />

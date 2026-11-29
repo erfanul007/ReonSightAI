@@ -11,7 +11,7 @@ import { bots, type Spot } from '@/features/bots'
 import { flowCounts } from '@/features/evidence-flow'
 import { reportModel } from '@/features/report'
 import { botBuild, Enter, LiveScope, messageIn, runStarted } from '@/lib/motion'
-import { cn, formatTime, SCOPE_LABEL } from '@/lib/utils'
+import { cn, formatTime, isNotFound, SCOPE_LABEL } from '@/lib/utils'
 import { renderCard } from './cards'
 import { canStart, overlay, sitePhase, type SitePhase } from './phase'
 import { CanvasSlot, LastResult } from './slots'
@@ -76,7 +76,20 @@ function DesktopSite({ siteId }: { siteId: string }) {
   useSiteBots(query.data, layoutView, uploading)
 
   if (query.isPending) return <SiteSkeleton />
-  if (query.isError)
+  if (query.isError) {
+    if (isNotFound(query.error))
+      return (
+        <main className="grid min-h-full place-items-center p-6">
+          <div className="grid w-full max-w-[440px] gap-3 rounded-tile bg-ink p-6 text-white">
+            <p className="text-[11.5px] font-bold text-coral">Not found</p>
+            <h1 className="font-display text-[26px] leading-tight font-extrabold">There's nothing at this address.</h1>
+            <p className="text-sm text-sage">The link may be old, or the site was removed. Your other sites are where you left them.</p>
+            <Link to="/" className="mt-2 inline-flex min-h-11 justify-self-start items-center rounded-control bg-sun px-4 text-sm font-bold text-ink">
+              All sites
+            </Link>
+          </div>
+        </main>
+      )
     return (
       <main className="grid min-h-full place-items-center p-6">
         <Tile role="alert" className="grid max-w-md gap-3">
@@ -86,6 +99,7 @@ function DesktopSite({ siteId }: { siteId: string }) {
         </Tile>
       </main>
     )
+  }
 
   const s = query.data
   const layout = layoutFor(sitePhase(s), layoutView, overlay(s) === 'failed')
@@ -152,7 +166,7 @@ function DesktopSite({ siteId }: { siteId: string }) {
     body = (
       <main data-layout="report" className="grid min-h-full content-start gap-4 p-4">
         {top}
-        <Canvas snapshot={s} siteId={siteId} phase="report" />
+        <Canvas snapshot={s} siteId={siteId} phase="report" onOpenChat={() => setChatOpen(true)} />
         {chatOpen ? (
           <Enter preset={messageIn} live className="fixed right-7 bottom-7 z-10 h-[70vh] w-[420px] max-w-[calc(100vw-32px)]">
             <button type="button" aria-label="Close the assistant" onClick={() => setChatOpen(false)}
@@ -308,11 +322,11 @@ function Crumb({ snapshot }: { snapshot: SiteSnapshot }) {
   )
 }
 
-function Canvas({ snapshot, siteId, phase }: { snapshot: SiteSnapshot; siteId: string; phase: Exclude<SitePhase, 'start'> }) {
+function Canvas({ snapshot, siteId, phase, onOpenChat }: { snapshot: SiteSnapshot; siteId: string; phase: Exclude<SitePhase, 'start'>; onOpenChat?: () => void }) {
   return (
     <LastResult snapshot={snapshot}>
       <Enter key={phase} preset={botBuild} data-bot-target="canvas" className="origin-top-left">
-        <CanvasSlot phase={phase} snapshot={snapshot} siteId={siteId} />
+        <CanvasSlot phase={phase} snapshot={snapshot} siteId={siteId} onOpenChat={onOpenChat} />
       </Enter>
     </LastResult>
   )

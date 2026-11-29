@@ -1,7 +1,7 @@
-import type { Api, Evidence, RunEvent, RunStage, SiteSnapshot } from './types'
+import type { A2uiMessage, Api, ClarificationKind, Evidence, RunEvent, RunStage, SiteSnapshot } from './types'
 import { getJson, HttpError, postJson, request, sitePath, evidencePath } from './http/client'
 import {
-  mapClarification, mapCopilot, mapEvidence, mapFollowup, mapHouse, mapReference, mapRun, mapSite, mapSnapshot, neutralId,
+  mapClarification, mapCopilot, mapEvidence, mapFollowup, mapHouse, mapReference, mapRun, mapSite, mapSnapshot, mapVisit, neutralId,
   toAnswer, toDraft, transcriptSegments,
 } from './http/mappers'
 import { invitedSite } from './http/invitation'
@@ -240,7 +240,22 @@ export const httpApi: Api = {
 
   async actOnFinding(siteId, findingId, cmd, expectedRevision) {
     if (cmd.action === 'request_evidence') {
-      throw new Error('Requesting evidence from a finding is not supported by the backend yet.')
+      const c = cmd.clarification
+      const kind: ClarificationKind =
+        c.control.type === 'upload' ? 'request_photo'
+          : c.control.type === 'choice' ? 'single_choice'
+            : c.control.type === 'number' ? 'measurement' : 'free_text'
+      await postJson<Wire.Clarification>(sitePath(siteId) + '/clarifications', {
+        kind,
+        question: c.question,
+        options: c.control.type === 'choice' ? c.control.options : [],
+        unit: c.control.type === 'number' ? c.control.unit : null,
+        target_role: c.respondent,
+        item_ids: [],
+        expected_revision: expectedRevision,
+        finding_id: findingId,
+      } satisfies Wire.ClarificationIn)
+      return readSnapshot(siteId)
     }
     await postJson(sitePath(siteId) + '/findings/' + encodeURIComponent(findingId) + ':' + cmd.action, {
       expected_revision: expectedRevision, note: cmd.note,
@@ -290,8 +305,10 @@ export const httpApi: Api = {
   async exportHandover(siteId) {
     const path = sitePath(siteId) + '/handovers'
     const [snapshot, handovers] = await Promise.all([readSnapshot(siteId), getJson<Wire.Handover[]>(path)])
-    // The API lists approvals oldest first, with the immutable revision each one captured.
-    const handover = handovers.filter((candidate) => candidate.revision === snapshot.revision).at(-1)
+    // Approving bumps the site revision by 1, so an approval made at snapshot.revision - 1 on a ready site is current.
+    const handover = handovers.filter((candidate) =>
+      candidate.revision === snapshot.revision || (snapshot.readiness.ready && candidate.revision === snapshot.revision - 1),
+    ).at(-1)
     if (!handover) return draftExport(snapshot)
     return (await request(path + '/' + encodeURIComponent(handover.id) + '/export')).blob()
   },
@@ -335,9 +352,27 @@ export const httpApi: Api = {
     return mapFollowup(await postJson<Wire.Followup>(path, { text: input.text, phone: input.phone }))
   },
 
+  async listReferences(siteId, entityId) {
+    const path = sitePath(siteId) + '/entities/' + encodeURIComponent(entityId) + '/references'
+    return (await getJson<Wire.ExternalReference[]>(path)).map(mapReference)
+  },
+
   async lookupReferences(siteId, entityId) {
     const path = sitePath(siteId) + '/entities/' + encodeURIComponent(entityId) + '/references'
     return (await postJson<Wire.ExternalReference[]>(path)).map(mapReference)
+  },
+
+  async getClarificationA2ui(siteId, clarificationId) {
+    const path = sitePath(siteId) + '/clarifications/' + encodeURIComponent(clarificationId) + '/a2ui'
+    return getJson<A2uiMessage[]>(path)
+  },
+
+  async listVisits(siteId) {
+    return (await getJson<Wire.Visit[]>(sitePath(siteId) + '/visits')).map(mapVisit)
+  },
+
+  async createVisit(siteId, input) {
+    return mapVisit(await postJson<Wire.Visit>(sitePath(siteId) + '/visits', { label: input.label, visited_at: input.visitedAt ?? null }))
   },
 
   async getHouse(siteId) {

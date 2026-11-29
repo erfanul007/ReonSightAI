@@ -168,4 +168,54 @@ describe('QuestionStage', () => {
     expect(screen.getByText('Nothing needs you right now.')).toBeTruthy()
     expect(onDone).toHaveBeenCalled()
   })
+
+  it('offers "Request a retake" pre-filled for photo-quality findings', async () => {
+    const qualityFinding = {
+      ...seedSnapshot.findings[0],
+      id: 'fnd-glare',
+      kind: 'quality' as const,
+      blocksReadiness: false,
+      title: 'Flash obscures the meter display',
+      nextStep: 'Please retake the meter photo without flash.',
+    }
+    renderStage(snapshotWith([], [qualityFinding]), 'fnd-glare')
+    expect(await screen.findByText('1 of 1 · Photo quality')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Request a retake' }))
+    const textarea = screen.getByLabelText('What should the homeowner photograph?') as HTMLTextAreaElement
+    expect(textarea.value).toBe('Please retake the meter photo without flash.')
+  })
+
+  it('parses A2UI v0.9 clarification surfaces cleanly', async () => {
+    const { parseA2uiSurface } = await import('./A2uiClarification')
+    const parsed = parseA2uiSurface([
+      { version: 'v0.9', createSurface: { surfaceId: 'clarification-1', catalogId: 'basic' } },
+      {
+        version: 'v0.9',
+        updateComponents: {
+          surfaceId: 'clarification-1',
+          components: [
+            { id: 'root', component: 'Column', children: ['question', 'input', 'submit', 'unknown'] },
+            { id: 'question', component: 'Text', text: 'Select all roof obstacles' },
+            {
+              id: 'input',
+              component: 'ChoicePicker',
+              variant: 'multipleSelection',
+              options: [{ label: 'Chimney', value: 'c1' }, { label: 'Skylight', value: 'c2' }],
+              value: { path: '/choice_ids' },
+            },
+            { id: 'submit_label', component: 'Text', text: 'Send' },
+            { id: 'submit', component: 'Button', child: 'submit_label', action: { event: { name: 'submit_response', context: { unknown: false } } } },
+            { id: 'unknown_label', component: 'Text', text: "I don't know" },
+            { id: 'unknown', component: 'Button', child: 'unknown_label', action: { event: { name: 'submit_response', context: { unknown: true } } } },
+          ],
+        },
+      },
+    ])
+    expect(parsed).toMatchObject({
+      surfaceId: 'clarification-1',
+      choice: { multiple: true, options: [{ label: 'Chimney', value: 'c1' }, { label: 'Skylight', value: 'c2' }] },
+      submitLabel: 'Send',
+      unknownLabel: "I don't know",
+    })
+  })
 })

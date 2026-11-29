@@ -15,3 +15,8 @@ export const priorityLabel = (severity: 'high' | 'medium' | 'info') => (severity
 export const SCOPE_LABEL = { pv: 'PV', battery: 'battery', heat_pump: 'heat pump' } as const
 
 export const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+/** True for a 404 from either the HTTP client (`HttpError`) or the mock (`"404 ..."`). */
+export const isNotFound = (err: unknown): boolean =>
+  (typeof err === 'object' && err !== null && 'status' in err && (err as { status?: unknown }).status === 404) ||
+  (err instanceof Error && /^404\b/.test(err.message))

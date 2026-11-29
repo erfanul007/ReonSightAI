@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { SiteSnapshot } from '@/api/types'
 import { seedSnapshot } from '@/test/seedSnapshot'
 import { EvidenceViewer, WhyTrail } from '.'
@@ -51,6 +51,21 @@ describe('WhyTrail', () => {
     expect(screen.getByText('No sources')).toBeTruthy()
     expect(steps(container)).toEqual(['decided'])
     expect(screen.getByText('Left open for a person')).toBeTruthy()
+  })
+
+  it('lets a professional accept, correct, or reject an answer when onReview is provided', async () => {
+    const onReview = vi.fn().mockResolvedValue(undefined)
+    render(<WhyTrail snapshot={seedSnapshot} itemId={METER_REPLACEMENT} onOpenEvidence={() => {}} onReview={onReview} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Accept answer' }))
+    await waitFor(() => expect(onReview).toHaveBeenCalledWith({ action: 'accept' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Correct' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save correction' }))
+    await waitFor(() => expect(onReview).toHaveBeenCalledWith(expect.objectContaining({ action: 'correct' })))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reject answer' }))
+    await waitFor(() => expect(onReview).toHaveBeenCalledWith({ action: 'reject' }))
   })
 })
 

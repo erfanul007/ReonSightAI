@@ -490,4 +490,47 @@ describe('HTTP Api: copilot, clarifications, follow-ups, references, house', () 
     ])
     expect(fetch).toHaveBeenCalledTimes(1)
   })
+
+  it('downloads a just-approved handover on a ready site even though approval bumped revision by 1', async () => {
+    const path = sitePath + '/handovers'
+    const exported = { handover_id: note.id, changed_since_approval: [] }
+    mockFetch((url) => {
+      if (url === sitePath) return json({
+        ...fixture.site,
+        readiness: { ready: true, blocking_finding_ids: [], unresolved_required_item_ids: [] },
+      })
+      if (url === sitePath + '/findings') return json([])
+      if (url === path) return json([{ id: note.id, revision: fixture.site.revision - 1 }])
+      if (url === path + '/' + note.id + '/export') return json(exported)
+    })
+    const result = await httpApi.exportHandover(siteId)
+    expect(await result.text()).toBe(JSON.stringify(exported))
+  })
+
+  it('lists saved references, fetches A2UI messages, lists/creates visits, and requests evidence from a finding', async () => {
+    const a2uiPayload = [
+      { version: 'v0.9', createSurface: { surfaceId: 'clarification-' + requestId, catalogId: 'basic' } },
+    ]
+    const visitWire: Wire.Visit = { id: 'v-1', site_id: siteId, label: 'Visit 02', visited_at: at, created_at: at }
+    mockFetch((url, init) => {
+      if (url === sitePath + '/entities/' + entityId + '/references' && (init.method ?? 'GET') === 'GET') {
+        return json([{
+          id: 'ref-1', query: 'Meter', title: 'Sheet', url: 'https://example.org', snippet: 'Info',
+          source_kind: 'external', fetched_at: at,
+        }])
+      }
+      if (url === sitePath + '/clarifications/' + requestId + '/a2ui') return json(a2uiPayload)
+      if (url === sitePath + '/visits' && init.method === 'POST') return json(visitWire, 201)
+      if (url === sitePath + '/visits') return json([visitWire])
+      if (url === sitePath + '/clarifications' && init.method === 'POST') return json(fixture.clarifications[0], 201)
+    })
+    await expect(httpApi.listReferences(siteId, entityId)).resolves.toHaveLength(1)
+    await expect(httpApi.getClarificationA2ui(siteId, requestId)).resolves.toEqual(a2uiPayload)
+    await expect(httpApi.listVisits(siteId)).resolves.toEqual([{ id: 'v-1', siteId, label: 'Visit 02', visitedAt: at, createdAt: at }])
+    await expect(httpApi.createVisit(siteId, { label: 'Visit 02' })).resolves.toMatchObject({ id: 'v-1', label: 'Visit 02' })
+    await expect(httpApi.actOnFinding(siteId, findingId, {
+      action: 'request_evidence',
+      clarification: { findingId, question: 'Send a clearer photo', control: { type: 'upload', accept: 'photo' }, respondent: 'homeowner' },
+    }, 4)).resolves.toMatchObject({ revision: 4 })
+  })
 })

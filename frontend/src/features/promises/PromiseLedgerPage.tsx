@@ -4,10 +4,11 @@ import {
   Camera, CircleAlert, CircleCheck, CircleDashed, Clock3, Gauge, Info, Lock, MessageSquareQuote,
   Send, Video,
 } from 'lucide-react'
-import { useSnapshot } from '@/api/hooks'
+import { useDraftFollowup, useSnapshot } from '@/api/hooks'
 import { HTTP_MODE } from '@/api/http/client'
 import type { Evidence } from '@/api/types'
-import { formatTime } from '@/lib/utils'
+import { SmsDraftCard } from '@/features/followup'
+import { formatTime, isNotFound } from '@/lib/utils'
 import type { PromiseLedger, PromiseStatus, SpokenPromise, SpokenReading } from './types'
 import { usePromiseLedger, useRequestPromisedPhoto } from './usePromises'
 import './promises.css'
@@ -64,12 +65,22 @@ export function PromiseLedgerPage() {
             <div className="rs-skeleton" />
           </div>
         ) : ledger.isError ? (
-          <div className="rs-empty" role="alert">
-            <p>The promise ledger could not be loaded. {String((ledger.error as Error).message ?? '')}</p>
-            <button className="rs-btn rs-btn--quiet" style={{ marginTop: 14 }} onClick={() => ledger.refetch()}>
-              Try again
-            </button>
-          </div>
+          isNotFound(ledger.error) ? (
+            <div className="rs-empty" role="alert">
+              <p style={{ color: 'var(--l-ink)', fontWeight: 700 }}>There’s nothing at this address.</p>
+              <p>The link may be old, or the site was removed.</p>
+              <Link to="/" className="rs-btn" style={{ marginTop: 14, display: 'inline-flex', textDecoration: 'none' }}>
+                All sites
+              </Link>
+            </div>
+          ) : (
+            <div className="rs-empty" role="alert">
+              <p>The promise ledger could not be loaded. {String((ledger.error as Error).message ?? '')}</p>
+              <button className="rs-btn rs-btn--quiet" style={{ marginTop: 14 }} onClick={() => ledger.refetch()}>
+                Try again
+              </button>
+            </div>
+          )
         ) : (
           <Ledger
             siteId={siteId}
@@ -273,6 +284,8 @@ function PromiseCard({ siteId, promise: p, evidence, current, primary }: {
   siteId: string; promise: SpokenPromise; evidence: Map<string, Evidence>; current: boolean; primary: boolean
 }) {
   const request = useRequestPromisedPhoto(siteId)
+  const draftSms = useDraftFollowup(siteId)
+  const [followupId, setFollowupId] = useState<string | null>(null)
   const Status = STATUS[p.status]
   const Medium = p.medium === 'video' ? Video : Camera
   const open = p.status === 'missing' || p.status === 'waiting'
@@ -315,9 +328,36 @@ function PromiseCard({ siteId, promise: p, evidence, current, primary }: {
               <Thumbs kept={p.homeownerEvidence} evidence={evidence} />
             </>
           ) : open && p.clarificationId ? (
-            <span className="rs-chip" data-tone="asked">
-              <Send size={13} aria-hidden /> {p.requestState === 'answered' ? 'The homeowner answered' : 'Asked the homeowner'}
-            </span>
+            <>
+              <span className="rs-chip" data-tone="asked">
+                <Send size={13} aria-hidden /> {p.requestState === 'answered' ? 'The homeowner answered' : 'Asked the homeowner'}
+              </span>
+              {p.requestState !== 'answered' && !followupId && (
+                <button
+                  type="button"
+                  className="rs-btn rs-btn--quiet"
+                  disabled={draftSms.isPending}
+                  onClick={() =>
+                    draftSms.mutate(
+                      { clarificationIds: [p.clarificationId!] },
+                      { onSuccess: (f) => setFollowupId(f.id) },
+                    )
+                  }
+                >
+                  {draftSms.isPending ? 'Drafting SMS…' : 'Send SMS to homeowner'}
+                </button>
+              )}
+              {draftSms.isError && (
+                <p className="rs-error" role="alert">
+                  {String((draftSms.error as Error).message)}
+                </p>
+              )}
+              {followupId && (
+                <div style={{ flexBasis: '100%', marginTop: 8 }}>
+                  <SmsDraftCard siteId={siteId} followupId={followupId} />
+                </div>
+              )}
+            </>
           ) : null}
           {open && !p.clarificationId && p.homeownerSafe && p.requestQuestion && (
             <>

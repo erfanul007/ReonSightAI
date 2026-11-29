@@ -1,19 +1,22 @@
 // "Why this answer?": the trail for one checklist item, built only from what the snapshot holds (UI_UX §5 item 4).
 // Look: E2's "The trail, step by step" tile and RF's component drill-down (agents.html#E2, report.html#RF).
-import type { ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
-import type { AnswerValue, EvidenceRef, Finding, ItemAnswer, SiteSnapshot } from '@/api/types'
-import { Cite, citeLabel, ConfidenceLabel, Eyebrow, StatusChip, Tile } from '@/components/ui'
+import type { AnswerValue, EvidenceRef, Finding, ItemAnswer, ReviewCommand, SiteSnapshot } from '@/api/types'
+import { Button, Cite, citeLabel, ConfidenceLabel, Eyebrow, Field, StatusChip, TextArea, Tile } from '@/components/ui'
+import type { ChecklistItem } from '@/lib/checklist.types'
 import { cn, formatTime, priorityLabel } from '@/lib/utils'
 
 export type WhyTrailProps = {
   snapshot: SiteSnapshot
   itemId: string
   onOpenEvidence: (ref: EvidenceRef) => void
+  /** When given, shows Accept / Correct / Reject controls for the item (`:accept`, `:correct`, `:reject`). */
+  onReview?: (cmd: ReviewCommand) => Promise<void> | void
   className?: string
 }
 
-type Item = { id: string; title?: string; parts?: { id: string; text?: string; title?: string }[] }
+type Item = ChecklistItem & { title?: string; parts?: { id: string; text?: string; title?: string }[] }
 type StepKind = 'seen' | 'said' | 'other' | 'conflict' | 'decided' | 'skeptic'
 
 function formatValue(value: AnswerValue | null, item: Item | undefined): string {
@@ -59,7 +62,7 @@ function Step({ n, kind, tone = 'ink', title, children }: { n: ReactNode; kind: 
   )
 }
 
-export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTrailProps) {
+export function WhyTrail({ snapshot, itemId, onOpenEvidence, onReview, className }: WhyTrailProps) {
   const item = snapshot.checklist.blocks
     .flatMap((b) => b.segments.flatMap((s) => s.items))
     .find((i) => i.id === itemId) as Item | undefined
@@ -241,6 +244,9 @@ export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTra
         ) : (
           <p className="text-sm text-muted">Not answered yet.</p>
         )}
+        {onReview && item && isAnswerableItem(item) && (
+          <AnswerReviewControls key={`${item.id}-${snapshot.revision}`} snapshot={snapshot} item={item} answer={answer} onReview={onReview} />
+        )}
       </header>
       <div className="flex flex-col gap-2.5">
         <h4><Eyebrow caps={false}>The trail, step by step</Eyebrow></h4>
@@ -248,5 +254,250 @@ export function WhyTrail({ snapshot, itemId, onOpenEvidence, className }: WhyTra
         {steps.length > 0 && <ol className="flex flex-col">{steps}</ol>}
       </div>
     </Tile>
+  )
+}
+
+type AnswerableItem = Extract<ChecklistItem, { type: 'Radio' | 'Checkbox' | 'Freetext' | 'Image' }>
+const isAnswerableItem = (item: ChecklistItem): item is AnswerableItem =>
+  item.type === 'Radio' || item.type === 'Checkbox' || item.type === 'Freetext' || item.type === 'Image'
+
+function initialCorrection(item: AnswerableItem, answer?: ItemAnswer): AnswerValue {
+  if (answer?.value) {
+    if (item.type === 'Radio' && answer.value.type === 'radio') return { type: 'radio', partId: answer.value.partId }
+    if (item.type === 'Checkbox' && answer.value.type === 'checkbox') return { type: 'checkbox', partIds: [...answer.value.partIds] }
+    if (item.type === 'Freetext' && answer.value.type === 'text') return { type: 'text', text: answer.value.text }
+    if (item.type === 'Image' && answer.value.type === 'image') {
+      const slots: Record<string, string[]> = {}
+      for (const p of item.parts) slots[p.id] = [...(answer.value.slots[p.id] ?? [])]
+      return { type: 'image', slots }
+    }
+  }
+  switch (item.type) {
+    case 'Radio': return { type: 'radio', partId: item.parts[0]?.id ?? null }
+    case 'Checkbox': return { type: 'checkbox', partIds: [] }
+    case 'Freetext': return { type: 'text', text: '' }
+    case 'Image': return { type: 'image', slots: Object.fromEntries(item.parts.map((p) => [p.id, []])) }
+  }
+}
+
+function AnswerReviewControls({
+  snapshot, item, answer, onReview,
+}: {
+  snapshot: SiteSnapshot
+  item: AnswerableItem
+  answer?: ItemAnswer
+  onReview: (cmd: ReviewCommand) => Promise<void> | void
+}) {
+  const [mode, setMode] = useState<'correct' | 'reject' | null>(null)
+  const [draft, setDraft] = useState<AnswerValue>(() => initialCorrection(item, answer))
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
+
+  const submit = async (cmd: ReviewCommand, okText: string) => {
+    setBusy(true)
+    setStatus(null)
+    try {
+      await onReview(cmd)
+      setMode(null)
+      setNote('')
+      setStatus({ tone: 'info', text: okText })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not save your review.'
+      setStatus({
+        tone: 'error',
+        text: message.startsWith('409') ? "This changed meanwhile — reload and try again." : message,
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleCorrect = (e: FormEvent) => {
+    e.preventDefault()
+    void submit({ action: 'correct', value: draft, ...(note.trim() ? { note: note.trim() } : {}) }, 'Correction saved.')
+  }
+
+  const handleReject = (e: FormEvent) => {
+    e.preventDefault()
+    void submit({ action: 'reject', ...(note.trim() ? { note: note.trim() } : {}) }, 'Answer rejected.')
+  }
+
+  const photos = snapshot.evidence.filter((e) => e.kind === 'photo')
+
+  return (
+    <div className="mt-2 grid gap-2.5 border-t border-line pt-3">
+      <Eyebrow as="p">Professional review</Eyebrow>
+      <div className="flex flex-wrap gap-2">
+        {answer && answer.value && (
+          <Button
+            variant={answer.review === 'accepted' ? 'secondary' : 'sun'}
+            disabled={busy || answer.review === 'accepted'}
+            onClick={() => void submit({ action: 'accept' }, 'Answer accepted.')}
+          >
+            {answer.review === 'accepted' ? 'Accepted' : 'Accept answer'}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          disabled={busy}
+          aria-pressed={mode === 'correct'}
+          onClick={() => {
+            setDraft(initialCorrection(item, answer))
+            setMode(mode === 'correct' ? null : 'correct')
+          }}
+        >
+          {answer?.value ? 'Correct' : 'Set answer'}
+        </Button>
+        {answer && (
+          <Button
+            variant="ghost"
+            disabled={busy}
+            aria-pressed={mode === 'reject'}
+            onClick={() => setMode(mode === 'reject' ? null : 'reject')}
+          >
+            Reject
+          </Button>
+        )}
+      </div>
+
+      {mode === 'correct' && (
+        <form onSubmit={handleCorrect} className="grid gap-2.5 rounded-card bg-sand p-3">
+          {item.type === 'Radio' && draft.type === 'radio' && (
+            <fieldset className="grid gap-1.5">
+              <legend className="text-xs font-semibold text-muted">Choose the right option</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {item.parts.map((p) => {
+                  const active = draft.partId === p.id
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setDraft({ type: 'radio', partId: p.id })}
+                      className={cn(
+                        'min-h-9 rounded-control border-2 px-3 py-1.5 text-xs font-bold transition',
+                        active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink',
+                      )}
+                    >
+                      {p.text}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+          )}
+          {item.type === 'Checkbox' && draft.type === 'checkbox' && (
+            <fieldset className="grid gap-1.5">
+              <legend className="text-xs font-semibold text-muted">Select all that apply</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {item.parts.map((p) => {
+                  const active = draft.partIds.includes(p.id)
+                  const toggle = () =>
+                    setDraft({
+                      type: 'checkbox',
+                      partIds: active ? draft.partIds.filter((id) => id !== p.id) : [...draft.partIds, p.id],
+                    })
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={toggle}
+                      className={cn(
+                        'min-h-9 rounded-control border-2 px-3 py-1.5 text-xs font-bold transition',
+                        active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink',
+                      )}
+                    >
+                      {p.text}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+          )}
+          {item.type === 'Freetext' && draft.type === 'text' && (
+            <Field label="Corrected value">
+              <TextArea rows={2} required value={draft.text} onChange={(e) => setDraft({ type: 'text', text: e.target.value })} />
+            </Field>
+          )}
+          {item.type === 'Image' && draft.type === 'image' && (
+            <div className="grid gap-2">
+              {item.parts.map((part) => {
+                const chosen = draft.slots[part.id] ?? []
+                return (
+                  <fieldset key={part.id} className="grid gap-1.5">
+                    <legend className="text-xs font-semibold text-muted">{part.title}</legend>
+                    {photos.length === 0 ? (
+                      <p className="text-xs text-muted">No photos uploaded yet.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {photos.map((photo) => {
+                          const active = chosen.includes(photo.id)
+                          const toggle = () =>
+                            setDraft({
+                              type: 'image',
+                              slots: {
+                                ...draft.slots,
+                                [part.id]: active ? chosen.filter((id) => id !== photo.id) : [...chosen, photo.id],
+                              },
+                            })
+                          return (
+                            <button
+                              key={photo.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={toggle}
+                              className={cn(
+                                'inline-flex items-center gap-1.5 rounded-xl border-2 px-2 py-1 text-xs font-semibold transition',
+                                active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink',
+                              )}
+                            >
+                              {(photo.thumbUrl ?? photo.url) && (
+                                <img src={photo.thumbUrl ?? photo.url} alt="" className="size-6 rounded object-cover" />
+                              )}
+                              {photo.id}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </fieldset>
+                )
+              })}
+            </div>
+          )}
+          <Field label="Note (optional)">
+            <TextArea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Why did you change this?" />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="ink" disabled={busy || (draft.type === 'text' && !draft.text.trim())}>
+              {busy ? 'Saving…' : 'Save correction'}
+            </Button>
+            <Button variant="link" onClick={() => setMode(null)}>Cancel</Button>
+          </div>
+        </form>
+      )}
+
+      {mode === 'reject' && (
+        <form onSubmit={handleReject} className="grid gap-2.5 rounded-card bg-sand p-3">
+          <Field label="Reason for rejecting (optional)">
+            <TextArea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is wrong with this answer?" />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="ink" disabled={busy}>
+              {busy ? 'Saving…' : 'Reject answer'}
+            </Button>
+            <Button variant="link" onClick={() => setMode(null)}>Cancel</Button>
+          </div>
+        </form>
+      )}
+
+      {status && (
+        <p role={status.tone === 'error' ? 'alert' : 'status'} className={cn('text-xs font-semibold', status.tone === 'error' ? 'text-coral-text' : 'text-leaf')}>
+          {status.text}
+        </p>
+      )}
+    </div>
   )
 }

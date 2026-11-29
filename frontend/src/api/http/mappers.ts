@@ -147,6 +147,8 @@ function mapEntity(row: Wire.SiteGraph['entities'][number], evidenceId: MapId): 
     // everything else is existing equipment. Upgrade when the graph exposes `existing`.
     existing: !CANDIDATE_TYPES.has(type),
     itemIds: row.item_ids, findingIds: row.finding_ids,
+    ...(row.clarification_ids ? { clarificationIds: row.clarification_ids } : {}),
+    ...(row.references ? { references: row.references.map(mapReference) } : {}),
     assertions: row.attributes.map((attr) => ({
       key: attr.name,
       label: humanize(attr.name),
@@ -154,6 +156,7 @@ function mapEntity(row: Wire.SiteGraph['entities'][number], evidenceId: MapId): 
       sourceKind: SOURCE_KINDS[attr.source_kind],
       confidence: Number.NaN, // attributes carry no confidence in the backend
       evidence: attr.evidence.map((ref) => evidenceRef(ref, attr.source_kind, evidenceId)),
+      ...(attr.disputed ? { disputed: true } : {}),
     })),
   }
 }
@@ -236,6 +239,10 @@ export const mapFollowup = (row: Wire.Followup): UI.Followup => ({
 export const mapReference = (row: Wire.ExternalReference): UI.ExternalReference => ({
   id: row.id, query: row.query, title: row.title, url: row.url, snippet: row.snippet,
   sourceKind: 'external', fetchedAt: row.fetched_at,
+})
+
+export const mapVisit = (row: Wire.Visit): UI.Visit => ({
+  id: row.id, siteId: row.site_id, label: row.label, visitedAt: row.visited_at, createdAt: row.created_at,
 })
 
 type SnapshotRows = {

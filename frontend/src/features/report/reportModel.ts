@@ -16,7 +16,7 @@ export type AttentionRow = {
   booked: boolean // accepted blocker: confirmed and booked, still blocks (D26)
   itemId?: string // for "Why?"
 }
-export type BlockBar = { name: string; answered: number; applicable: number }
+export type BlockBar = { blockIndex: number; name: string; answered: number; applicable: number }
 export type Verdict = { ready: boolean; word: 'Ready' | 'Not yet.'; left: number }
 export type Provenance = { byKind: [EvidenceKind, number][]; professional: number; homeowner: number; facts: number }
 export type ReportModel = { verdict: Verdict; attention: AttentionRow[]; bars: BlockBar[]; provenance: Provenance }
@@ -93,11 +93,11 @@ export function checklistBars(s: SiteSnapshot): BlockBar[] {
   const shown = shownItems(s)
   // the dataset repeats block names per product ("Step 1 - Grid operator registration"); the first segment tells them apart
   const dup = new Set(s.checklist.blocks.map((b) => b.name).filter((n, i, all) => all.indexOf(n) !== i))
-  return s.checklist.blocks.map((b) => {
+  return s.checklist.blocks.map((b, blockIndex) => {
     const mine = shown.filter((r) => r.block === b)
     const applicable = mine.length
     const answered = mine.filter((r) => r.answer?.status === 'filled').length
-    return { name: dup.has(b.name) && b.segments[0]?.name ? `${b.name} · ${b.segments[0].name}` : b.name, answered, applicable }
+    return { blockIndex, name: dup.has(b.name) && b.segments[0]?.name ? `${b.name} · ${b.segments[0].name}` : b.name, answered, applicable }
   })
 }
 

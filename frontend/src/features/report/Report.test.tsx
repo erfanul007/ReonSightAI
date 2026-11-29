@@ -8,6 +8,7 @@ import { demoSnapshot } from '@/api/mock/fixture'
 import type { Finding, SiteSnapshot } from '@/api/types'
 import { seedSnapshot } from '@/test/seedSnapshot'
 import { Report } from './Report'
+import { EntityInspector } from './EntityInspector'
 import { checklistBars, reportModel } from './reportModel'
 
 // Seed readiness is hand-written; recompute it with the mock's rule so the bars have a real total to sum to.
@@ -95,5 +96,43 @@ describe('Report', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approve).toHaveBeenCalledWith('site-demo', s.revision))
     expect(await screen.findByRole('button', { name: 'Approved' })).toBeTruthy()
+  })
+
+  it('opens a checklist block drill-down and jumps to WhyTrail on item click', () => {
+    const s = consistent()
+    renderReport(s)
+    const firstBar = document.querySelector('[data-testid="bar"] button') as HTMLButtonElement
+    fireEvent.click(firstBar)
+    const drawer = screen.getByRole('region', { name: /^Checklist:/ })
+    expect(drawer).toBeTruthy()
+    const itemBtn = drawer.querySelector('ul button') as HTMLButtonElement
+    fireEvent.click(itemBtn)
+    expect(decodeURIComponent(screen.getByTestId('search').textContent!)).toMatch(/view=why:/)
+  })
+
+  it('inspects a house component and looks up external web references', async () => {
+    vi.spyOn(api, 'listReferences').mockResolvedValue([])
+    const lookup = vi.spyOn(api, 'lookupReferences').mockResolvedValue([{
+      id: 'ref-1', query: 'Meter', title: 'Hager ZB datasheet', url: 'https://example.org/zb',
+      snippet: 'Meter cabinet specifications', sourceKind: 'external', fetchedAt: '2026-11-29T10:00:00Z',
+    }])
+    const entity = seedSnapshot.entities[0]
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <EntityInspector
+          siteId="site-demo"
+          snapshot={seedSnapshot}
+          entity={entity}
+          onOpenEvidence={() => {}}
+          onOpenItem={() => {}}
+          onOpenFinding={() => {}}
+          onClose={() => {}}
+        />
+      </QueryClientProvider>,
+    )
+    expect(screen.getByRole('region', { name: `Component: ${entity.label}` })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Look up web references/ }))
+    await waitFor(() => expect(lookup).toHaveBeenCalledWith('site-demo', entity.id))
+    expect(await screen.findByText('Hager ZB datasheet')).toBeTruthy()
   })
 })

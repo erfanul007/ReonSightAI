@@ -118,6 +118,8 @@ export type SiteGraph = {
     evidence: EvidenceRef[]
     item_ids: string[]
     finding_ids: string[]
+    clarification_ids?: string[]
+    references?: ExternalReference[]
   }[]
   relationships: {
     id: string
@@ -217,3 +219,4 @@ export type ClarificationResponse = {
 }
 export type Invite = { id: string; url: string; expires_at: string }
 export type Handover = { id: string; revision: number }
+export type Visit = { id: string; site_id: string; label: string; visited_at: string | null; created_at: string }

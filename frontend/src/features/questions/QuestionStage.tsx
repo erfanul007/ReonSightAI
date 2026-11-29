@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   keys,
   useAnswerClarification,
+  useClarificationA2ui,
   useCreateClarification,
   useDraftFollowup,
   useFindingAction,
@@ -15,6 +16,7 @@ import { Button, Cite, citeLabel, Eyebrow, Field, Kbd, TextArea, TextInput, Tile
 import { X1_COPY } from '@/features/assistant'
 import { Enter, findingIn, questionStage } from '@/lib/motion'
 import { cn, priorityLabel } from '@/lib/utils'
+import { parseA2uiSurface } from './A2uiClarification'
 import { entryEvidence, entryId, entryTitle, questionQueue, type QueueEntry } from './order'
 
 type Status = { tone: 'error' | 'info'; text: string; retry?: () => void }
@@ -102,7 +104,7 @@ export function QuestionStage({
         <div className="relative z-10 m-[18px] flex flex-wrap items-end gap-x-4 gap-y-3 self-end rounded-tile bg-bg/94 px-5 py-[18px] shadow-[0_18px_40px_-14px_rgb(0_0_0/45%)] backdrop-blur-[14px]">
           <div className="min-w-0 flex-[1_1_15rem]">
             <p className={cn('text-xs font-bold', blocks ? 'text-coral-text' : 'text-muted')}>
-              {index + 1} of {queue.length} · {blocks ? 'Blocks planning' : 'Needs you'}
+              {index + 1} of {queue.length} · {blocks ? 'Blocks planning' : current.kind === 'finding' && current.finding.kind === 'quality' ? 'Photo quality' : 'Needs you'}
             </p>
             <h2 className="font-display text-[30px] leading-[1.05] tracking-[-0.02em]">{entryTitle(current)}</h2>
           </div>
@@ -262,7 +264,9 @@ function OtherEvidence({ snapshot, evidenceRef }: { snapshot: SiteSnapshot; evid
   )
 }
 
-const homeownerKind = (f: Finding) => (/photo/i.test(`${f.title} ${f.nextStep}`) ? 'request_photo' : 'free_text')
+const homeownerKind = (f: Finding) => (f.kind === 'quality' || /photo/i.test(`${f.title} ${f.nextStep}`) ? 'request_photo' : 'free_text')
+const retakePrompt = (f: Finding) =>
+  f.nextStep?.trim() || `Please send a clear, well-lit retake photo for: ${f.title}.`
 
 function FindingControls({
   siteId, finding, run, busy, onSkip,
@@ -272,6 +276,7 @@ function FindingControls({
   const draft = useDraftFollowup(siteId)
   const [mode, setMode] = useState<'dismiss' | 'ask' | null>(null)
   const [text, setText] = useState('')
+  const isQuality = finding.kind === 'quality'
 
   // D26: an accepted blocker still blocks the handover; only a dismissed one unblocks it.
   const accept = () =>
@@ -300,14 +305,26 @@ function FindingControls({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="sun" disabled={busy} onClick={() => void accept()}>
+        <Button variant={isQuality ? 'ghost' : 'sun'} disabled={busy} onClick={() => void accept()}>
           {finding.blocksReadiness ? 'Accept — still blocks until resolved' : 'Accept'}
         </Button>
         <Button variant="ghost" disabled={busy} aria-pressed={mode === 'dismiss'} onClick={() => setMode(mode === 'dismiss' ? null : 'dismiss')}>
           Dismiss
         </Button>
-        <Button variant="ghost" disabled={busy} aria-pressed={mode === 'ask'} onClick={() => setMode(mode === 'ask' ? null : 'ask')}>
-          Ask homeowner
+        <Button
+          variant={isQuality ? 'sun' : 'ghost'}
+          disabled={busy}
+          aria-pressed={mode === 'ask'}
+          onClick={() => {
+            if (mode === 'ask') {
+              setMode(null)
+            } else {
+              if (isQuality && !text.trim()) setText(retakePrompt(finding))
+              setMode('ask')
+            }
+          }}
+        >
+          {isQuality ? 'Request a retake' : 'Ask homeowner'}
         </Button>
         <Button variant="link" className="text-[13px]" disabled={busy} onClick={onSkip}>I don't know</Button>
       </div>
@@ -331,7 +348,10 @@ function ClarificationControls({
 }: { siteId: string; clarification: Clarification; run: Run; busy: boolean }) {
   const answerMut = useAnswerClarification(siteId)
   const upload = useUploadEvidence(siteId)
+  const a2uiQuery = useClarificationA2ui(siteId, clarification.id)
+  const surface = parseA2uiSurface(a2uiQuery.data)
   const [value, setValue] = useState('')
+  const [selectedChoices, setSelectedChoices] = useState<string[]>([])
   const [file, setFile] = useState<File>()
   const c = clarification.control
   const answer = (a: string | string[] | 'unknown') => run(() => answerMut.mutateAsync({ clarificationId: clarification.id, answer: a }))
@@ -340,18 +360,47 @@ function ClarificationControls({
       const evidence = await upload.mutateAsync([f])
       return answerMut.mutateAsync({ clarificationId: clarification.id, answer: evidence.map((e) => e.id) })
     })
+  const unit = c.type === 'number' ? c.unit : surface?.textField?.unit ?? ''
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (value.trim()) void answer(c.type === 'number' ? `${value.trim()} ${c.unit}` : value.trim())
+    if (value.trim()) void answer(c.type === 'number' || surface?.textField?.number ? `${value.trim()}${unit ? ` ${unit}` : ''}` : value.trim())
   }
   const idk = (
-    <Button variant="link" className="text-[13px]" disabled={busy} onClick={() => void answer('unknown')}>I don't know</Button>
+    <Button variant="link" className="text-[13px]" disabled={busy} onClick={() => void answer('unknown')}>
+      {surface?.unknownLabel ?? "I don't know"}
+    </Button>
   )
 
-  if (c.type === 'choice')
+  if (surface?.choice && surface.choice.multiple) {
     return (
-      <div role="group" aria-label="Your answer" className="flex flex-wrap items-center gap-2">
-        {c.options.map((o, i) => (
+      <div data-a2ui-surface={surface.surfaceId} role="group" aria-label="Your answer" className="flex basis-full flex-wrap items-center gap-2">
+        {surface.choice.options.map((o) => {
+          const picked = selectedChoices.includes(o.label)
+          return (
+            <Button
+              key={o.value}
+              variant={picked ? 'ink' : 'ghost'}
+              aria-pressed={picked}
+              disabled={busy}
+              onClick={() => setSelectedChoices((prev) => (picked ? prev.filter((x) => x !== o.label) : [...prev, o.label]))}
+            >
+              {o.label}
+            </Button>
+          )
+        })}
+        <Button variant="sun" disabled={busy || selectedChoices.length === 0} onClick={() => void answer(selectedChoices.join(', '))}>
+          {surface.submitLabel}
+        </Button>
+        {idk}
+      </div>
+    )
+  }
+
+  if (c.type === 'choice' || surface?.choice) {
+    const options = surface?.choice ? surface.choice.options.map((o) => o.label) : c.type === 'choice' ? c.options : []
+    return (
+      <div data-a2ui-surface={surface?.surfaceId} role="group" aria-label="Your answer" className="flex flex-wrap items-center gap-2">
+        {options.map((o, i) => (
           <Button key={o} variant={i === 0 ? 'sun' : 'ghost'} disabled={busy} onClick={() => void answer(o)}>
             {o}
             <Kbd className="border-current bg-transparent text-current opacity-70">{i + 1}</Kbd>
@@ -360,12 +409,13 @@ function ClarificationControls({
         {idk}
       </div>
     )
+  }
 
-  if (c.type === 'upload') {
-    const accept = c.accept === 'photo' ? 'image/*' : c.accept === 'video' ? 'video/*' : 'image/*,video/*'
-    const noun = c.accept === 'video' ? 'video' : c.accept === 'both' ? 'photo or video' : 'photo'
+  if (c.type === 'upload' || surface?.upload) {
+    const accept = c.type === 'upload' ? (c.accept === 'photo' ? 'image/*' : c.accept === 'video' ? 'video/*' : 'image/*,video/*') : 'image/*'
+    const noun = c.type === 'upload' ? (c.accept === 'video' ? 'video' : c.accept === 'both' ? 'photo or video' : 'photo') : 'photo'
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-a2ui-surface={surface?.surfaceId} className="flex flex-wrap items-center gap-2">
         <label className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border-2 border-ink bg-surface px-4 py-2 text-sm font-bold hover:bg-sand focus-within:outline-3 focus-within:outline-sky">
           {file ? file.name : `Choose a ${noun}`}
           <input type="file" accept={accept} className="sr-only" onChange={(e) => setFile(e.target.files?.[0])} />
@@ -377,13 +427,13 @@ function ClarificationControls({
   }
 
   return (
-    <form className="flex basis-full flex-wrap items-end gap-2" onSubmit={submit}>
-      {c.type === 'number' ? (
-        <Field label={`Your answer in ${c.unit}`} className="w-48">
+    <form data-a2ui-surface={surface?.surfaceId} className="flex basis-full flex-wrap items-end gap-2" onSubmit={submit}>
+      {c.type === 'number' || surface?.textField?.number ? (
+        <Field label={`Your answer in ${unit}`} className="w-48">
           <span className="relative grid">
             <TextInput type="number" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)}
               className="pr-12 font-display text-2xl tabular" />
-            <span aria-hidden className="absolute top-1/2 right-4 -translate-y-1/2 font-bold text-muted">{c.unit}</span>
+            <span aria-hidden className="absolute top-1/2 right-4 -translate-y-1/2 font-bold text-muted">{unit}</span>
           </span>
         </Field>
       ) : (
@@ -391,7 +441,7 @@ function ClarificationControls({
           <TextArea rows={2} value={value} onChange={(e) => setValue(e.target.value)} className="font-medium" />
         </Field>
       )}
-      <Button type="submit" variant="sun" disabled={busy || !value.trim()}>Send</Button>
+      <Button type="submit" variant="sun" disabled={busy || !value.trim()}>{surface?.submitLabel ?? 'Send'}</Button>
       {idk}
     </form>
   )

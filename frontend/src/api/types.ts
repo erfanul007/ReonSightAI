@@ -104,6 +104,7 @@ export type Assertion = {
   sourceKind: SourceKind
   confidence: number
   evidence: EvidenceRef[]
+  disputed?: boolean
   competing?: { value: string; evidence: EvidenceRef[] }[] // kept, never merged away
 }
 
@@ -117,6 +118,8 @@ export type Entity = {
   assertions: Assertion[]
   itemIds: string[] // checklist items this entity informs
   findingIds: string[]
+  clarificationIds?: string[]
+  references?: ExternalReference[]
 }
 
 // ---------- findings and clarifications
@@ -226,6 +229,45 @@ export type ExternalReference = {
 
 /** Homeowner-safe entity: what and where only (no labels, values or findings). */
 export type HouseEntity = { type: EntityType; zone: Zone; existing: boolean }
+
+export type Visit = {
+  id: string
+  siteId: string
+  label: string
+  visitedAt: string | null
+  createdAt: string
+}
+
+/** A2UI v0.9 server-to-client messages for one clarification (backend `GET …/clarifications/{cid}/a2ui`, D29). */
+export type A2uiComponent =
+  | { id: string; component: 'Column'; children: string[] }
+  | { id: string; component: 'Text'; text: string }
+  | {
+      id: string
+      component: 'ChoicePicker'
+      variant: 'mutuallyExclusive' | 'multipleSelection'
+      options: { label: string; value: string }[]
+      value: { path: string }
+    }
+  | {
+      id: string
+      component: 'TextField'
+      label: string
+      value: { path: string }
+      variant?: 'number' | 'longText' | 'shortText'
+    }
+  | {
+      id: string
+      component: 'Button'
+      child: string
+      variant?: string
+      action: { event: { name: string; context: Record<string, unknown> } }
+    }
+
+export type A2uiMessage =
+  | { version: string; createSurface: { surfaceId: string; catalogId: string } }
+  | { version: string; updateComponents: { surfaceId: string; components: A2uiComponent[] } }
+  | { version: string; updateDataModel: { surfaceId: string; path: string; value: Record<string, unknown> } }
 
 // ---------- site, runs, snapshot
 
@@ -345,7 +387,11 @@ export interface Api {
   draftFollowup(siteId: string, input: { clarificationIds?: string[] }): Promise<Followup>
   /** `phone` in E.164; the backend keeps only the last 3 digits. */
   sendFollowup(siteId: string, followupId: string, input: { text: string; phone: string }): Promise<Followup>
+  listReferences(siteId: string, entityId: string): Promise<ExternalReference[]>
   lookupReferences(siteId: string, entityId: string): Promise<ExternalReference[]>
+  getClarificationA2ui(siteId: string, clarificationId: string): Promise<A2uiMessage[]>
+  listVisits(siteId: string): Promise<Visit[]>
+  createVisit(siteId: string, input: { label: string; visitedAt?: string | null }): Promise<Visit>
   /** Professional or this site's homeowner. */
   getHouse(siteId: string): Promise<HouseEntity[]>
   /** SSE in production; returns unsubscribe. */

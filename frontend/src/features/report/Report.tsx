@@ -4,16 +4,19 @@ import { reportCsv } from './reportCsv'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { ChevronRight } from 'lucide-react'
 import { api } from '@/api'
-import { keys, useExport } from '@/api/hooks'
-import type { EvidenceKind, SiteSnapshot } from '@/api/types'
+import { keys, useDraftFollowup, useExport } from '@/api/hooks'
+import type { EvidenceKind, EvidenceRef, SiteSnapshot } from '@/api/types'
 import { Button, Tile } from '@/components/ui'
 import { buildHouseModel, ComponentList, IsoHouse, TONE_LABEL, ZONE_LABEL, type HouseMarker, type HouseModel, type MarkerTone } from '@/features/house'
 import { X1_COPY } from '@/features/assistant'
 import { cn } from '@/lib/utils'
+import { ChecklistBlockDrawer } from './ChecklistBlockDrawer'
+import { EvidenceDrawer } from './EvidenceDrawer'
 import { approveReason, reportModel, verdictLine, WHO_LABEL, type AttentionRow } from './reportModel'
 
-export type ReportProps = { snapshot: SiteSnapshot; siteId: string }
+export type ReportProps = { snapshot: SiteSnapshot; siteId: string; onOpenChat?: () => void }
 
 export function useHouseModel(snapshot: SiteSnapshot) {
   return useMemo(() => {
@@ -31,21 +34,33 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0) // revoking in the same tick can cancel the download
 }
 
-export function Report({ snapshot, siteId }: ReportProps) {
+export function Report({ snapshot, siteId, onOpenChat }: ReportProps) {
   const m = useMemo(() => reportModel(snapshot), [snapshot])
   const house = useHouseModel(snapshot)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const exportData = useExport(siteId)
+  const draftSms = useDraftFollowup(siteId)
   const approve = useMutation({
     mutationFn: () => api.approveHandover(siteId, snapshot.revision),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.snapshot(siteId) }),
   })
   const [exportError, setExportError] = useState(false)
+  const [openBlock, setOpenBlock] = useState<number | 'all' | null>(null)
+  const [sourcesOpen, setSourcesOpen] = useState(false)
+  const [smsNotice, setSmsNotice] = useState<string | null>(null)
   const reason = approveReason(m.verdict)
   const highlight = params.get('highlight') ?? undefined
   const setParam = (k: string, v: string) => setParams((p) => { p.set(k, v); return p })
+  const openWhy = (itemId: string) => setParams((p) => { p.set('view', `why:${itemId}`); p.set('from', 'report'); return p })
+  const openEvidence = (ref: EvidenceRef) => setParams((p) => {
+    p.set('evidence', ref.evidenceId)
+    if (ref.tSeconds !== undefined) p.set('t', String(ref.tSeconds)); else p.delete('t')
+    if (ref.segmentIndex !== undefined) p.set('seg', String(ref.segmentIndex)); else p.delete('seg')
+    return p
+  })
+  const openHomeowner = snapshot.clarifications.filter((c) => c.respondent === 'homeowner' && c.state === 'open')
   const { answered, applicable } = snapshot.readiness
 
   const callouts = useMemo(() => pickCallouts(house, snapshot), [house, snapshot])
@@ -114,9 +129,37 @@ export function Report({ snapshot, siteId }: ReportProps) {
           <h2 className="mb-2.5 flex justify-between text-xs font-semibold text-muted">
             <span>Needs attention · by who acts</span><span className="tabular">{m.attention.length}</span>
           </h2>
+          {openHomeowner.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-card bg-sky-soft/60 px-3 py-2 text-xs">
+              <span className="font-semibold text-ink">
+                {openHomeowner.length} open homeowner {openHomeowner.length === 1 ? 'request' : 'requests'}
+              </span>
+              <Button
+                variant="secondary"
+                className="min-h-8 px-2.5 py-1 text-xs"
+                disabled={draftSms.isPending}
+                onClick={() => {
+                  setSmsNotice(null)
+                  draftSms.mutate(
+                    { clarificationIds: openHomeowner.map((c) => c.id) },
+                    {
+                      onSuccess: () => {
+                        setSmsNotice('SMS draft is ready in the assistant chat.')
+                        onOpenChat?.()
+                      },
+                      onError: (err) => setSmsNotice(err instanceof Error ? err.message : 'Could not draft SMS.'),
+                    },
+                  )
+                }}
+              >
+                {draftSms.isPending ? 'Drafting…' : 'Draft homeowner SMS'}
+              </Button>
+              {smsNotice && <p role="status" className="basis-full text-xs font-semibold text-sky">{smsNotice}</p>}
+            </div>
+          )}
           {m.attention.length ? (
             <ol aria-label="Needs attention" className="grid">
-              {m.attention.map((r, i) => <Attention key={r.key} row={r} n={i + 1} onWhy={(id) => setParams((p) => { p.set('view', `why:${id}`); p.set('from', 'report'); return p })} />)}
+              {m.attention.map((r, i) => <Attention key={r.key} row={r} n={i + 1} onWhy={openWhy} />)}
             </ol>
           ) : (
             <p className="text-sm text-muted">Nothing needs attention.</p>
@@ -127,29 +170,72 @@ export function Report({ snapshot, siteId }: ReportProps) {
 
       <div className="grid content-start gap-3.5 md:grid-cols-[1.6fr_1fr] lg:col-start-1 lg:row-start-2">
         <Tile className="px-[18px] py-3.5">
-          <h2 className="mb-2.5 text-xs font-semibold text-muted">Checklist · {answered} of {applicable} answered</h2>
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold text-muted">Checklist · {answered} of {applicable} answered</h2>
+            <Button variant="link" className="min-h-0 py-0 text-xs" onClick={() => setOpenBlock(openBlock === 'all' ? null : 'all')}>
+              {openBlock === 'all' ? 'Hide list' : 'Browse all'}
+            </Button>
+          </div>
           <ul aria-label="Checklist by block" className="grid">
-            {m.bars.filter((b) => b.applicable).map((b, i) => {
+            {m.bars.filter((b) => b.applicable).map((b) => {
               const p = (100 * b.answered) / b.applicable
+              const active = openBlock === b.blockIndex
               return (
-                <li key={`${i}-${b.name}`} data-testid="bar" data-answered={b.answered} data-applicable={b.applicable}
-                  className="grid grid-cols-[minmax(0,1.6fr)_1fr_44px] items-center gap-2.5 py-1 text-[13px] leading-tight">
-                  <span>{b.name}</span>
-                  <span className="flex h-2.5 overflow-hidden rounded-full bg-sand">
-                    <i className="block h-full bg-leaf" style={{ width: `${p}%` }} />
-                    {p < 100 && <i className="block h-full bg-sun" style={{ width: `${100 - p}%` }} />}
-                  </span>
-                  <span className="text-right font-semibold tabular">{b.answered}/{b.applicable}</span>
+                <li key={`${b.blockIndex}-${b.name}`} data-testid="bar" data-answered={b.answered} data-applicable={b.applicable}>
+                  <button
+                    type="button"
+                    aria-expanded={active}
+                    onClick={() => setOpenBlock(active ? null : b.blockIndex)}
+                    className={cn(
+                      'group grid w-full grid-cols-[minmax(0,1.6fr)_1fr_44px_14px] items-center gap-2.5 rounded-xl px-1.5 py-1 text-left text-[13px] leading-tight transition hover:bg-sand',
+                      active && 'bg-sand font-semibold',
+                    )}
+                  >
+                    <span>{b.name}</span>
+                    <span className="flex h-2.5 overflow-hidden rounded-full bg-sand">
+                      <i className="block h-full bg-leaf" style={{ width: `${p}%` }} />
+                      {p < 100 && <i className="block h-full bg-sun" style={{ width: `${100 - p}%` }} />}
+                    </span>
+                    <span className="text-right font-semibold tabular">{b.answered}/{b.applicable}</span>
+                    <ChevronRight aria-hidden className="size-3.5 text-stone transition group-hover:text-ink" />
+                  </button>
                 </li>
               )
             })}
           </ul>
         </Tile>
         <Tile className="px-4 py-3.5">
-          <h2 className="mb-2.5 text-xs font-semibold text-muted">How we know</h2>
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold text-muted">How we know</h2>
+            <Button variant="link" className="min-h-0 py-0 text-xs" onClick={() => setSourcesOpen((v) => !v)}>
+              {sourcesOpen ? 'Hide sources' : 'Sources & visits'}
+            </Button>
+          </div>
           <Provenance snapshot={snapshot} model={m.provenance} />
         </Tile>
       </div>
+
+      {openBlock !== null && (
+        <div className="lg:col-span-2">
+          <ChecklistBlockDrawer
+            snapshot={snapshot}
+            blockIndex={openBlock}
+            onSelectItem={openWhy}
+            onClose={() => setOpenBlock(null)}
+          />
+        </div>
+      )}
+
+      {sourcesOpen && (
+        <div className="lg:col-span-2">
+          <EvidenceDrawer
+            siteId={siteId}
+            snapshot={snapshot}
+            onOpenEvidence={openEvidence}
+            onClose={() => setSourcesOpen(false)}
+          />
+        </div>
+      )}
     </div>
   )
 }

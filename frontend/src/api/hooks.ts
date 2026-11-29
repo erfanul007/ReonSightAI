@@ -8,6 +8,9 @@ export const keys = {
   snapshot: (siteId: string) => ['snapshot', siteId] as const,
   followups: (siteId: string) => ['followups', siteId] as const,
   house: (siteId: string) => ['house', siteId] as const,
+  references: (siteId: string, entityId: string) => ['references', siteId, entityId] as const,
+  a2ui: (siteId: string, clarificationId: string) => ['a2ui', siteId, clarificationId] as const,
+  visits: (siteId: string) => ['visits', siteId] as const,
 }
 
 export const useSites = () => useQuery({ queryKey: keys.sites, queryFn: api.listSites })
@@ -142,8 +145,46 @@ export function useSendFollowup(siteId: string) {
   })
 }
 
-export const useLookupReferences = (siteId: string) =>
-  useMutation({ mutationFn: (entityId: string) => api.lookupReferences(siteId, entityId) })
+export const useEntityReferences = (siteId: string, entityId: string, enabled = true) =>
+  useQuery({
+    queryKey: keys.references(siteId, entityId),
+    queryFn: () => api.listReferences(siteId, entityId),
+    enabled: Boolean(siteId && entityId && enabled),
+  })
+
+export function useLookupReferences(siteId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (entityId: string) => api.lookupReferences(siteId, entityId),
+    onSuccess: (refs, entityId) => {
+      qc.setQueryData(keys.references(siteId, entityId), refs)
+      void qc.invalidateQueries({ queryKey: keys.snapshot(siteId) })
+    },
+  })
+}
+
+export const useClarificationA2ui = (siteId: string, clarificationId: string, enabled = true) =>
+  useQuery({
+    queryKey: keys.a2ui(siteId, clarificationId),
+    queryFn: () => api.getClarificationA2ui(siteId, clarificationId),
+    enabled: Boolean(siteId && clarificationId && enabled && typeof api.getClarificationA2ui === 'function'),
+    retry: false,
+  })
+
+export const useVisits = (siteId: string, enabled = true) =>
+  useQuery({
+    queryKey: keys.visits(siteId),
+    queryFn: () => api.listVisits(siteId),
+    enabled: Boolean(siteId && enabled),
+  })
+
+export function useCreateVisit(siteId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { label: string; visitedAt?: string | null }) => api.createVisit(siteId, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.visits(siteId) }),
+  })
+}
 
 export const useHouse = (siteId: string) =>
   useQuery({ queryKey: keys.house(siteId), queryFn: () => api.getHouse(siteId) })
