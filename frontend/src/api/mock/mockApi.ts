@@ -7,6 +7,7 @@ import { PHOTO_FILES } from './photos'
 import { pause, replay, replayHomeowner, runFor, startNotification } from './replay'
 import { commit, currentState, locked, observeHomeownerJobs, saveInvitation, snapshot, subscribe } from './store'
 import { prepareUpload, restoreUpload } from './uploads'
+import { mockCopilot, mockDraft, mockList, mockSend } from './copilot'
 
 export { resetDemo } from './store'
 
@@ -367,6 +368,31 @@ export const mockApi: Api = {
       checklist: site.checklist, answers: site.answers, evidence, findings: site.findings, readiness: site.readiness,
       revision: site.revision, exportedAt: now(),
     }, null, 2)], { type: 'application/json' })
+  },
+
+  async askCopilot(siteId, question) {
+    await latency(900)
+    return mockCopilot(snapshot(siteId), question)
+  },
+
+  async listFollowups(siteId) {
+    await latency()
+    return mockList(siteId)
+  },
+
+  async draftFollowup(siteId, clarificationIds) {
+    await latency(260)
+    return mockDraft(snapshot(siteId), clarificationIds)
+  },
+
+  async sendFollowup(siteId, followupId, text, phone) {
+    await latency(500)
+    const invitation = await locked(() => {
+      const value = invitationFor(siteId)
+      saveInvitation(value)
+      return value
+    })
+    return mockSend(siteId, followupId, text, phone.replace(/\s+/g, ''), invitation.url)
   },
 
   subscribe,

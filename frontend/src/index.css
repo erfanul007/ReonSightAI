@@ -35,6 +35,10 @@
   --color-external: #4b2fc2;
   --color-external-soft: #e6deff;
   --color-stone: #b9ae98;
+  /* Signal tints legible on ink (assistant panel only). */
+  --color-leaf-glow: #5fd39b;
+  --color-sky-glow: #8fb4ff;
+  --color-chat-text: #eaf2ee;
 
   --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
