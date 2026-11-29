@@ -229,3 +229,12 @@ stated), storeys and basement only when stated, components as markers in their z
 an unplaced tray, always "Schematic · not to scale". One generator serves desktop, report, homeowner and mobile; no
 WebGL failure path. PRD FR-22 now reads "schematic house" for this reason. Rejected: one fixed drawing (wrong for most
 sites); keeping R3F 3D (two house implementations, WebGL fallback).
+
+### D36 — The assistant speaks first through templates
+
+Date: 2026-11-29. The assistant's messages in the site workspace are pure code templates built from the snapshot and
+the events seen this session (run started, progress, findings that block, analysis completed or failed, homeowner
+answers). Each message carries a typed card: a question to decide, the SMS draft, a retry, the report. Free-typed
+questions go to the copilot (C3), and its brief is the only model-written text in the thread. Rejected: having the
+copilot phrase every event (about 30 s latency each, a paid call per event, and a risk of wrong phrasing next to the
+evidence).
