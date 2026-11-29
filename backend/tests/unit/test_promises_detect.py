@@ -88,3 +88,11 @@ def test_homeowner_requests_are_safe_and_the_open_cabinet_is_consultant_only():
             assert not is_unsafe(rule.ask), rule.key
     rules = {r.key: r for r in detect.RULES}
     assert rules["meter_cabinet"].ask is None  # a homeowner is never asked to open electrical equipment
+
+
+def test_frontend_demo_fixture_matches_the_detector():
+    from reonsight.scripts import promises_fixture
+
+    assert promises_fixture.OUT.read_text() == promises_fixture.render(), (
+        "run: python -m reonsight.scripts.promises_fixture"
+    )

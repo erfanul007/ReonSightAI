@@ -4,6 +4,7 @@ import type { SiteSnapshot } from '@/api/types'
 import { HTTP_MODE } from '@/api/http/client'
 import { cn } from '@/lib/utils'
 import { InstallerProfile } from '@/features/auth/InstallerProfile'
+import { PromiseEntryLink } from '@/features/promises'
 import { Stepper } from './Stepper'
 import type { StepId } from './steps'
 
@@ -42,7 +43,9 @@ export function FlowLayout({
             /
           </span>
           <span className="truncate text-muted-foreground">{snapshot.site.name}</span>
-          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="ml-auto" />
+          <PromiseEntryLink siteId={snapshot.site.id} />
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <span aria-hidden className={cn('size-1.5 rounded-full', HTTP_MODE ? 'bg-supported' : 'bg-unknown')} />
             {HTTP_MODE ? 'Live' : 'Demo replay'}
           </span>
