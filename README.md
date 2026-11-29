@@ -97,7 +97,8 @@ fake model, then the frontend lint, tests and build. It never calls a paid API. 
 
 **The pitch.** Open [`docs/pitch/index.html`](docs/pitch/index.html) in a browser: the slides run with nothing
 started. Arrow keys or a click move on, `F` is full screen. The same slides are in the running app at `/pitch`
-("The pitch" in the top bar). Their source is `frontend/src/features/pitch/`; `make pitch` rebuilds the static copy.
+("The pitch" in the top bar). Their source is `frontend/src/features/pitch/`; `make pitch` rebuilds the static copy
+and the PDF of the deck, [`ReonSight-AI-Pitch-Deck.pdf`](ReonSight-AI-Pitch-Deck.pdf), which the download button in the slide controls also serves.
 
 **Frontend.** The frontend is a separate React app (see [frontend/README.md](frontend/README.md)). Its API contract is
 [`backend/openapi.json`](backend/openapi.json); a gate test fails if the code drifts from it. In development Vite

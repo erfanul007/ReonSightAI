@@ -486,3 +486,13 @@ for the safety outputs: critical flag recall and reference integrity held on low
 and the failure list; they stay in `docs/evaluation.md` and the README. The Aikido card states the review result as
 exported (46 findings, 1 high, all open), not a fix. Rejected: the one-pass baseline bars (its 0 of 4 was a
 scoring-format lower bound).
+
+### D60 — The pitch shows time and cost as estimates, and ships as a PDF
+
+2026-11-29. Supersedes the per-visit time, cost and source-link figures of D59. The numbers slide keeps the exact
+counts (critical risks per visit, 4 of 4 in every run, 0 risky claims without evidence) and rounds what moves from
+run to run: about 4 minutes and about $3 a visit, about 1 minute to correct an answer, about 3 minutes and under $1
+for a new photo, 2,600+ source links. The measured values stay in `docs/evaluation.md`. `make pitch` also prints the
+deck's `?print` view (every slide fully revealed, no motion) to `frontend/public/deck/ReonSight-pitch.pdf`, copied
+to `docs/pitch/deck/` and to `ReonSight-AI-Pitch-Deck.pdf` in the repository root; the download button in the slide
+controls serves it. The deck gains a team slide. `aikido_issues.csv` is the Aikido export the Partners slide quotes.

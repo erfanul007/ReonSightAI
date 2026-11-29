@@ -23,6 +23,9 @@ pitch:
 	cp frontend/public/favicon.svg docs/pitch/
 	cp -R frontend/public/deck docs/pitch/deck
 	for p in $(PITCH_PHOTOS); do cp "data/data_reonic_big_hack/Hackathon Images/Gemini_Generated_Image_$$p.jpeg" "docs/pitch/dataset/Hackathon Images/"; done
+	cd frontend && node scripts/pitch-pdf.mjs
+	cp frontend/public/deck/ReonSight-pitch.pdf docs/pitch/deck/
+	cp frontend/public/deck/ReonSight-pitch.pdf ReonSight-AI-Pitch-Deck.pdf
 
 gate-backend:
 	$(BACKEND) uv run ruff check . && uv run ruff format --check . && uv run pytest -q

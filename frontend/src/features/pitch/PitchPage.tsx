@@ -3,8 +3,8 @@
 // Screenshots in public/deck are real runs on the challenge dataset (Birkenallee 3, Ahornweg 2), not mock data. Logos in public/deck/logos:
 // Simple Icons (CC0) and the partners' own marks.
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Ban, Camera, ChevronLeft, ChevronRight, ClipboardCheck, Ear, FileCheck, Hand, MessageSquareText, Quote, Ruler, ShieldQuestion, Sparkles, TriangleAlert, X, Zap } from 'lucide-react'
+import { AnimatePresence, MotionGlobalConfig, motion } from 'motion/react'
+import { ArrowRight, Ban, Camera, ChevronLeft, ChevronRight, ClipboardCheck, Download, Ear, FileCheck, Hand, MessageSquareText, Quote, Ruler, ShieldQuestion, Sparkles, TriangleAlert, X, Zap } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo, LogoMark, StatusChip, type ChipStatus } from '@/components/ui'
 import { Bot } from '@/features/bots/Bot'
@@ -17,6 +17,10 @@ const EASE = [0.16, 1, 0.3, 1] as const
 // The static build (vite.pitch.config.ts → docs/pitch) has base './': assets sit beside the page and there is no app to link to.
 const STATIC = import.meta.env.BASE_URL === './'
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+// ?print lays every slide out as one page, fully revealed and still: `make pitch` prints it to the PDF behind the download button.
+const PRINT = new URLSearchParams(window.location.search).has('print')
+if (PRINT) MotionGlobalConfig.skipAnimations = true
+const PDF = 'deck/ReonSight-pitch.pdf'
 // Challenge dataset photos, as used in the test visits (evaluation/scripts/build_visits.py).
 const PHOTO = { cabinet: '1l7ird1l7ird1l7i', asbestos: 'j2dsl7j2dsl7j2ds' }
 
@@ -334,20 +338,24 @@ function EngineSlide({ step }: { step: number }) {
   )
 }
 
-// ---------- numbers. One batch of three full runs on 29 Nov 2026, 12:48, thinking level low (D58) (evaluation/reports/V{1,2,3}-C-20261129T115*.json),
-// tokens logged per call, priced at the Gemini list price ($3 input, $15 output and reasoning, per million tokens).
-// The totals in the bottom band add the five earlier runs of 28 and 29 Nov (docs/evaluation.md).
+// ---------- numbers. Risks and source links are exact counts over eight full runs (docs/evaluation.md).
+// Time and cost are rounded from the three runs of 29 Nov 2026 at thinking level low (D58): 3.6 to 4.1 minutes and
+// $2.47 to $2.71 a visit at the Gemini list price. Both move from run to run, so the slide shows estimates.
 
 const VISITS = [
-  { name: 'A clear house', caught: 'Old meter cabinet', risks: '1 of 1', min: '3.8', cost: '$2.54', links: 141 },
-  { name: 'A high-risk house', caught: 'Asbestos roof, old meter cabinet', risks: '2 of 2', min: '3.6', cost: '$2.71', links: 210 },
-  { name: 'A house full of contradictions', caught: 'Hot-water contradiction', risks: '1 of 1', min: '4.1', cost: '$2.47', links: 179 },
+  { name: 'A clear house', caught: 'Old meter cabinet', risks: '1 of 1' },
+  { name: 'A high-risk house', caught: 'Asbestos roof, old meter cabinet', risks: '2 of 2' },
+  { name: 'A house full of contradictions', caught: 'Hot-water contradiction', risks: '1 of 1' },
 ]
 
-const Fig = ({ n, unit, ink }: { n: string; unit: string; ink?: boolean }) => (
-  <p className="tabular font-display text-[34px] leading-none tracking-[-0.03em]">
-    <span className={ink ? 'text-sun' : 'text-leaf'}>{n}</span><span className={cn('ml-1.5 font-sans text-[13px] font-semibold tracking-normal', ink ? 'text-sage' : 'text-muted')}>{unit}</span>
+const Fig = ({ n, unit, ink, big }: { n: string; unit: string; ink?: boolean; big?: boolean }) => (
+  <p className={cn('tabular font-display leading-none tracking-[-0.03em]', big ? 'text-[60px]' : 'text-[34px]')}>
+    <span className={ink ? 'text-sun' : 'text-leaf'}>{n}</span><span className={cn('ml-1.5 font-sans font-semibold tracking-normal', big ? 'text-[15px]' : 'text-[13px]', ink ? 'text-sage' : 'text-muted')}>{unit}</span>
   </p>
+)
+
+const Label = ({ ink, children }: { ink?: boolean; children: ReactNode }) => (
+  <p className={cn('text-[12.5px] font-bold tracking-[.1em] uppercase', ink ? 'text-sun' : 'text-sun-text')}>{children}</p>
 )
 
 function NumbersSlide() {
@@ -355,45 +363,50 @@ function NumbersSlide() {
     <div className="flex h-full flex-col">
       <R><Kicker>Measured on Reonic's photos, transcripts and checklist</Kicker></R>
       <R delay={0.1}><Title className="text-[54px]">It caught every risk that <span className="text-leaf">costs money.</span></Title></R>
-      <div className="mt-7 grid flex-1 grid-cols-4 gap-4">
-        {VISITS.map(({ name, caught, risks, min, cost, links }, i) => (
+      <div className="mt-7 grid grid-cols-3 gap-4">
+        {VISITS.map(({ name, caught, risks }, i) => (
           <R key={name} delay={0.25 + i * 0.12}>
-            <Sticker className="flex h-full flex-col px-5 py-5">
-              <p className="text-[12.5px] font-bold tracking-[.1em] text-sun-text uppercase">Visit {i + 1}</p>
+            <Sticker className="flex h-full flex-col px-5 py-4">
+              <Label>Visit {i + 1}</Label>
               <p className="mt-1 font-display text-[22px] leading-tight tracking-[-0.02em]">{name}</p>
-              <p className="mt-2.5 text-[14.5px] leading-snug text-muted">Caught: <span className="font-semibold text-ink">{caught}</span></p>
-              <div className="mt-auto space-y-3 pt-3">
-                <Fig n={risks} unit="critical risks" />
-                <Fig n={min} unit="minutes, hands off" />
-                <Fig n={cost} unit="AI cost" />
-                <p className="text-[13px] font-semibold text-muted">{links} of {links} source links valid</p>
-              </div>
+              <p className="mt-1.5 mb-3 text-[14.5px] leading-snug text-muted">Caught: <span className="font-semibold text-ink">{caught}</span></p>
+              <div className="mt-auto"><Fig n={risks} unit="critical risks" /></div>
             </Sticker>
           </R>
         ))}
-        <R delay={0.65}>
-          <div className="flex h-full flex-col rounded-tile bg-ink px-5 py-5 text-on-ink">
-            <p className="text-[12.5px] font-bold tracking-[.1em] text-sun uppercase">Then a human steps in</p>
+      </div>
+      <div className="mt-4 grid flex-1 grid-cols-3 gap-4">
+        <R delay={0.6}>
+          <Sticker className="flex h-full flex-col px-5 py-4">
+            <Label>A full visit</Label>
+            <div className="my-auto"><Fig big n="~4" unit="minutes, hands off" /></div>
+            <p className="text-[13px] font-semibold text-muted">Photos and transcript in, cited report out.</p>
+          </Sticker>
+        </R>
+        <R delay={0.7}>
+          <Sticker className="flex h-full flex-col px-5 py-4">
+            <Label>AI cost</Label>
+            <div className="my-auto"><Fig big n="~$3" unit="a visit" /></div>
+            <p className="text-[13px] font-semibold text-muted">An estimate. It moves with every run.</p>
+          </Sticker>
+        </R>
+        <R delay={0.8}>
+          <div className="flex h-full flex-col rounded-tile bg-ink px-5 py-4 text-on-ink">
+            <Label ink>Then a human steps in</Label>
             <p className="mt-1 font-display text-[22px] leading-tight tracking-[-0.02em]">Only what changed runs again.</p>
-            <div className="mt-auto space-y-4 pt-3">
-              <div>
-                <p className="mb-1.5 text-[14px] font-semibold">The consultant corrects an answer</p>
-                <Fig ink n="50" unit="seconds · 2 AI calls · $0.13" />
-              </div>
-              <div>
-                <p className="mb-1.5 text-[14px] font-semibold">The homeowner sends a new photo</p>
-                <Fig ink n="2.5" unit="minutes · 10 AI calls · $0.64" />
-              </div>
+            <div className="mt-auto space-y-2.5 pt-3">
+              <Fig ink n="~1 min" unit="to correct an answer, for cents" />
+              <Fig ink n="~3 min" unit="for a new photo, under $1" />
             </div>
           </div>
         </R>
       </div>
-      <R delay={0.85} className="mt-4 grid grid-cols-3 gap-4 rounded-tile border-2 border-ink bg-surface px-6 py-3.5">
+      <R delay={0.95} className="mt-4 grid grid-cols-3 gap-4 rounded-tile border-2 border-ink bg-surface px-6 py-3.5">
         <Fig n="4 of 4" unit="critical risks caught, in every run" />
-        <Fig n="2,628" unit="source links checked, all valid" />
+        <Fig n="2,600+" unit="source links checked, all valid" />
         <Fig n="0" unit="risky claims published without evidence" />
       </R>
-      <p className="pt-2.5 text-[12px] text-muted">Three test visits built from the challenge dataset, expected answers written first. Run on 29 Nov 2026 with Gemini at list price; eight full runs in total. Before the model's reasoning level was set to low (D58), a run took 12 to 20 minutes and about $8.</p>
+      <p className="pt-2.5 text-[12px] text-muted">Three test visits built from the challenge dataset, expected answers written first; eight full runs. Time and cost are estimates from the latest runs at the Gemini list price and vary from run to run.</p>
     </div>
   )
 }
@@ -434,7 +447,7 @@ function ImpactSlide() {
       <div className="mt-8 grid min-h-0 flex-1 grid-cols-[1fr_1.05fr] gap-8">
         <R delay={0.25}>
           <Sticker className="space-y-4 px-7 py-6">
-            <p className="text-[13px] font-bold tracking-[.1em] text-sun-text uppercase">Drag to your own numbers</p>
+            <p className="text-[13px] font-bold tracking-[.1em] text-sun-text uppercase">{PRINT ? "An example installer" : "Drag to your own numbers"}</p>
             <Slider label="Site visits" unit="/ month" value={visits} min={5} max={200} step={5} onChange={setVisits} />
             <Slider label="Checklist by hand" unit="min / visit" value={checklistMin} min={10} max={120} step={5} onChange={setChecklistMin} />
             <Slider label="Visits needing a second trip" unit="%" value={secondVisitPct} min={0} max={50} onChange={setSecondVisitPct} />
@@ -562,13 +575,37 @@ function CloseSlide() {
         {['Sort', 'Scout', 'Lens', 'Echo', 'Link', 'Tick', 'Doubt', 'Rig'].map((b, i) => <Crew key={b} name={b} size={1.25} delay={0.8 + i * 0.09} />)}
       </div>
       <p className="mt-1.5 font-mono text-[11.5px] font-semibold tracking-[.14em] text-muted uppercase">The crew, reporting for duty</p>
-      {!STATIC && (
+      {!STATIC && !PRINT && (
         <R delay={1.5}>
           <Link to="/" className="mt-6 inline-flex items-center gap-3 rounded-full border-2 border-ink bg-sun px-7 py-3 font-display text-[21px] tracking-[-0.02em] shadow-sticker transition hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
             Open a visit<ArrowRight aria-hidden className="size-6" strokeWidth={2.5} />
           </Link>
         </R>
       )}
+    </div>
+  )
+}
+
+// ---------- 12 · team
+
+const TEAM = [{ name: 'Denis Geist' }, { name: 'Tehran Hamidzada' }, { name: 'Md Erfanul Islam Bhuiyan', role: 'Captain' }]
+
+function TeamSlide() {
+  return (
+    <div className="flex h-full flex-col">
+      <R><Kicker>The team</Kicker></R>
+      <R delay={0.1}><Title>Built by team <span className="text-leaf">ReonSight.</span></Title></R>
+      <div className="my-auto grid grid-cols-3 gap-5">
+        {TEAM.map(({ name, role }, i) => (
+          <R key={name} delay={0.3 + i * 0.12}>
+            <Sticker className="flex h-full flex-col items-center px-6 py-9 text-center">
+              <span aria-hidden className="grid size-[88px] place-items-center rounded-full bg-ink font-display text-[40px] text-sun">{name[0]}</span>
+              <p className="mt-5 font-display text-[26px] leading-tight tracking-[-0.02em]">{name}</p>
+              {role && <p className="mt-3 rounded-full bg-sand px-3 py-1 text-[12px] font-bold tracking-[.1em] uppercase">{role}</p>}
+            </Sticker>
+          </R>
+        ))}
+      </div>
     </div>
   )
 }
@@ -588,13 +625,31 @@ const SLIDES: SlideDef[] = [
   { id: 'Value', tone: 'light', steps: 0, render: () => <ImpactSlide /> },
   { id: 'Partners', tone: 'light', steps: 0, render: () => <PartnersSlide /> },
   { id: 'Under the hood', tone: 'ink', steps: 0, render: () => <HoodSlide /> },
+  { id: 'Team', tone: 'light', steps: 0, render: () => <TeamSlide /> },
   { id: 'Close', tone: 'light', steps: 0, render: () => <CloseSlide /> },
 ]
 const STEPS = SLIDES.map((s) => s.steps)
 const fit = () => Math.min(window.innerWidth / W, window.innerHeight / H)
 const fromHash = (): Pos => ({ i: Math.min(SLIDES.length - 1, Math.max(0, (Number(window.location.hash.slice(1)) || 1) - 1)), step: 0 })
 
-export function PitchPage() {
+const PAD = 'px-[72px] pt-[56px] pb-[64px]'
+
+export const PitchPage = () => (PRINT ? <PrintDeck /> : <Deck />)
+
+function PrintDeck() {
+  return (
+    <main aria-label="ReonSight AI pitch">
+      <style>{`@page { size: ${W}px ${H}px; margin: 0 } html { print-color-adjust: exact; -webkit-print-color-adjust: exact }`}</style>
+      {SLIDES.map((s) => (
+        <section key={s.id} aria-label={s.id} style={{ width: W, height: H }} className={cn('relative break-after-page overflow-hidden', PAD, s.tone === 'ink' ? 'bg-ink text-on-ink' : 'bg-bg text-ink')}>
+          {s.render(s.steps)}
+        </section>
+      ))}
+    </main>
+  )
+}
+
+function Deck() {
   const [scale, setScale] = useState(fit)
   const [{ pos, dir }, setState] = useState(() => ({ pos: fromHash(), dir: 1 as 1 | -1 }))
   const go = (d: 1 | -1) => setState((s) => ({ pos: advance(s.pos, d, STEPS), dir: d }))
@@ -625,7 +680,7 @@ export function PitchPage() {
     <main aria-label="ReonSight AI pitch" className={cn('fixed inset-0 overflow-hidden transition-colors duration-500', ink ? 'bg-ink' : 'bg-bg')}>
       <div onClick={onStage} className="absolute top-1/2 left-1/2 cursor-default" style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${scale})` }}>
         <AnimatePresence mode="wait" custom={dir}>
-          <motion.section key={slide.id} aria-label={slide.id} custom={dir} className={cn('absolute inset-0 px-[72px] pt-[56px] pb-[64px]', ink ? 'text-on-ink' : 'text-ink')}
+          <motion.section key={slide.id} aria-label={slide.id} custom={dir} className={cn('absolute inset-0', PAD, ink ? 'text-on-ink' : 'text-ink')}
             initial={{ opacity: 0, x: dir * 70 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -70 }} transition={{ duration: 0.32, ease: EASE }}>
             {slide.render(pos.step)}
           </motion.section>
@@ -642,6 +697,7 @@ export function PitchPage() {
           </ol>
           <span className={cn('tabular text-[12px] font-semibold', ink ? 'text-sage' : 'text-muted')}>{pos.i + 1} / {SLIDES.length}</span>
           <button type="button" aria-label="Next" onClick={() => go(1)} className={ctl}><ChevronRight aria-hidden className="size-5" /></button>
+          <a href={asset(PDF)} download aria-label="Download the pitch as PDF" title="Download as PDF" className={ctl}><Download aria-hidden className="size-5" /></a>
           {!STATIC && <Link to="/" aria-label="Close the pitch and open the app" className={ctl}><X aria-hidden className="size-5" /></Link>}
         </nav>
       </div>
