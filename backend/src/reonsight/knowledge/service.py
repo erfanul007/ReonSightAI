@@ -4,7 +4,7 @@ Claims are assertions, never last-write-wins properties."""
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from sqlalchemy import delete, select, type_coerce
+from sqlalchemy import delete, func, select, type_coerce
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -70,8 +70,23 @@ async def apply_patch(
     touched = Touched()
     ids: dict[str, UUID] = {}
     for ref, ent in patch.entities.items():
-        if ent.existing_id:
-            row = await session.get(models.Entity, ent.existing_id)
+        row = await session.get(models.Entity, ent.existing_id) if ent.existing_id else None
+        if row is None:
+            # Areas are resolved by separate calls that cannot see each other's entities (D26): the same
+            # type and label is the same thing, unless an identifier says otherwise.
+            for same in await session.scalars(
+                select(models.Entity)
+                .where(
+                    models.Entity.site_id == site_id,
+                    models.Entity.type == ent.type,
+                    func.lower(func.trim(models.Entity.label)) == ent.label.strip().lower(),
+                )
+                .order_by(models.Entity.created_at)
+            ):
+                if all(same.identifiers.get(k, v) == v for k, v in ent.identifiers.items()):
+                    row = same
+                    break
+        if row is not None:
             merged = {**row.identifiers, **ent.identifiers}
             zone = ent.zone if row.zone == "unplaced" else row.zone
             if merged != row.identifiers or zone != row.zone:

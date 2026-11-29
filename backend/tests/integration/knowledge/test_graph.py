@@ -229,3 +229,40 @@ async def test_pipeline_persists_graph_idempotently_with_evidence(db, tmp_path, 
         "quote": "we want a wallbox",
     }
     assert g["relationships"][0]["predicate"] == "CONNECTED_TO"
+
+
+async def test_areas_resolved_apart_share_one_entity_unless_identifiers_differ(db):
+    """Each house area is resolved by its own call (D26), so two of them can name the same thing."""
+    from reonsight.knowledge.service import apply_patch
+    from reonsight.pipeline.stages.resolver import ValidAssertion, ValidEntity, ValidPatch
+
+    from .. import factories as f
+
+    site = await f.site(db, await f.user(db))
+    ev = models.Evidence(
+        site_id=site.id,
+        source_id="photo-01",
+        kind="photo",
+        sha256="0" * 64,
+        content_type="image/jpeg",
+        size_bytes=1,
+        uploaded_by="professional",
+    )
+    db.add(ev)
+    await db.flush()
+
+    def area(label, value, identifiers=None):
+        entity = ValidEntity("n1", "pv_system", label, "roof", identifiers or {})
+        claim = ValidAssertion("n1", "size", value, "visual_observation", [OBS["photo-01#o0"]])
+        return ValidPatch(entities={"n1": entity}, assertions=[claim])
+
+    ids = []
+    for patch_ in [
+        area("Planned rooftop PV system", "10 kWp"),
+        area("planned rooftop PV system ", "12 modules"),
+        area("Planned rooftop PV system", "x", {"serial": "A1"}),
+        area("Planned rooftop PV system", "y", {"serial": "B2"}),
+    ]:
+        _, refs = await apply_patch(db, site.id, uuid4(), patch_, {"photo-01": ev.id}, {})
+        ids.append(refs["n1"])
+    assert ids[0] == ids[1] == ids[2] != ids[3]

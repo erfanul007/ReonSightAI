@@ -379,3 +379,13 @@ catch-all `needs_human` can be supported. All prompt versions are bumped, so cac
 Supersedes nothing. Open: clarifications are not de-duplicated across segments, tense is not stored on assertions,
 and items a professional has decided are filtered out of the Analyst's context, so its conflict rule for them
 never fires.
+
+### D50 — Areas resolved apart share an entity by type and label
+
+2026-11-29. Refines D26. Entity resolution runs per house area in parallel, so two areas created the same thing
+twice in one run (measured: "Planned rooftop PV system" and two others doubled on one site). When a patch is stored,
+a new entity reuses an existing one of the same type and the same label (trimmed, case-insensitive) unless an
+identifier differs. Type alone still never merges two devices. Open: near-duplicates with different labels
+("Meter cabinet" and "Meter cabinet (first video view)") stay apart, and sites analysed before this keep their
+duplicates until an initial run rebuilds the graph. Rejected: an attribute ontology (the checklist item is the
+schema for values) and a second resolution pass across areas (latency, risk before the freeze).
