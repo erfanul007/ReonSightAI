@@ -211,7 +211,7 @@ function Hero({
       <span className="rs-hero__eyebrow">
         <MessageSquareQuote size={15} aria-hidden /> Said on site
       </span>
-      <h1 id="rs-hero-title" className="rs-hero__title">{title}</h1>
+      <h2 id="rs-hero-title" className="rs-hero__title">{title}</h2>
       <p className="rs-hero__lead">{lead}</p>
 
       <div className="rs-stats">

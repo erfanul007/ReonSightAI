@@ -92,7 +92,7 @@ describe('PromiseLedgerPage', () => {
 
   it('leads with what is missing and asks the homeowner with the safe wording', async () => {
     renderPage()
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('4 promised photos are not in the visit.')
+    expect((await screen.findByRole('heading', { name: /promised|photos/ })).textContent).toBe('4 promised photos are not in the visit.')
     // the assistant already asked for the heat pump spot: the ledger shows that request instead of a second one
     const outdoor = screen.getByRole('listitem', { name: 'Outdoor unit location with surroundings' })
     expect(within(outdoor).getByText('Not in the visit')).toBeTruthy()
@@ -117,7 +117,7 @@ describe('PromiseLedgerPage', () => {
 
   it('filters to the missing ones and lists the readings', async () => {
     renderPage()
-    await screen.findByRole('heading', { level: 1 })
+    await screen.findByRole('heading', { name: /promised|photos/ })
     fireEvent.click(screen.getByRole('button', { name: /^Not in the visit/ }))
     expect(screen.getAllByRole('listitem').filter((li) => li.classList.contains('rs-card'))).toHaveLength(4)
     expect(screen.getByText('1 ESY 1161 8429 07')).toBeTruthy()

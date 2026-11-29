@@ -5,7 +5,7 @@ test.describe('promise ledger in demo replay', () => {
     await page.goto('/sites/site-demo')
     await page.getByRole('link', { name: /Said on site/ }).click()
     await expect(page).toHaveURL(/\/sites\/site-demo\/promises$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('4 promised photos are not in the visit.')
+    await expect(page.locator('#rs-hero-title')).toHaveText('4 promised photos are not in the visit.')
 
     // the heat pump spot was already asked for by the assistant: the ledger shows that request, not a second one
     const outdoor = page.getByRole('listitem', { name: 'Outdoor unit location with surroundings' })
@@ -31,7 +31,7 @@ test.describe('promise ledger in demo replay', () => {
     test(`no horizontal overflow at ${w}×${h}, one sun-yellow primary`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h })
       await page.goto('/sites/site-demo/promises')
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.locator('#rs-hero-title')).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(0)
       await expect(page.locator('button.rs-btn:not(.rs-btn--quiet)')).toHaveCount(1)
