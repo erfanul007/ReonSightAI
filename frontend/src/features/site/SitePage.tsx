@@ -17,6 +17,7 @@ import { EvidenceLightbox } from './EvidenceLightbox'
 import { useSiteAssistant } from './useSiteAssistant'
 import { Pocket } from './mobile/Pocket'
 import { useIsPhone } from './useIsPhone'
+import { LongWait } from './LongWait'
 import { PhonePreview } from '@/features/followup/FollowupCard'
 import { ChatDrawer as Sheet } from './ChatDrawer'
 import { QuestionStage, ReportView, UpNext, WhyPanel } from './slots'
@@ -176,6 +177,7 @@ function SiteWorkspace({ siteId, snapshot }: { siteId: string; snapshot: SiteSna
                       {snapshot.run.status === 'running' && <span className="rounded-full bg-sun-soft px-2 py-px text-[10.5px] font-bold text-sun-text">live</span>}
                     </h2>
                     <EvidenceFlow snapshot={snapshot} />
+                    {snapshot.run.status === 'running' && <LongWait startedAt={snapshot.run.startedAt} />}
                   </div>
                 </motion.section>
               </motion.div>
