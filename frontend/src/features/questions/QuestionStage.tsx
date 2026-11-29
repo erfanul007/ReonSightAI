@@ -100,7 +100,7 @@ export function QuestionStage({ siteId, snapshot, onAllDone }: { siteId: string;
     <section
       ref={stageRef}
       aria-label="What needs you"
-      className="@container relative flex h-full min-h-0 flex-col overflow-hidden rounded-tile bg-ink text-white"
+      className="@container relative flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden rounded-tile bg-ink text-white"
     >
       <p role="status" aria-live="polite" className="sr-only">
         {announce}

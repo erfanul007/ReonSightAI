@@ -203,7 +203,11 @@ const trimDot = (t: string) => t.replace(/[.\s]+$/, '')
 /** The one-line state the top pill mirrors (UI_UX §4). */
 export function pillState(s: SiteSnapshot): { tone: 'leaf' | 'sun' | 'coral' | 'sky' | 'stone'; text: string; live: boolean } {
   if (s.evidence.length === 0) return { tone: 'stone', text: 'Waiting for evidence', live: false }
-  if (s.run.status === 'running') return { tone: 'sun', text: `Looking at the evidence · ${progressText(s)}`, live: true }
+  if (s.run.status === 'running') {
+    const st = s.run.stage
+    const reading = !st || st === 'planning' || st === 'extracting' || st === 'linking'
+    return { tone: 'sun', text: reading ? `Looking at the evidence · ${progressText(s)}` : capital(STAGE_DOING[st]), live: true }
+  }
   if (s.run.status === 'failed') return { tone: 'coral', text: 'Analysis stopped · last result shown', live: false }
   if (s.run.status === 'stale') return { tone: 'sun', text: 'New evidence · run again', live: false }
   if (s.run.status === 'idle') return { tone: 'stone', text: 'Ready to start', live: false }

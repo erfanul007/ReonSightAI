@@ -190,5 +190,5 @@ function resolutionMeta(f: Finding): string {
   const firstSentence = note.split(/(?<=\.)\s/)[0]?.replace(/\.$/, '')
   if (f.state === 'dismissed') return firstSentence || 'Checked by you'
   if (f.state === 'resolved') return firstSentence || 'Closed by new evidence'
-  return firstSentence ? `${firstSentence} · still blocks until done` : 'Accepted'
+  return firstSentence ? `${firstSentence} · planned` : 'Accepted'
 }
